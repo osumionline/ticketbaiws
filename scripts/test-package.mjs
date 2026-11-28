@@ -385,11 +385,26 @@ const webhookEvents: readonly TicketBaiWsWebhookEvent[] = [
   'spfe_recibida'
 ];
 
+
 const webhookNotification:
   TicketBaiWsWebhookNotificationByEvent['spfe_recibida'] = {
+    codigo_webhook: 'hook-01',
+    nif: 'B01000012',
     evento: 'spfe_recibida',
     id: 57,
-    factura: 'F-2026-001'
+    factura: 'F-2026-001',
+    fecha_factura: '03/11/2026',
+    tipo_factura: '380',
+    copia: false,
+    nif_emisor: 'B01000012',
+    nombre_emisor: 'Proveedor de ejemplo S.L.',
+    base: 100,
+    cuota: 21,
+    total: 121,
+    vencimiento: null,
+    estado: 'pendiente',
+    localizador: 'test-locator',
+    fecha_descarga: null
   };
 
 const deletedWebhook: TicketBaiWsDeleteWebhookResponse = {

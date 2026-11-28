@@ -11,11 +11,32 @@ import type {
   TicketBaiWsWebhookSpfeError,
 } from '../../src/index.js';
 
+const receivedNotification: TicketBaiWsSpfeReceivedWebhookNotification = {
+  codigo_webhook: 'hook-01',
+  nif: 'B89670855',
+  evento: 'spfe_recibida',
+  id: 57,
+  factura: 'F2026-0153',
+  fecha_factura: '03/11/2026',
+  tipo_factura: '380',
+  copia: false,
+  nif_emisor: 'B01000012',
+  nombre_emisor: 'Empresa de ejemplo S.L.',
+  base: 250,
+  cuota: 52.5,
+  total: 302.5,
+  vencimiento: '03/12/2026',
+  estado: 'pendiente',
+  localizador: '0000000000000000000000',
+  fecha_descarga: '04/11/2026 10:05:12',
+};
+
 describe('TicketBaiWS webhook notification models', (): void => {
-  it('represents a TicketBAI status notification without evento', (): void => {
+  it('represents a TicketBAI status notification with evento', (): void => {
     const notification = {
       codigo_webhook: 'hook-01',
       nif: 'B01000012',
+      evento: 'cambio_estado',
       serie: 'A',
       numero: '2026000245',
       fecha_emision: '10/11/2026',
@@ -23,11 +44,26 @@ describe('TicketBaiWS webhook notification models', (): void => {
       avisos: '',
     } satisfies TicketBaiWsInvoiceStatusWebhookNotification;
 
+    expect(notification.evento).toBe('cambio_estado');
     expect(notification.estado).toBe('OK');
     expect(notification.numero).toBe('2026000245');
-    expect(notification).not.toHaveProperty('evento');
 
     expectTypeOf(notification).toExtend<TicketBaiWsWebhookNotification>();
+  });
+
+  it('supports nullable TicketBAI warnings', (): void => {
+    const notification: TicketBaiWsInvoiceStatusWebhookNotification = {
+      codigo_webhook: 'hook-01',
+      nif: 'B01000012',
+      evento: 'cambio_estado',
+      serie: 'A',
+      numero: '2026000245',
+      fecha_emision: '10/11/2026',
+      estado: 'OK',
+      avisos: null,
+    };
+
+    expect(notification.avisos).toBeNull();
   });
 
   it('represents a successful SPFE invoice submission', (): void => {
@@ -59,9 +95,17 @@ describe('TicketBaiWS webhook notification models', (): void => {
     };
 
     const notification: TicketBaiWsSpfeSentWebhookNotification = {
+      codigo_webhook: 'hook-01',
+      nif: 'B01000012',
       evento: 'spfe_envio',
+      serie: 'A',
+      numero: '2026000245',
+      fecha_emision: '10/11/2026',
+      nif_cliente: 'B89670855',
+      tipo: 'alta',
       estado: 'ERROR',
       errores: [error],
+      localizador: '',
     };
 
     expect(notification.errores).toEqual([error]);
@@ -94,13 +138,19 @@ describe('TicketBaiWS webhook notification models', (): void => {
 
   it('supports cancellation and nullable dates in SPFE statuses', (): void => {
     const notification: TicketBaiWsSpfeStatusWebhookNotification = {
+      codigo_webhook: 'hook-01',
+      nif: 'B01000012',
       evento: 'spfe_estado',
       id: 128,
       estado: 'impago',
       baja: true,
+      factura: 'F2026-0153',
+      fecha_factura: '03/11/2026',
+      nif_emisor: 'B01000012',
       fecha: null,
       vencimiento: null,
       result: 'PENDING',
+      errores: [],
     };
 
     expect(notification.baja).toBe(true);
@@ -110,36 +160,19 @@ describe('TicketBaiWS webhook notification models', (): void => {
   });
 
   it('represents an invoice received through SPFE', (): void => {
-    const notification = {
-      codigo_webhook: 'hook-01',
-      nif: 'B89670855',
-      evento: 'spfe_recibida',
-      id: 57,
-      factura: 'F2026-0153',
-      fecha_factura: '03/11/2026',
-      tipo_factura: '380',
-      copia: false,
-      nif_emisor: 'B01000012',
-      nombre_emisor: 'Empresa de ejemplo S.L.',
-      base: 250,
-      cuota: 52.5,
-      total: 302.5,
-      vencimiento: '03/12/2026',
-      estado: 'pendiente',
-      localizador: '0000000000000000000000',
-      fecha_descarga: '04/11/2026 10:05:12',
-    } satisfies TicketBaiWsSpfeReceivedWebhookNotification;
+    expect(receivedNotification.evento).toBe('spfe_recibida');
+    expect(receivedNotification.estado).toBe('pendiente');
+    expect(receivedNotification.total).toBe(302.5);
+    expect(receivedNotification.tipo_factura).toBe('380');
 
-    expect(notification.estado).toBe('pendiente');
-    expect(notification.total).toBe(302.5);
-    expect(notification.tipo_factura).toBe('380');
-
-    expectTypeOf(notification).toExtend<TicketBaiWsWebhookNotification>();
+    expectTypeOf(
+      receivedNotification,
+    ).toExtend<TicketBaiWsWebhookNotification>();
   });
 
   it('supports nullable received-invoice dates', (): void => {
     const notification: TicketBaiWsSpfeReceivedWebhookNotification = {
-      evento: 'spfe_recibida',
+      ...receivedNotification,
       vencimiento: null,
       fecha_descarga: null,
     };
@@ -187,5 +220,16 @@ describe('TicketBaiWS webhook notification models', (): void => {
     expectTypeOf<
       TicketBaiWsWebhookNotificationByEvent['spfe_recibida']
     >().toEqualTypeOf<TicketBaiWsSpfeReceivedWebhookNotification>();
+  });
+
+  it('uses evento as the TypeScript discriminant', (): void => {
+    const notification: TicketBaiWsWebhookNotification = receivedNotification;
+
+    if (notification.evento === 'spfe_recibida') {
+      expectTypeOf(
+        notification,
+      ).toEqualTypeOf<TicketBaiWsSpfeReceivedWebhookNotification>();
+      expect(notification.factura).toBe('F2026-0153');
+    }
   });
 });

@@ -396,11 +396,21 @@ type TicketBaiWsWebhookEvent =
   | 'spfe_recibida';
 ```
 
-El cuerpo JSON no siempre contiene la propiedad `evento`.
-En particular, los ejemplos de `cambio_estado` pueden omitirla.
+Desde OpenAPI 1.0.9, Berein garantiza que los cuatro
+tipos de notificación incluyen la propiedad `evento`.
 
-Por tanto, no debe dependerse exclusivamente de esa
-propiedad para identificar la notificación.
+También son obligatorios en todos los eventos:
+
+- `codigo_webhook`
+- `nif`
+- `evento`
+
+La cabecera `X-TbaiWs-Topic` continúa siendo el
+identificador canónico del evento.
+
+La propiedad `evento` permite además discriminar
+los modelos TypeScript cuando el contenido ya
+se ha validado.
 
 ### Cabeceras
 
@@ -450,11 +460,20 @@ type ReceivedInvoiceNotification =
   TicketBaiWsWebhookNotificationByEvent['spfe_recibida'];
 ```
 
-Las propiedades de los payloads se mantienen opcionales
-cuando el esquema OpenAPI no garantiza su presencia.
+Desde OpenAPI 1.0.9, los cuatro modelos de
+notificación reflejan los campos obligatorios
+declarados en el esquema de cada evento.
 
-Estos tipos representan el contrato publicado; no validan
-automáticamente el JSON recibido.
+Algunos campos son obligatorios, pero admiten `null`;
+por ejemplo, `avisos` en `cambio_estado` y determinadas
+fechas de los eventos SPFE.
+
+Los campos internos de los elementos de `errores`
+siguen siendo opcionales cuando su esquema no
+declara una lista `required`.
+
+Estos tipos representan el contrato publicado,
+pero no validan automáticamente el JSON recibido.
 
 ### Seguridad y validación
 
