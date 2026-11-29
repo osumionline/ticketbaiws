@@ -151,7 +151,7 @@ Gestión del documento de representación:
 
 ### BATUZ / LROE Bizkaia
 
-- Consulta de epígrafes IAE.
+- Consulta de epígrafes IAE (solo en producción).
 - Facturas recibidas.
 - Gastos sin factura.
 - Cobros por criterio de caja.

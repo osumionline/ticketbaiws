@@ -82,6 +82,10 @@ const testCases: readonly ProductionOnlyTestCase[] = [
         numero: '1',
       }),
   },
+  {
+    name: 'bizkaia.epigraphs.list',
+    execute: (client): Promise<unknown> => client.bizkaia.epigraphs.list(),
+  },
 ];
 
 describe('TicketBaiWS production-only operations', (): void => {

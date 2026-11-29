@@ -137,8 +137,10 @@ try {
   writeFileSync(
     runtimeFile,
     `import {
-	TicketBaiWsClient,
-	TicketBaiWsError,
+  TicketBaiWsClient,
+  TicketBaiWsError,
+  TicketBaiWsHttpError,
+  TicketBaiWsConfigurationError,
   verifyWebhookSignature
 } from '${packageName}';
 
@@ -277,6 +279,126 @@ if (
 	);
 }
 
+let retryAttempts = 0;
+
+const retryClient = new TicketBaiWsClient({
+  token: 'test-token',
+  issuerNif: '00000014Z',
+  environment: 'test',
+  retry: {
+    maxRetries: 1,
+    initialDelayMs: 1,
+    maxDelayMs: 10,
+    jitter: 0,
+    methods: ['GET']
+  },
+  fetch: async () => {
+    retryAttempts++;
+
+    if (retryAttempts === 1) {
+      return new Response('Rate limit exceeded', {
+        status: 429,
+        headers: {
+          'Retry-After': '0'
+        }
+      });
+    }
+
+    return new Response(
+      JSON.stringify({
+        result: 'OK',
+        return: null,
+        msg: 'Ready'
+      }),
+      {
+        status: 200
+      }
+    );
+  }
+});
+
+const retryResponse = await retryClient.system.status();
+
+if (retryAttempts !== 2 || retryResponse.result !== 'OK') {
+  throw new Error(
+    'Automatic HTTP retry failed in the installed package.'
+  );
+}
+
+let noRetryAttempts = 0;
+let noRetryError;
+
+const noRetryClient = new TicketBaiWsClient({
+  token: 'test-token',
+  issuerNif: '00000014Z',
+  environment: 'test',
+  fetch: async () => {
+    noRetryAttempts++;
+
+    return new Response('Rate limit exceeded', {
+      status: 429,
+      headers: {
+        'Retry-After': '30'
+      }
+    });
+  }
+});
+
+try {
+  await noRetryClient.system.status();
+} catch (error) {
+  noRetryError = error;
+}
+
+if (
+  noRetryAttempts !== 1 ||
+  !(noRetryError instanceof TicketBaiWsHttpError) ||
+  noRetryError.status !== 429 ||
+  noRetryError.retryAfter !== '30'
+) {
+  throw new Error(
+    'Default HTTP retry behavior is not backwards compatible.'
+  );
+}
+
+let protectedRequests = 0;
+let configurationError;
+
+const protectedClient = new TicketBaiWsClient({
+  token: 'test-token',
+  issuerNif: '00000014Z',
+  environment: 'test',
+  fetch: async () => {
+    protectedRequests++;
+
+    return new Response(
+      JSON.stringify({
+        result: 'OK',
+        return: [],
+        msg: null
+      }),
+      {
+        status: 200
+      }
+    );
+  }
+});
+
+try {
+  await protectedClient.companies.list();
+} catch (error) {
+  configurationError = error;
+}
+
+if (
+  protectedRequests !== 0 ||
+  !(configurationError instanceof TicketBaiWsConfigurationError)
+) {
+  throw new Error(
+    'Production-only protection failed in the installed package.'
+  );
+}
+
 console.log(
 	'Runtime package smoke test OK.'
 );
@@ -312,13 +434,31 @@ console.log(
   type TicketBaiWsLroeReceivedInvoice,
   type TicketBaiWsLroeReceivedInvoiceUpdate,
   type TicketBaiWsLroeReceivedInvoiceBase,
-  type TicketBaiWsLroeReceivedInvoiceUpdateBase
+  type TicketBaiWsLroeReceivedInvoiceUpdateBase,
+  verifyWebhookSignature,
+  type TicketBaiWsRetryOptions,
+  type TicketBaiWsHttpMethod
 } from '${packageName}';
+
+const retryMethods: readonly TicketBaiWsHttpMethod[] = [
+  'GET',
+  'POST',
+];
+
+const retryOptions: TicketBaiWsRetryOptions = {
+  maxRetries: 3,
+  initialDelayMs: 1000,
+  maxDelayMs: 30000,
+  backoffFactor: 2,
+  jitter: 0.2,
+  methods: retryMethods,
+};
 
 const options: TicketBaiWsClientOptions = {
 	token: 'test-token',
 	issuerNif: '00000014Z',
 	environment: 'test',
+  retry: retryOptions,
 	fetch: async () =>
 		new Response(
 			JSON.stringify({
@@ -589,6 +729,14 @@ const billingProducts:
     count: 1
   };
 
+const verifySignatureResult: Promise<boolean> =
+  verifyWebhookSignature(
+    new Uint8Array([1, 2, 3]),
+    null,
+    'webhook-secret',
+  );
+
+void verifySignatureResult;
 void client;
 void invoice;
 void company;

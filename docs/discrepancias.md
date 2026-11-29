@@ -531,11 +531,11 @@ La versión 1.1.0 se publicó el 29/11/2026 en npm y GitHub. Se conserva este do
 
 Tras la publicación, Berein señaló tres mejoras del SDK. Son observaciones sobre la librería, no nuevas discrepancias numeradas de la documentación de TicketBaiWS.
 
-| Observación | Adaptación prevista para 1.1.1 |
-| --- | --- |
-| Verificación de firmas de webhooks | Utilidad pública `verifyWebhookSignature()`, HMAC-SHA256 mediante WebCrypto. |
-| HTTP 429 | Política de reintentos configurable y desactivada por defecto; conservación de `Retry-After`. |
-| Empresas y licencias | Documentación de credenciales de cuenta y protección del entorno de producción. |
+| Observación                        | Adaptación prevista para 1.1.1                                                                |
+| ---------------------------------- | --------------------------------------------------------------------------------------------- |
+| Verificación de firmas de webhooks | Utilidad pública `verifyWebhookSignature()`, HMAC-SHA256 mediante WebCrypto.                  |
+| HTTP 429                           | Política de reintentos configurable y desactivada por defecto; conservación de `Retry-After`. |
+| Empresas y licencias               | Documentación de credenciales de cuenta y protección del entorno de producción.               |
 
 Las tres mejoras se han implementado y sus tests han superado las comprobaciones en el entorno de desarrollo. La publicación de 1.1.1 queda pendiente de la validación final del paquete.
 
@@ -547,6 +547,51 @@ En la revisión de 1.1.1 se detectaron ejemplos antiguos con `api-test` para Fac
 
 **Decisión del SDK:** `invoices.getFacturaE()` exige producción; no cambia de entorno automáticamente. No se ha realizado una llamada real al servicio para comprobar la disponibilidad en test.
 
-### Comprobaciones adicionales pendientes
+### Revisión adicional de restricciones de entorno
 
-La documentación del [servidor MCP oficial](https://ticketbaiws.eus/es/desarrolladores/mcp/) identifica también `GET /epigrafes/` y `POST /doc-representante/` como exclusivos de producción. Conviene contrastar esas restricciones con el contrato REST y revisar las operaciones `bizkaia.epigraphs.list()` y `verifactu.representation.upload()` antes del cierre de 1.1.1. Aún no se han modificado sus protecciones locales en este bloque.
+Durante el cierre de la versión 1.1.1 se contrastaron
+las restricciones de entorno con la especificación
+OpenAPI 1.0.9 y la documentación oficial de TicketBaiWS.
+
+#### Consulta de epígrafes IAE
+
+**Estado:** Resuelta.
+
+La operación `GET /epigrafes/` declara exclusivamente
+el servidor de producción en OpenAPI.
+
+El SDK 1.1.1 incorpora la protección correspondiente
+en `client.bizkaia.epigraphs.list()`.
+
+Se han actualizado los tests y la documentación.
+
+#### DISC-014 — Entorno de subida del documento de representación
+
+**Estado:** Por verificar con Berein.
+
+Una versión anterior de la documentación del servidor
+MCP identificaba `POST /doc-representante/` como una
+operación exclusiva de producción.
+
+La documentación MCP más reciente ya no indica esa
+restricción y OpenAPI 1.0.9 no declara servidores
+específicos para esta operación.
+
+Los ejemplos de la documentación REST utilizan
+producción, aunque la URL documentada sigue el patrón
+genérico por entorno.
+
+**Decisión del SDK:** mantener el entorno configurado
+en el cliente, sin añadir una protección local hasta
+que exista una restricción explícita en el contrato
+de referencia.
+
+No se han realizado peticiones reales de subida de
+documentos para comprobar esta cuestión.
+
+Fuentes:
+
+- [OpenAPI oficial](https://api.ticketbaiws.eus/openapi.json)
+- [Servidor MCP](https://ticketbaiws.eus/es/desarrolladores/mcp/)
+- [Listado de epígrafes](https://ticketbaiws.eus/es/epigrafes-get/)
+- [Subir documento de representación](https://ticketbaiws.eus/es/doc-representante-post/)

@@ -5,7 +5,7 @@
 El recurso:
 
 ```ts
-client.bizkaia.epigraphs
+client.bizkaia.epigraphs;
 ```
 
 permite consultar el catálogo de epígrafes IAE publicado por TicketBaiWS para las operaciones específicas de Bizkaia.
@@ -13,7 +13,7 @@ permite consultar el catálogo de epígrafes IAE publicado por TicketBaiWS para 
 ## Método disponible
 
 ```ts
-client.bizkaia.epigraphs.list()
+client.bizkaia.epigraphs.list();
 ```
 
 Correspondencia:
@@ -27,15 +27,10 @@ No recibe parámetros.
 ## Ejemplo
 
 ```ts
-const response =
-    await client.bizkaia.epigraphs.list();
+const response = await client.bizkaia.epigraphs.list();
 
 for (const epigraph of response.return) {
-    console.log(
-        epigraph.codigo,
-        epigraph.nombre_es,
-        epigraph.nombre_eu
-    );
+  console.log(epigraph.codigo, epigraph.nombre_es, epigraph.nombre_eu);
 }
 ```
 
@@ -45,19 +40,18 @@ Cada elemento utiliza:
 
 ```ts
 interface TicketBaiWsEpigraph {
-    readonly codigo: string;
-    readonly nombre_es: string;
-    readonly nombre_eu: string;
+  readonly codigo: string;
+  readonly nombre_es: string;
+  readonly nombre_eu: string;
 }
 ```
 
 La respuesta completa es:
 
 ```ts
-type TicketBaiWsListEpigraphsResponse =
-    TicketBaiWsSuccessResponse<
-        readonly TicketBaiWsEpigraph[]
-    >;
+type TicketBaiWsListEpigraphsResponse = TicketBaiWsSuccessResponse<
+  readonly TicketBaiWsEpigraph[]
+>;
 ```
 
 Ejemplo conceptual:
@@ -83,7 +77,7 @@ Ejemplo conceptual:
 El código se representa como:
 
 ```ts
-string
+string;
 ```
 
 y no como `number`.
@@ -107,8 +101,8 @@ epigrafe?: string;
 El servicio devuelve:
 
 ```ts
-nombre_es
-nombre_eu
+nombre_es;
+nombre_eu;
 ```
 
 El SDK conserva ambos textos literalmente.
@@ -122,35 +116,32 @@ Si la aplicación necesita normalizar la presentación debe hacerlo en su capa d
 Un código obtenido aquí puede utilizarse, cuando corresponda, en campos LROE como:
 
 ```ts
-epigrafe: '197210'
+epigrafe: '197210';
 ```
 
 Ejemplo conceptual:
 
 ```ts
-const epigraphs =
-    await client.bizkaia.epigraphs.list();
+const epigraphs = await client.bizkaia.epigraphs.list();
 
-const selected =
-    epigraphs.return.find(
-        epigraph =>
-            epigraph.codigo === '197210'
-    );
+const selected = epigraphs.return.find(
+  (epigraph) => epigraph.codigo === '197210',
+);
 
 if (selected !== undefined) {
-    await client.bizkaia.lroe.cashCollections.create({
-        ejercicio: 2026,
-        cobros: [
-            {
-                epigrafe: selected.codigo,
-                fecha_cobro: '17/08/2026',
-                tipo_operacion: 'sin_factura',
-                tipo_ingreso: '2',
-                linea: 1,
-                importe_cobrado: 500
-            }
-        ]
-    });
+  await client.bizkaia.lroe.cashCollections.create({
+    ejercicio: 2026,
+    cobros: [
+      {
+        epigrafe: selected.codigo,
+        fecha_cobro: '17/08/2026',
+        tipo_operacion: 'sin_factura',
+        tipo_ingreso: '2',
+        linea: 1,
+        importe_cobrado: 500,
+      },
+    ],
+  });
 }
 ```
 
@@ -158,35 +149,32 @@ El SDK no valida que un epígrafe sea aplicable a la actividad concreta del cont
 
 ## Entorno
 
-La página específica de epígrafes de TicketBaiWS muestra actualmente únicamente:
+La consulta de epígrafes IAE está disponible exclusivamente
+en el entorno de producción de TicketBaiWS.
+
+La especificación OpenAPI oficial declara un único servidor
+para esta operación:
 
 ```text
 https://api.ticketbaiws.eus/epigrafes/
 ```
 
-mientras la documentación general del API define los entornos:
-
-```text
-api-test
-api
-```
-
-`@osumi/ticketbaiws` mantiene la misma política que el resto de resources y utiliza el entorno configurado en el cliente:
+El cliente debe configurarse de la siguiente manera:
 
 ```ts
 const client = new TicketBaiWsClient({
-    token: '...',
-    issuerNif: '...',
-    environment: 'test'
+  token: companyProductionToken,
+  issuerNif: companyNif,
+  environment: 'production',
 });
 ```
 
-Conceptualmente:
+Desde la versión 1.1.1, si se invoca
+`client.bizkaia.epigraphs.list()` desde un cliente configurado
+en `test`, el SDK lanza `TicketBaiWsConfigurationError`
+sin realizar ninguna petición HTTP.
 
-```text
-test       → https://api-test.ticketbaiws.eus/epigrafes/
-production → https://api.ticketbaiws.eus/epigrafes/
-```
+El SDK nunca cambia automáticamente de entorno.
 
 ## Petición GET
 
@@ -200,8 +188,8 @@ El SDK no reproduce ese body vacío.
 
 ```ts
 import type {
-    TicketBaiWsEpigraph,
-    TicketBaiWsListEpigraphsResponse
+  TicketBaiWsEpigraph,
+  TicketBaiWsListEpigraphsResponse,
 } from '@osumi/ticketbaiws';
 ```
 
@@ -214,6 +202,7 @@ TicketBaiWsApiError
 TicketBaiWsHttpError
 TicketBaiWsNetworkError
 TicketBaiWsResponseError
+TicketBaiWsConfigurationError
 ```
 
 Consulta [Primeros pasos](../getting-started.md).

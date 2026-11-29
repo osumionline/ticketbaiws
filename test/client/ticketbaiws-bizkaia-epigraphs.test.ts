@@ -29,9 +29,9 @@ describe('TicketBaiWsClient Bizkaia epigraphs', (): void => {
       );
 
     const client = new TicketBaiWsClient({
-      token: 'test-token',
+      token: 'production-token',
       issuerNif: '00000014Z',
-      environment: 'test',
+      environment: 'production',
       fetch: fetchImplementation,
     });
 
@@ -49,7 +49,7 @@ describe('TicketBaiWsClient Bizkaia epigraphs', (): void => {
 
     const [input, init] = fetchImplementation.mock.calls[0] ?? [];
 
-    expect(input).toBe('https://api-test.ticketbaiws.eus/epigrafes/');
+    expect(input).toBe('https://api.ticketbaiws.eus/epigrafes/');
 
     expect(init?.method).toBe('GET');
 

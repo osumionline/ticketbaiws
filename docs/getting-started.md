@@ -17,18 +17,16 @@ La librería es ESM only.
 Un proyecto TypeScript moderno puede importar el cliente directamente desde el entry point público:
 
 ```ts
-import {
-    TicketBaiWsClient
-} from '@osumi/ticketbaiws';
+import { TicketBaiWsClient } from '@osumi/ticketbaiws';
 ```
 
 Los tipos también se exportan desde ese mismo entry point:
 
 ```ts
 import {
-    TicketBaiWsClient,
-    type TicketBaiWsClientOptions,
-    type TicketBaiWsEnvironment
+  TicketBaiWsClient,
+  type TicketBaiWsClientOptions,
+  type TicketBaiWsEnvironment,
 } from '@osumi/ticketbaiws';
 ```
 
@@ -49,14 +47,12 @@ Esto permite utilizar la misma librería en Node.js moderno y en aplicaciones we
 La configuración básica es:
 
 ```ts
-import {
-    TicketBaiWsClient
-} from '@osumi/ticketbaiws';
+import { TicketBaiWsClient } from '@osumi/ticketbaiws';
 
 const client = new TicketBaiWsClient({
-    token: '...',
-    issuerNif: '...',
-    environment: 'test'
+  token: '...',
+  issuerNif: '...',
+  environment: 'test',
 });
 ```
 
@@ -64,11 +60,11 @@ El constructor recibe un objeto `TicketBaiWsClientOptions`:
 
 ```ts
 interface TicketBaiWsClientOptions {
-    readonly token: string;
-    readonly issuerNif: string;
-    readonly environment: 'test' | 'production';
-    readonly fetch?: typeof globalThis.fetch;
-    readonly retry?: TicketBaiWsRetryOptions;
+  readonly token: string;
+  readonly issuerNif: string;
+  readonly environment: 'test' | 'production';
+  readonly fetch?: typeof globalThis.fetch;
+  readonly retry?: TicketBaiWsRetryOptions;
 }
 ```
 
@@ -95,8 +91,8 @@ Entorno de TicketBaiWS que utilizará el cliente.
 Valores admitidos:
 
 ```ts
-'test'
-'production'
+'test';
+'production';
 ```
 
 Las URLs utilizadas internamente son:
@@ -123,29 +119,26 @@ Ejemplo normal:
 
 ```ts
 const client = new TicketBaiWsClient({
-    token: '...',
-    issuerNif: '...',
-    environment: 'test'
+  token: '...',
+  issuerNif: '...',
+  environment: 'test',
 });
 ```
 
 Ejemplo proporcionando una implementación propia:
 
 ```ts
-const customFetch: typeof globalThis.fetch = async (
-    input,
-    init
-) => {
-    console.log('TicketBaiWS request:', input);
+const customFetch: typeof globalThis.fetch = async (input, init) => {
+  console.log('TicketBaiWS request:', input);
 
-    return globalThis.fetch(input, init);
+  return globalThis.fetch(input, init);
 };
 
 const client = new TicketBaiWsClient({
-    token: '...',
-    issuerNif: '...',
-    environment: 'test',
-    fetch: customFetch
+  token: '...',
+  issuerNif: '...',
+  environment: 'test',
+  fetch: customFetch,
 });
 ```
 
@@ -169,10 +162,10 @@ En aplicaciones con frontend público, las credenciales incluidas en código eje
 
 ### Credenciales de empresa y de cuenta
 
-| Operaciones | `token` | `issuerNif` | Entorno |
-| --- | --- | --- | --- |
-| Facturación y operaciones de empresa | Token de empresa del entorno correspondiente | NIF de empresa | Test o producción, según la operación |
-| Empresas y licencias | Token de desarrollador de la cuenta | NIF de la cuenta | Producción |
+| Operaciones                          | `token`                                      | `issuerNif`      | Entorno                               |
+| ------------------------------------ | -------------------------------------------- | ---------------- | ------------------------------------- |
+| Facturación y operaciones de empresa | Token de empresa del entorno correspondiente | NIF de empresa   | Test o producción, según la operación |
+| Empresas y licencias                 | Token de desarrollador de la cuenta          | NIF de la cuenta | Producción                            |
 
 Cuando una aplicación utiliza ambos ámbitos, crea dos instancias independientes. Por ejemplo, en un backend Node.js:
 
@@ -180,15 +173,15 @@ Cuando una aplicación utiliza ambos ámbitos, crea dos instancias independiente
 import { TicketBaiWsClient } from '@osumi/ticketbaiws';
 
 const client = new TicketBaiWsClient({
-    token: companyTestToken,
-    issuerNif: companyNif,
-    environment: 'test',
+  token: companyTestToken,
+  issuerNif: companyNif,
+  environment: 'test',
 });
 
 const accountClient = new TicketBaiWsClient({
-    token: developerToken,
-    issuerNif: accountNif,
-    environment: 'production',
+  token: developerToken,
+  issuerNif: accountNif,
+  environment: 'production',
 });
 
 const status = await client.system.status();
@@ -202,16 +195,17 @@ Las variables de credenciales deben obtenerse de la configuración segura de la 
 
 Desde la versión 1.1.1 el SDK rechaza localmente estas operaciones si el cliente está configurado en `test`:
 
-| Operación | Credenciales |
-| --- | --- |
-| `companies.create()`, `companies.update()`, `companies.list()` | Cuenta |
-| `licenses.create()`, `licenses.list()` | Cuenta |
-| `validation.aeat()`, `validation.vies()` | Empresa |
-| `invoices.getFacturaE()` | Empresa |
+| Operación                                                      | Credenciales |
+| -------------------------------------------------------------- | ------------ |
+| `companies.create()`, `companies.update()`, `companies.list()` | Cuenta       |
+| `licenses.create()`, `licenses.list()`                         | Cuenta       |
+| `validation.aeat()`, `validation.vies()`                       | Empresa      |
+| `invoices.getFacturaE()`                                       | Empresa      |
+| `bizkaia.epigraphs.list()`                                     | Empresa      |
 
 El error es `TicketBaiWsConfigurationError`. No se llama a `fetch`, no se reintenta y nunca se cambia automáticamente a producción. Esta lista describe las protecciones locales implementadas, no una garantía de disponibilidad de todos los demás endpoints en ambos entornos.
 
-Para más información: [Empresas](companies.md), [Licencias](licenses.md), [Validaciones](validation.md) y [FacturaE](invoices.md#descargar-facturae).
+Para más información: [Empresas](companies.md), [Licencias](licenses.md), [Validaciones](validation.md), [Epígrafes IAE](bizkaia/epigraphs.md) y [FacturaE](invoices.md#descargar-facturae).
 
 ## Primera petición
 
@@ -228,17 +222,23 @@ El acceso a los métodos se organiza por recursos.
 Por ejemplo:
 
 ```ts
-await client.validation.aeat({
-    nif: '12345678Z',
-    nombre: 'Nombre Apellidos'
-});
-
 await client.invoices.list({
-    fecha_inicio: '01/01/2026',
-    fecha_fin: '31/01/2026'
+  fecha_inicio: '01/01/2026',
+  fecha_fin: '31/01/2026',
 });
 
-await client.bizkaia.epigraphs.list();
+const productionClient = new TicketBaiWsClient({
+  token: companyProductionToken,
+  issuerNif: companyNif,
+  environment: 'production',
+});
+
+await productionClient.validation.aeat({
+  nif: '12345678Z',
+  nombre: 'Nombre Apellidos',
+});
+
+await productionClient.bizkaia.epigraphs.list();
 ```
 
 ## Jerarquía de recursos
@@ -271,9 +271,9 @@ TicketBaiWS utiliza normalmente un sobre de respuesta con esta forma:
 
 ```ts
 interface TicketBaiWsResponse<T> {
-    readonly result: 'OK' | 'PENDING' | 'ERROR';
-    readonly return: T;
-    readonly msg: string | null;
+  readonly result: 'OK' | 'PENDING' | 'ERROR';
+  readonly return: T;
+  readonly msg: string | null;
 }
 ```
 
@@ -282,15 +282,15 @@ El SDK reconoce los tres resultados, pero `PENDING` solo se acepta en los endpoi
 La mayoría de métodos devuelven únicamente respuestas correctas con:
 
 ```ts
-result: 'OK'
+result: 'OK';
 ```
 
 Por ejemplo:
 
 ```ts
 const response = await client.validation.aeat({
-    nif: '12345678Z',
-    nombre: 'Nombre Apellidos'
+  nif: '12345678Z',
+  nombre: 'Nombre Apellidos',
 });
 
 console.log(response.return.resultado);
@@ -305,7 +305,7 @@ client.invoices.create(...)
 puede devolver:
 
 ```ts
-result: 'OK' | 'PENDING'
+result: 'OK' | 'PENDING';
 ```
 
 `PENDING` es una respuesta válida y no genera `TicketBaiWsApiError`. Indica que TicketBaiWS ha creado el documento pero el procesamiento remoto continúa pendiente.
@@ -313,7 +313,7 @@ result: 'OK' | 'PENDING'
 Las respuestas con:
 
 ```ts
-result: 'ERROR'
+result: 'ERROR';
 ```
 
 se convierten en `TicketBaiWsApiError`.
@@ -329,7 +329,7 @@ El SDK no sustituye el sobre por su contenido. Esto permite conservar la respues
 Todos los errores propios del SDK heredan de:
 
 ```ts
-TicketBaiWsError
+TicketBaiWsError;
 ```
 
 La jerarquía pública es:
@@ -347,12 +347,12 @@ Todos ellos pueden importarse desde el paquete:
 
 ```ts
 import {
-    TicketBaiWsApiError,
-    TicketBaiWsConfigurationError,
-    TicketBaiWsError,
-    TicketBaiWsHttpError,
-    TicketBaiWsNetworkError,
-    TicketBaiWsResponseError
+  TicketBaiWsApiError,
+  TicketBaiWsConfigurationError,
+  TicketBaiWsError,
+  TicketBaiWsHttpError,
+  TicketBaiWsNetworkError,
+  TicketBaiWsResponseError,
 } from '@osumi/ticketbaiws';
 ```
 
@@ -375,16 +375,15 @@ Ejemplo:
 
 ```ts
 try {
-    const client = new TicketBaiWsClient({
-        token: '',
-        issuerNif: 'B12345678',
-        environment: 'test'
-    });
-}
-catch (error: unknown) {
-    if (error instanceof TicketBaiWsConfigurationError) {
-        console.error(error.message);
-    }
+  const client = new TicketBaiWsClient({
+    token: '',
+    issuerNif: 'B12345678',
+    environment: 'test',
+  });
+} catch (error: unknown) {
+  if (error instanceof TicketBaiWsConfigurationError) {
+    console.error(error.message);
+  }
 }
 ```
 
@@ -402,23 +401,22 @@ Se lanza cuando TicketBaiWS responde correctamente a nivel HTTP pero el sobre de
 La respuesta original queda disponible en:
 
 ```ts
-error.apiResponse
+error.apiResponse;
 ```
 
 Ejemplo:
 
 ```ts
 try {
-    await client.validation.aeat({
-        nif: '...',
-        nombre: '...'
-    });
-}
-catch (error: unknown) {
-    if (error instanceof TicketBaiWsApiError) {
-        console.error(error.message);
-        console.error(error.apiResponse);
-    }
+  await client.validation.aeat({
+    nif: '...',
+    nombre: '...',
+  });
+} catch (error: unknown) {
+  if (error instanceof TicketBaiWsApiError) {
+    console.error(error.message);
+    console.error(error.apiResponse);
+  }
 }
 ```
 
@@ -429,10 +427,10 @@ Se lanza cuando la respuesta HTTP no es correcta.
 Expone:
 
 ```ts
-error.status
-error.statusText
-error.responseBody
-error.retryAfter
+error.status;
+error.statusText;
+error.responseBody;
+error.retryAfter;
 ```
 
 `retryAfter` es el valor original de `Retry-After` como `string | null`. Puede representar segundos o una fecha HTTP y no se convierte automáticamente en milisegundos. Se conserva en cualquier error HTTP, no solo en HTTP 429. Si se agotan los reintentos o no procede reintentar, se propaga el último error correspondiente.
@@ -458,7 +456,7 @@ Se lanza cuando `fetch` falla antes de obtener una respuesta HTTP.
 El error original está disponible mediante la propiedad estándar:
 
 ```ts
-error.cause
+error.cause;
 ```
 
 Ejemplo:
@@ -479,7 +477,7 @@ Se lanza cuando TicketBaiWS devuelve una respuesta que el SDK no puede interpret
 Expone el cuerpo recibido mediante:
 
 ```ts
-error.responseBody
+error.responseBody;
 ```
 
 Puede utilizarse para diagnosticar respuestas vacías, JSON inválido o estructuras inesperadas.
@@ -490,49 +488,39 @@ Un patrón completo puede ser:
 
 ```ts
 import {
-    TicketBaiWsApiError,
-    TicketBaiWsConfigurationError,
-    TicketBaiWsError,
-    TicketBaiWsHttpError,
-    TicketBaiWsNetworkError,
-    TicketBaiWsResponseError
+  TicketBaiWsApiError,
+  TicketBaiWsConfigurationError,
+  TicketBaiWsError,
+  TicketBaiWsHttpError,
+  TicketBaiWsNetworkError,
+  TicketBaiWsResponseError,
 } from '@osumi/ticketbaiws';
 
 try {
-    const response = await client.system.status();
+  const response = await client.system.status();
 
-    console.log(response);
-}
-catch (error: unknown) {
-    if (error instanceof TicketBaiWsConfigurationError) {
-        console.error('Configuración no válida:', error.message);
-    }
-    else if (error instanceof TicketBaiWsApiError) {
-        console.error('Error TicketBaiWS:', error.apiResponse);
-    }
-    else if (error instanceof TicketBaiWsHttpError) {
-        console.error(
-            'Error HTTP:',
-            error.status,
-            error.statusText,
-            error.responseBody
-        );
-    }
-    else if (error instanceof TicketBaiWsNetworkError) {
-        console.error('Error de red:', error.cause);
-    }
-    else if (error instanceof TicketBaiWsResponseError) {
-        console.error(
-            'Respuesta no válida:',
-            error.responseBody
-        );
-    }
-    else if (error instanceof TicketBaiWsError) {
-        console.error('Error del SDK:', error.message);
-    }
-    else {
-        throw error;
-    }
+  console.log(response);
+} catch (error: unknown) {
+  if (error instanceof TicketBaiWsConfigurationError) {
+    console.error('Configuración no válida:', error.message);
+  } else if (error instanceof TicketBaiWsApiError) {
+    console.error('Error TicketBaiWS:', error.apiResponse);
+  } else if (error instanceof TicketBaiWsHttpError) {
+    console.error(
+      'Error HTTP:',
+      error.status,
+      error.statusText,
+      error.responseBody,
+    );
+  } else if (error instanceof TicketBaiWsNetworkError) {
+    console.error('Error de red:', error.cause);
+  } else if (error instanceof TicketBaiWsResponseError) {
+    console.error('Respuesta no válida:', error.responseBody);
+  } else if (error instanceof TicketBaiWsError) {
+    console.error('Error del SDK:', error.message);
+  } else {
+    throw error;
+  }
 }
 ```
 
@@ -585,7 +573,7 @@ Por ejemplo, un importe puede enviarse como:
 
 ```ts
 {
-    importe_total: 121
+  importe_total: 121;
 }
 ```
 
@@ -593,7 +581,7 @@ y aparecer posteriormente en una respuesta de consulta como:
 
 ```ts
 {
-    importe_total: '121.00'
+  importe_total: '121.00';
 }
 ```
 
@@ -614,16 +602,13 @@ De este modo, cada consumidor puede decidir cómo convertirlos según su entorno
 Para subir el documento firmado de representación Verifactu, el SDK utiliza `Blob` y `FormData`:
 
 ```ts
-const pdf = new Blob(
-    [pdfBytes],
-    {
-        type: 'application/pdf'
-    }
-);
+const pdf = new Blob([pdfBytes], {
+  type: 'application/pdf',
+});
 
 await client.verifactu.representation.upload({
-    file: pdf,
-    filename: 'representacion-firmada.pdf'
+  file: pdf,
+  filename: 'representacion-firmada.pdf',
 });
 ```
 

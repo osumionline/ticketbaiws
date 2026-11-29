@@ -7,7 +7,7 @@ Este documento describe el recurso específico de Verifactu de `@osumi/ticketbai
 La API pública se encuentra en:
 
 ```ts
-client.verifactu.representation
+client.verifactu.representation;
 ```
 
 y cubre el ciclo completo del documento de representación necesario para utilizar el certificado de TicketBaiWS en envíos Verifactu:
@@ -53,12 +53,12 @@ client.verifactu.representation.revoke()
 
 Correspondencia con TicketBaiWS:
 
-| Método del SDK | Método HTTP | Recurso |
-| --- | --- | --- |
-| `getTemplate()` | `GET` | `doc-representante/modelo/` |
-| `upload()` | `POST` | `doc-representante/` |
-| `get()` | `GET` | `doc-representante/` |
-| `revoke()` | `DELETE` | `doc-representante/` |
+| Método del SDK  | Método HTTP | Recurso                     |
+| --------------- | ----------- | --------------------------- |
+| `getTemplate()` | `GET`       | `doc-representante/modelo/` |
+| `upload()`      | `POST`      | `doc-representante/`        |
+| `get()`         | `GET`       | `doc-representante/`        |
+| `revoke()`      | `DELETE`    | `doc-representante/`        |
 
 Los cuatro métodos utilizan el transporte común de `@osumi/ticketbaiws` y, por tanto, reciben automáticamente las cabeceras de autenticación configuradas en `TicketBaiWsClient`.
 
@@ -70,13 +70,12 @@ Un flujo típico puede representarse así:
 
 ```ts
 // 1. Descargar modelo
-const template =
-    await client.verifactu.representation.getTemplate({
-        nombre_representante: 'Juan Martínez Pérez',
-        nif_representante: '12345678Z',
-        poblacion_representante: 'Madrid',
-        direccion_representante: 'Calle de ejemplo 1'
-    });
+const template = await client.verifactu.representation.getTemplate({
+  nombre_representante: 'Juan Martínez Pérez',
+  nif_representante: '12345678Z',
+  poblacion_representante: 'Madrid',
+  direccion_representante: 'Calle de ejemplo 1',
+});
 
 const templateBase64 = template.return;
 
@@ -85,13 +84,12 @@ const templateBase64 = template.return;
 
 // 3. Subir el PDF firmado
 await client.verifactu.representation.upload({
-    file: signedPdfBlob,
-    filename: 'representacion-firmada.pdf'
+  file: signedPdfBlob,
+  filename: 'representacion-firmada.pdf',
 });
 
 // 4. Recuperarlo si es necesario
-const stored =
-    await client.verifactu.representation.get();
+const stored = await client.verifactu.representation.get();
 
 const storedBase64 = stored.return;
 
@@ -122,10 +120,10 @@ El request es:
 
 ```ts
 interface TicketBaiWsRepresentationTemplateRequest {
-    readonly nombre_representante?: string;
-    readonly nif_representante?: string;
-    readonly poblacion_representante?: string;
-    readonly direccion_representante?: string;
+  readonly nombre_representante?: string;
+  readonly nif_representante?: string;
+  readonly poblacion_representante?: string;
+  readonly direccion_representante?: string;
 }
 ```
 
@@ -147,17 +145,12 @@ TicketBaiWS documenta cuatro datos del representante:
 Ejemplo completo:
 
 ```ts
-const response =
-    await client.verifactu.representation.getTemplate({
-        nombre_representante:
-            'Juan Martínez Pérez',
-        nif_representante:
-            '12345678Z',
-        poblacion_representante:
-            'Madrid',
-        direccion_representante:
-            'Calle de ejemplo 1'
-    });
+const response = await client.verifactu.representation.getTemplate({
+  nombre_representante: 'Juan Martínez Pérez',
+  nif_representante: '12345678Z',
+  poblacion_representante: 'Madrid',
+  direccion_representante: 'Calle de ejemplo 1',
+});
 
 console.log(response.return);
 ```
@@ -171,15 +164,13 @@ El SDK no valida esa coincidencia.
 Cuando los datos del representante no son necesarios, puede llamarse sin argumentos:
 
 ```ts
-const response =
-    await client.verifactu.representation.getTemplate();
+const response = await client.verifactu.representation.getTemplate();
 ```
 
 También puede utilizarse explícitamente un objeto vacío:
 
 ```ts
-const response =
-    await client.verifactu.representation.getTemplate({});
+const response = await client.verifactu.representation.getTemplate({});
 ```
 
 El SDK genera una petición GET sin parámetros adicionales.
@@ -207,14 +198,13 @@ Esta política es coherente con el resto de operaciones GET del SDK.
 La respuesta utiliza:
 
 ```ts
-type TicketBaiWsRepresentationPdfResponse =
-    TicketBaiWsSuccessResponse<string>;
+type TicketBaiWsRepresentationPdfResponse = TicketBaiWsSuccessResponse<string>;
 ```
 
 Por tanto:
 
 ```ts
-response.return
+response.return;
 ```
 
 contiene el PDF codificado como Base64.
@@ -222,8 +212,7 @@ contiene el PDF codificado como Base64.
 Ejemplo:
 
 ```ts
-const response =
-    await client.verifactu.representation.getTemplate();
+const response = await client.verifactu.representation.getTemplate();
 
 const pdfBase64: string = response.return;
 ```
@@ -259,10 +248,9 @@ Una vez firmado el documento, debe proporcionarse al SDK como `Blob` o como un o
 # Subir el documento firmado
 
 ```ts
-const response =
-    await client.verifactu.representation.upload({
-        file: signedPdf
-    });
+const response = await client.verifactu.representation.upload({
+  file: signedPdf,
+});
 ```
 
 La operación utiliza:
@@ -275,8 +263,8 @@ El request público es:
 
 ```ts
 interface TicketBaiWsRepresentationUploadRequest {
-    readonly file: Blob;
-    readonly filename?: string;
+  readonly file: Blob;
+  readonly filename?: string;
 }
 ```
 
@@ -285,7 +273,7 @@ interface TicketBaiWsRepresentationUploadRequest {
 El PDF firmado se proporciona mediante:
 
 ```ts
-file: Blob
+file: Blob;
 ```
 
 El tipo `File` del navegador también es compatible porque extiende `Blob`.
@@ -308,23 +296,20 @@ TicketBaiWS realiza la validación final del documento.
 Ejemplo con:
 
 ```html
-<input type="file">
+<input type="file" />
 ```
 
 Código conceptual:
 
 ```ts
-const input =
-    document.querySelector<HTMLInputElement>(
-        '#representation-file'
-    );
+const input = document.querySelector<HTMLInputElement>('#representation-file');
 
 const file = input?.files?.[0];
 
 if (file !== undefined) {
-    await client.verifactu.representation.upload({
-        file
-    });
+  await client.verifactu.representation.upload({
+    file,
+  });
 }
 ```
 
@@ -339,16 +324,13 @@ No es obligatorio indicar `filename`.
 También puede construirse un `Blob` directamente:
 
 ```ts
-const pdf = new Blob(
-    [pdfBytes],
-    {
-        type: 'application/pdf'
-    }
-);
+const pdf = new Blob([pdfBytes], {
+  type: 'application/pdf',
+});
 
 await client.verifactu.representation.upload({
-    file: pdf,
-    filename: 'representacion-firmada.pdf'
+  file: pdf,
+  filename: 'representacion-firmada.pdf',
 });
 ```
 
@@ -370,8 +352,8 @@ Ejemplo:
 
 ```ts
 await client.verifactu.representation.upload({
-    file: pdf,
-    filename: 'representacion-firmada.pdf'
+  file: pdf,
+  filename: 'representacion-firmada.pdf',
 });
 ```
 
@@ -379,7 +361,7 @@ Si no se proporciona:
 
 ```ts
 await client.verifactu.representation.upload({
-    file: pdf
+  file: pdf,
 });
 ```
 
@@ -398,11 +380,7 @@ Internamente el SDK crea:
 ```ts
 const formData = new FormData();
 
-formData.append(
-    'file',
-    data.file,
-    data.filename
-);
+formData.append('file', data.file, data.filename);
 ```
 
 conceptualmente.
@@ -410,7 +388,7 @@ conceptualmente.
 La petición se realiza con:
 
 ```ts
-body: formData
+body: formData;
 ```
 
 y el SDK **no fija manualmente**:
@@ -441,7 +419,7 @@ El tipo es:
 
 ```ts
 type TicketBaiWsRepresentationUploadResponse =
-    TicketBaiWsSuccessResponse<string>;
+  TicketBaiWsSuccessResponse<string>;
 ```
 
 TicketBaiWS documenta actualmente una respuesta como:
@@ -457,11 +435,10 @@ TicketBaiWS documenta actualmente una respuesta como:
 Ejemplo:
 
 ```ts
-const response =
-    await client.verifactu.representation.upload({
-        file: pdf,
-        filename: 'representacion-firmada.pdf'
-    });
+const response = await client.verifactu.representation.upload({
+  file: pdf,
+  filename: 'representacion-firmada.pdf',
+});
 
 console.log(response.return);
 ```
@@ -471,7 +448,7 @@ La aplicación no debería depender innecesariamente del texto literal del mensa
 El indicador estructural de éxito sigue siendo:
 
 ```ts
-response.result === 'OK'
+response.result === 'OK';
 ```
 
 ---
@@ -481,8 +458,7 @@ response.result === 'OK'
 Después de haber cargado el documento firmado, puede recuperarse mediante:
 
 ```ts
-const response =
-    await client.verifactu.representation.get();
+const response = await client.verifactu.representation.get();
 ```
 
 La operación utiliza:
@@ -496,13 +472,13 @@ No recibe parámetros.
 El resultado reutiliza:
 
 ```ts
-TicketBaiWsRepresentationPdfResponse
+TicketBaiWsRepresentationPdfResponse;
 ```
 
 por tanto:
 
 ```ts
-response.return
+response.return;
 ```
 
 es el documento PDF almacenado codificado como Base64.
@@ -510,8 +486,7 @@ es el documento PDF almacenado codificado como Base64.
 Ejemplo:
 
 ```ts
-const response =
-    await client.verifactu.representation.get();
+const response = await client.verifactu.representation.get();
 
 const pdfBase64 = response.return;
 ```
@@ -525,8 +500,7 @@ TicketBaiWS describe el resultado como el documento ya cargado y firmado por el 
 # Revocar el documento
 
 ```ts
-const response =
-    await client.verifactu.representation.revoke();
+const response = await client.verifactu.representation.revoke();
 ```
 
 La operación utiliza:
@@ -540,27 +514,25 @@ y no recibe parámetros.
 El tipo de respuesta es:
 
 ```ts
-type TicketBaiWsRepresentationRevokeResponse =
-    TicketBaiWsSuccessResponse<null>;
+type TicketBaiWsRepresentationRevokeResponse = TicketBaiWsSuccessResponse<null>;
 ```
 
 Por tanto:
 
 ```ts
-response.return
+response.return;
 ```
 
 es:
 
 ```ts
-null
+null;
 ```
 
 Ejemplo:
 
 ```ts
-const response =
-    await client.verifactu.representation.revoke();
+const response = await client.verifactu.representation.revoke();
 
 console.log(response.return); // null
 console.log(response.msg);
@@ -598,11 +570,11 @@ Los tipos de representación Verifactu se exportan desde el entry point principa
 
 ```ts
 import type {
-    TicketBaiWsRepresentationPdfResponse,
-    TicketBaiWsRepresentationRevokeResponse,
-    TicketBaiWsRepresentationTemplateRequest,
-    TicketBaiWsRepresentationUploadRequest,
-    TicketBaiWsRepresentationUploadResponse
+  TicketBaiWsRepresentationPdfResponse,
+  TicketBaiWsRepresentationRevokeResponse,
+  TicketBaiWsRepresentationTemplateRequest,
+  TicketBaiWsRepresentationUploadRequest,
+  TicketBaiWsRepresentationUploadResponse,
 } from '@osumi/ticketbaiws';
 ```
 
@@ -611,7 +583,7 @@ No es necesario importar recursos o modelos desde rutas internas.
 La API de recursos se obtiene siempre desde:
 
 ```ts
-client.verifactu.representation
+client.verifactu.representation;
 ```
 
 ---
@@ -632,26 +604,19 @@ TicketBaiWsResponseError
 Ejemplo:
 
 ```ts
-import {
-    TicketBaiWsApiError
-} from '@osumi/ticketbaiws';
+import { TicketBaiWsApiError } from '@osumi/ticketbaiws';
 
 try {
-    await client.verifactu.representation.upload({
-        file: pdf,
-        filename: 'representacion-firmada.pdf'
-    });
-}
-catch (error: unknown) {
-    if (error instanceof TicketBaiWsApiError) {
-        console.error(
-            'TicketBaiWS rechazó el documento:',
-            error.apiResponse
-        );
-    }
-    else {
-        throw error;
-    }
+  await client.verifactu.representation.upload({
+    file: pdf,
+    filename: 'representacion-firmada.pdf',
+  });
+} catch (error: unknown) {
+  if (error instanceof TicketBaiWsApiError) {
+    console.error('TicketBaiWS rechazó el documento:', error.apiResponse);
+  } else {
+    throw error;
+  }
 }
 ```
 
@@ -683,7 +648,7 @@ fs.ReadStream
 Los PDF descargados se devuelven como:
 
 ```ts
-string
+string;
 ```
 
 Base64.
@@ -695,7 +660,7 @@ Cada consumidor decide cómo convertirlos.
 La subida acepta:
 
 ```ts
-Blob
+Blob;
 ```
 
 porque es una API Web estándar.
@@ -703,7 +668,7 @@ porque es una API Web estándar.
 En navegador puede utilizarse directamente un:
 
 ```ts
-File
+File;
 ```
 
 ## Node.js
@@ -711,16 +676,13 @@ File
 En un entorno Node.js moderno que implemente las APIs Web necesarias puede construirse un `Blob`:
 
 ```ts
-const pdf = new Blob(
-    [bytes],
-    {
-        type: 'application/pdf'
-    }
-);
+const pdf = new Blob([bytes], {
+  type: 'application/pdf',
+});
 
 await client.verifactu.representation.upload({
-    file: pdf,
-    filename: 'representacion-firmada.pdf'
+  file: pdf,
+  filename: 'representacion-firmada.pdf',
 });
 ```
 
@@ -746,10 +708,10 @@ los ejemplos cURL/PHP muestran un body JSON:
 
 ```json
 {
-    "nombre_representante": "...",
-    "nif_representante": "...",
-    "poblacion_representante": "...",
-    "direccion_representante": "..."
+  "nombre_representante": "...",
+  "nif_representante": "...",
+  "poblacion_representante": "...",
+  "direccion_representante": "..."
 }
 ```
 
@@ -831,23 +793,24 @@ No genera un segundo campo de formulario llamado `filename`.
 
 ## Entorno en POST
 
-La cabecera del endpoint sigue el patrón:
+Los ejemplos oficiales de subida del documento de
+representación utilizan el entorno de producción:
 
 ```text
-https://{entorno}.ticketbaiws.eus/doc-representante/
+https://api.ticketbaiws.eus/doc-representante/
 ```
 
-pero algunos ejemplos de subida utilizan directamente:
+Sin embargo, la especificación OpenAPI 1.0.9 no establece
+una restricción específica de servidores para esta operación.
 
-```text
-https://api.ticketbaiws.eus/
-```
+Por ello, el SDK mantiene el entorno configurado en
+`TicketBaiWsClient` y no aplica una restricción local
+exclusiva de producción a este método.
 
-El SDK mantiene el comportamiento uniforme de todos sus recursos y utiliza siempre el entorno configurado en:
+La disponibilidad efectiva de la operación y la validez
+del documento enviado corresponden al servicio TicketBaiWS.
 
-```ts
-TicketBaiWsClient
-```
+El SDK nunca cambia automáticamente de entorno.
 
 ## DELETE: ejemplo incorrecto
 
