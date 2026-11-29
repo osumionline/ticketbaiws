@@ -49,7 +49,7 @@ Los entornos disponibles son:
 
 El consumidor de la librería es responsable de gestionar y proteger las credenciales utilizadas para acceder a TicketBaiWS.
 
-Las operaciones de empresas y licencias requieren un cliente independiente cuando se utilizan también credenciales de empresa: `token` debe contener el token de desarrollador, `issuerNif` el NIF de la cuenta y `environment` debe ser `'production'`. Las validaciones AEAT y VIES y la descarga de FacturaE también son exclusivas de producción, pero utilizan credenciales de empresa.
+Las operaciones de empresas y licencias requieren un cliente independiente cuando se utilizan también credenciales de empresa: `token` debe contener el token de desarrollador, `issuerNif` el NIF de la cuenta y `environment` debe ser `'production'`. Las validaciones AEAT y VIES, la descarga de FacturaE y la consulta de epígrafes IAE también son exclusivas de producción, pero utilizan credenciales de empresa.
 
 El SDK rechaza estas operaciones en test sin enviar ninguna petición ni cambiar de entorno automáticamente. Consulta [Primeros pasos](https://github.com/osumionline/ticketbaiws/blob/main/docs/getting-started.md).
 
