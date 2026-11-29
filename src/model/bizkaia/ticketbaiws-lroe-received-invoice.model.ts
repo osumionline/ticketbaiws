@@ -31,8 +31,28 @@ type TicketBaiWsLroeReceivedInvoiceIrpfVatAssetType = 'I' | 'R' | 'N';
 
 type TicketBaiWsLroeReceivedInvoiceSimplifiedSurchargeMode = 'E' | 'N' | 'S';
 
-interface TicketBaiWsLroeReceivedInvoiceBase {
-  readonly base_imponible: number;
+/**
+ * Amount fields accepted for an LROE received-invoice base.
+ *
+ * OpenAPI 1.0.9 allows base_imponible or importe.
+ * Providing both is also accepted.
+ *
+ * The SDK does not transform either field.
+ */
+type TicketBaiWsLroeReceivedInvoiceBaseAmount =
+  | {
+      readonly base_imponible: number;
+      readonly importe?: number;
+    }
+  | {
+      readonly importe: number;
+      readonly base_imponible?: number;
+    };
+
+/**
+ * Fields shared by the received-invoice base variants.
+ */
+interface TicketBaiWsLroeReceivedInvoiceBaseFields {
   readonly tipo_iva: number;
   readonly tipo_req: number;
   readonly tipo?: TicketBaiWsLroeReceivedInvoiceType;
@@ -46,7 +66,36 @@ interface TicketBaiWsLroeReceivedInvoiceBase {
   readonly modo_recargo_simplificado?: TicketBaiWsLroeReceivedInvoiceSimplifiedSurchargeMode;
 }
 
-interface TicketBaiWsLroeReceivedInvoice {
+/**
+ * Tax base used when creating an LROE received invoice.
+ *
+ * Requires at least one amount field.
+ */
+type TicketBaiWsLroeReceivedInvoiceBase =
+  TicketBaiWsLroeReceivedInvoiceBaseFields &
+    TicketBaiWsLroeReceivedInvoiceBaseAmount;
+
+/**
+ * Conditional rectification fields shared by creation
+ * and modification.
+ *
+ * fecha_rectificada is required only when
+ * rectificativa is true.
+ */
+type TicketBaiWsLroeReceivedInvoiceRectification =
+  | {
+      readonly rectificativa: true;
+      readonly fecha_rectificada: string;
+    }
+  | {
+      readonly rectificativa: false;
+      readonly fecha_rectificada?: string;
+    };
+
+/**
+ * Fields accepted when creating an LROE received invoice.
+ */
+interface TicketBaiWsLroeReceivedInvoiceFields {
   readonly fecha: string;
   readonly fecha_operacion?: string;
   readonly fecha_recepcion?: string;
@@ -61,17 +110,12 @@ interface TicketBaiWsLroeReceivedInvoice {
   readonly tipo_factura: TicketBaiWsLroeReceivedInvoiceType;
 
   /**
-   * Indicates whether this is a simplified received invoice.
-   *
-   * When omitted, TicketBaiWS applies its default behavior.
+   * Whether the received invoice is simplified.
    */
   readonly simplificada?: boolean;
 
   /**
-   * Indicates whether this is an intra-community acquisition.
-   *
-   * Omit to use the API default; send false explicitly
-   * when the acquisition is not intra-community.
+   * Whether it is an intra-community acquisition.
    */
   readonly intracomunitaria?: boolean;
 
@@ -81,10 +125,8 @@ interface TicketBaiWsLroeReceivedInvoice {
   readonly regimen_iva_2?: number;
   readonly regimen_iva_3?: number;
   readonly inversion_sujeto_pasivo?: boolean;
-  readonly rectificativa: boolean;
   readonly serie_factura_rectificada?: string;
   readonly num_factura_rectificada?: string;
-  readonly fecha_rectificada?: string;
   readonly clave_rectificativa?: TicketBaiWsLroeReceivedInvoiceRectificationKey;
   readonly tipo_rectificativa?: TicketBaiWsLroeReceivedInvoiceRectificationType;
   readonly base_rectificada?: number;
@@ -93,19 +135,34 @@ interface TicketBaiWsLroeReceivedInvoice {
   readonly clave_factura?: TicketBaiWsLroeReceivedInvoiceKey;
 }
 
+/**
+ * Received invoice submitted to the Bizkaia LROE.
+ *
+ * Rectifying invoices require fecha_rectificada.
+ */
+type TicketBaiWsLroeReceivedInvoice = TicketBaiWsLroeReceivedInvoiceFields &
+  TicketBaiWsLroeReceivedInvoiceRectification;
+
 interface TicketBaiWsCreateLroeReceivedInvoicesRequest {
   readonly ejercicio: number;
   readonly facturas: readonly TicketBaiWsLroeReceivedInvoice[];
 }
 
-interface TicketBaiWsLroeReceivedInvoiceUpdateBase {
-  readonly base_imponible: number;
-  readonly tipo_iva: number;
-  readonly tipo_req: number;
-  readonly epigrafe?: string;
-}
+/**
+ * Tax base used when modifying an LROE received invoice.
+ *
+ * PUT accepts the same amount aliases as POST.
+ */
+type TicketBaiWsLroeReceivedInvoiceUpdateBase = Pick<
+  TicketBaiWsLroeReceivedInvoiceBaseFields,
+  'tipo_iva' | 'tipo_req' | 'epigrafe'
+> &
+  TicketBaiWsLroeReceivedInvoiceBaseAmount;
 
-interface TicketBaiWsLroeReceivedInvoiceUpdate {
+/**
+ * Fields accepted when modifying an LROE received invoice.
+ */
+interface TicketBaiWsLroeReceivedInvoiceUpdateFields {
   readonly fecha: string;
   readonly fecha_operacion?: string;
   readonly fecha_recepcion?: string;
@@ -118,17 +175,12 @@ interface TicketBaiWsLroeReceivedInvoiceUpdate {
   readonly tipo_factura: TicketBaiWsLroeReceivedInvoiceType;
 
   /**
-   * Indicates whether this is a simplified received invoice.
-   *
-   * When omitted, TicketBaiWS applies its default behavior.
+   * Whether the received invoice is simplified.
    */
   readonly simplificada?: boolean;
 
   /**
-   * Indicates whether this is an intra-community acquisition.
-   *
-   * Omit to use the API default; send false explicitly
-   * when the acquisition is not intra-community.
+   * Whether it is an intra-community acquisition.
    */
   readonly intracomunitaria?: boolean;
 
@@ -138,15 +190,22 @@ interface TicketBaiWsLroeReceivedInvoiceUpdate {
   readonly regimen_iva_2?: number;
   readonly regimen_iva_3?: number;
   readonly inversion_sujeto_pasivo?: boolean;
-  readonly rectificativa: boolean;
   readonly num_factura_rectificada?: string;
-  readonly fecha_rectificada?: string;
   readonly clave_rectificativa?: TicketBaiWsLroeReceivedInvoiceRectificationKey;
   readonly tipo_rectificativa?: TicketBaiWsLroeReceivedInvoiceRectificationType;
   readonly base_rectificada?: number;
   readonly cuota_rectificada?: number;
   readonly prorrata?: number;
 }
+
+/**
+ * Received invoice submitted for modification.
+ *
+ * Rectifying invoices require fecha_rectificada.
+ */
+type TicketBaiWsLroeReceivedInvoiceUpdate =
+  TicketBaiWsLroeReceivedInvoiceUpdateFields &
+    TicketBaiWsLroeReceivedInvoiceRectification;
 
 interface TicketBaiWsUpdateLroeReceivedInvoicesRequest {
   readonly ejercicio: number;

@@ -216,4 +216,153 @@ describe('TicketBaiWS LROE received invoice fields', (): void => {
     expect(firstInvoice).not.toHaveProperty('simplificada');
     expect(firstInvoice).not.toHaveProperty('intracomunitaria');
   });
+
+  it('creates a received invoice using importe instead of base_imponible', async (): Promise<void> => {
+    const request: TicketBaiWsCreateLroeReceivedInvoicesRequest = {
+      ejercicio: 2026,
+      facturas: [
+        {
+          ...invoice,
+          bases: [
+            {
+              importe: 100,
+              tipo_iva: 21,
+              tipo_req: 0,
+            },
+          ],
+        },
+      ],
+    };
+
+    const { resource, fetchImplementation } = createResource();
+
+    await resource.create(request);
+
+    const body = getRequestBody(fetchImplementation);
+
+    expect(body).toEqual(request);
+
+    const [input, init] = fetchImplementation.mock.calls[0] ?? [];
+
+    expect(input).toBe('https://api-test.ticketbaiws.eus/lroe-recibidas/');
+    expect(init?.method).toBe('POST');
+
+    const facturas = body['facturas'];
+
+    if (!Array.isArray(facturas)) {
+      throw new Error('Expected an invoice array.');
+    }
+
+    const firstInvoice = facturas[0] as Record<string, unknown>;
+    const bases = firstInvoice['bases'];
+
+    if (!Array.isArray(bases)) {
+      throw new Error('Expected a tax base array.');
+    }
+
+    expect(bases[0]).toEqual({
+      importe: 100,
+      tipo_iva: 21,
+      tipo_req: 0,
+    });
+
+    expect(bases[0]).not.toHaveProperty('base_imponible');
+  });
+
+  it('updates a received invoice using importe instead of base_imponible', async (): Promise<void> => {
+    const request: TicketBaiWsUpdateLroeReceivedInvoicesRequest = {
+      ejercicio: 2026,
+      facturas: [
+        {
+          ...updatedInvoice,
+          bases: [
+            {
+              importe: 100,
+              tipo_iva: 21,
+              tipo_req: 0,
+              epigrafe: '197210',
+            },
+          ],
+        },
+      ],
+    };
+
+    const { resource, fetchImplementation } = createResource();
+
+    await resource.update(request);
+
+    const body = getRequestBody(fetchImplementation);
+
+    expect(body).toEqual(request);
+
+    const [input, init] = fetchImplementation.mock.calls[0] ?? [];
+
+    expect(input).toBe('https://api-test.ticketbaiws.eus/lroe-recibidas/');
+    expect(init?.method).toBe('PUT');
+  });
+
+  it('preserves both amount fields when provided', async (): Promise<void> => {
+    const request: TicketBaiWsCreateLroeReceivedInvoicesRequest = {
+      ejercicio: 2026,
+      facturas: [
+        {
+          ...invoice,
+          bases: [
+            {
+              base_imponible: 100,
+              importe: 100,
+              tipo_iva: 21,
+              tipo_req: 0,
+            },
+          ],
+        },
+      ],
+    };
+
+    const { resource, fetchImplementation } = createResource();
+
+    await resource.create(request);
+
+    expect(getRequestBody(fetchImplementation)).toEqual(request);
+  });
+
+  it('creates a rectifying received invoice with fecha_rectificada', async (): Promise<void> => {
+    const request: TicketBaiWsCreateLroeReceivedInvoicesRequest = {
+      ejercicio: 2026,
+      facturas: [
+        {
+          ...invoice,
+          rectificativa: true,
+          fecha_rectificada: '13/11/2026',
+          num_factura_rectificada: 'F-2026-001',
+        },
+      ],
+    };
+
+    const { resource, fetchImplementation } = createResource();
+
+    await resource.create(request);
+
+    expect(getRequestBody(fetchImplementation)).toEqual(request);
+  });
+
+  it('updates a rectifying received invoice with fecha_rectificada', async (): Promise<void> => {
+    const request: TicketBaiWsUpdateLroeReceivedInvoicesRequest = {
+      ejercicio: 2026,
+      facturas: [
+        {
+          ...updatedInvoice,
+          rectificativa: true,
+          fecha_rectificada: '13/11/2026',
+          num_factura_rectificada: 'F-2026-001',
+        },
+      ],
+    };
+
+    const { resource, fetchImplementation } = createResource();
+
+    await resource.update(request);
+
+    expect(getRequestBody(fetchImplementation)).toEqual(request);
+  });
 });

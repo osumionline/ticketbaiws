@@ -287,7 +287,11 @@ console.log(
   type TicketBaiWsUpdateBillingCustomerRequest,
   type TicketBaiWsListBillingCustomersResponse,
   type TicketBaiWsBillingProduct,
-  type TicketBaiWsListBillingProductsResponse
+  type TicketBaiWsListBillingProductsResponse,
+  type TicketBaiWsLroeReceivedInvoice,
+  type TicketBaiWsLroeReceivedInvoiceUpdate,
+  type TicketBaiWsLroeReceivedInvoiceBase,
+  type TicketBaiWsLroeReceivedInvoiceUpdateBase
 } from '${packageName}';
 
 const options: TicketBaiWsClientOptions = {
@@ -357,6 +361,69 @@ const receivedInvoices:
 	ejercicio: 2026,
 	facturas: []
 };
+
+
+const receivedInvoiceWithAmountAlias:
+  TicketBaiWsLroeReceivedInvoice = {
+    fecha: '26/11/2026',
+    nif: 'B01000012',
+    nombre_social: 'Proveedor de ejemplo S.L.',
+    num_factura: 'F-2026-001',
+    descripcion: 'Compra de material',
+    importacion: false,
+    tipo_factura: 'compras',
+    importe_total: 121,
+    bases: [
+      {
+        importe: 100,
+        tipo_iva: 21,
+        tipo_req: 0
+      }
+    ],
+    rectificativa: false
+  };
+
+const updatedReceivedInvoiceWithAmountAlias:
+  TicketBaiWsLroeReceivedInvoiceUpdate = {
+    ...receivedInvoiceWithAmountAlias,
+    descripcion: 'Descripción modificada',
+    bases: [
+      {
+        importe: 100,
+        tipo_iva: 21,
+        tipo_req: 0
+      }
+    ],
+    rectificativa: true,
+    fecha_rectificada: '13/11/2026'
+  };
+
+const receivedInvoiceBaseWithBothAmounts:
+  TicketBaiWsLroeReceivedInvoiceBase = {
+    base_imponible: 100,
+    importe: 100,
+    tipo_iva: 21,
+    tipo_req: 0
+  };
+
+const updatedReceivedInvoiceBaseWithAlias:
+  TicketBaiWsLroeReceivedInvoiceUpdateBase = {
+    importe: 100,
+    tipo_iva: 21,
+    tipo_req: 0
+  };
+
+// @ts-expect-error At least one amount field is required.
+const receivedInvoiceBaseWithoutAmount: TicketBaiWsLroeReceivedInvoiceBase = { tipo_iva: 21, tipo_req: 0 };
+
+// @ts-expect-error At least one amount field is required.
+const updatedReceivedInvoiceBaseWithoutAmount: TicketBaiWsLroeReceivedInvoiceUpdateBase = { tipo_iva: 21, tipo_req: 0 };
+
+// @ts-expect-error Rectifying invoices require fecha_rectificada.
+const receivedInvoiceWithoutRectificationDate: TicketBaiWsLroeReceivedInvoice = { ...receivedInvoiceWithAmountAlias, rectificativa: true };
+
+// @ts-expect-error Rectifying updates require fecha_rectificada.
+const updatedReceivedInvoiceWithoutRectificationDate: TicketBaiWsLroeReceivedInvoiceUpdate = { ...receivedInvoiceWithAmountAlias, rectificativa: true };
 
 const collections:
 	TicketBaiWsMutateLroeCashCollectionsRequest = {
@@ -523,6 +590,14 @@ void billingCustomerUpdate;
 void billingCustomers;
 void billingProduct;
 void billingProducts;
+void receivedInvoiceWithAmountAlias;
+void updatedReceivedInvoiceWithAmountAlias;
+void receivedInvoiceBaseWithBothAmounts;
+void updatedReceivedInvoiceBaseWithAlias;
+void receivedInvoiceBaseWithoutAmount;
+void updatedReceivedInvoiceBaseWithoutAmount;
+void receivedInvoiceWithoutRectificationDate;
+void updatedReceivedInvoiceWithoutRectificationDate;
 `,
     'utf8',
   );
