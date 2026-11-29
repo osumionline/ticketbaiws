@@ -7,6 +7,8 @@ export { default as TicketBaiWsHttpError } from './errors/ticketbaiws-http-error
 export { default as TicketBaiWsNetworkError } from './errors/ticketbaiws-network-error.js';
 export { default as TicketBaiWsResponseError } from './errors/ticketbaiws-response-error.js';
 
+export { verifyWebhookSignature } from './utils/verify-webhook-signature.js';
+
 export type { default as TicketBaiWsClientOptions } from './model/common/ticketbaiws-client-options.model.js';
 
 export type { default as TicketBaiWsEnvironment } from './model/common/ticketbaiws-environment.type.js';

@@ -7,6 +7,7 @@ import {
   TicketBaiWsHttpError,
   TicketBaiWsNetworkError,
   TicketBaiWsResponseError,
+  verifyWebhookSignature,
 } from '../src/index.js';
 
 describe('@osumi/ticketbaiws public API', (): void => {
@@ -145,5 +146,9 @@ describe('@osumi/ticketbaiws public API', (): void => {
     expect(TicketBaiWsNetworkError).toBeTypeOf('function');
 
     expect(TicketBaiWsResponseError).toBeTypeOf('function');
+  });
+
+  it('exposes the webhook signature verification utility', (): void => {
+    expect(verifyWebhookSignature).toBeTypeOf('function');
   });
 });

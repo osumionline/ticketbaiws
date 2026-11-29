@@ -138,8 +138,29 @@ try {
     runtimeFile,
     `import {
 	TicketBaiWsClient,
-	TicketBaiWsError
+	TicketBaiWsError,
+  verifyWebhookSignature
 } from '${packageName}';
+
+const validSignature = await verifyWebhookSignature(
+  'The quick brown fox jumps over the lazy dog',
+  '97yD9DBThCSxMpjmqm+xQ+9NWaFJRhdZl0edvC0aPNg=',
+  'key'
+);
+
+if (validSignature !== true) {
+  throw new Error('Webhook signature verification failed.');
+}
+
+const invalidSignature = await verifyWebhookSignature(
+  'Modified body',
+  '97yD9DBThCSxMpjmqm+xQ+9NWaFJRhdZl0edvC0aPNg=',
+  'key'
+);
+
+if (invalidSignature !== false) {
+  throw new Error('Invalid webhook signature was accepted.');
+}
 
 const fetchImplementation = async () =>
 	new Response(
