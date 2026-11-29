@@ -317,21 +317,34 @@ console.log(response.return.id);
 El tipo público es:
 
 ```ts
-interface TicketBaiWsCreateBillingCustomerRequest extends TicketBaiWsBillingCustomerFields {
-  readonly nombre: string;
-}
+type TicketBaiWsCreateBillingCustomerRequest =
+  TicketBaiWsBillingCustomerFields &
+    ({ readonly nombre: string } | { readonly nombre_social: string });
 ```
 
-`nombre` es el único campo obligatorio del modelo
-de alta.
+El alta exige **al menos uno de estos campos**:
 
-Por tanto, también es válido:
+- `nombre`
+- `nombre_social`
+
+Ambos se pueden proporcionar a la vez.
+
+Si se envían los dos, TicketBaiWS utiliza `nombre`.
+
+Por tanto, son válidas ambas formas:
 
 ```ts
 await client.billing.customers.create({
   nombre: 'Cliente sin NIF',
 });
+
+await client.billing.customers.create({
+  nombre_social: 'Cliente sin NIF',
+});
 ```
+
+El SDK no modifica el objeto recibido ni añade
+automáticamente los alias.
 
 ### Campos admitidos
 
@@ -340,6 +353,7 @@ Los campos comunes del alta y la modificación son:
 ```ts
 interface TicketBaiWsBillingCustomerFields {
   readonly nombre?: string;
+  readonly nombre_social?: string;
   readonly nombre_comercial?: string;
   readonly nif?: string;
   readonly tipo_documento?: TicketBaiWsDocumentType;
@@ -348,6 +362,7 @@ interface TicketBaiWsBillingCustomerFields {
   readonly poblacion?: string;
   readonly provincia?: string;
   readonly pais?: string;
+  readonly pais_cliente?: string;
   readonly email?: string;
   readonly telefono?: string;
   readonly web?: string;
@@ -357,29 +372,53 @@ interface TicketBaiWsBillingCustomerFields {
 Los nombres de los campos se mantienen en
 `snake_case`, siguiendo la API de Berein.
 
-### Alias documentados
+### Alias confirmados en OpenAPI 1.0.9
 
-El OpenAPI menciona `nombre_social` como alias
-de `nombre` y `pais_cliente` como alias de `pais`
-en la escritura.
+Berein ha confirmado que el API admite dos alias
+en los modelos de escritura:
 
-Sin embargo, el esquema publicado exige `nombre`
-y no declara estos alias como propiedades
-independientes del request.
+| Campo principal | Alias           |
+| --------------- | --------------- |
+| `nombre`        | `nombre_social` |
+| `pais`          | `pais_cliente`  |
 
-Por ello, el SDK utiliza los nombres documentados
-en el esquema de escritura:
+En el alta es obligatorio proporcionar `nombre`
+o `nombre_social`.
+
+El OpenAPI utiliza `anyOf` para expresar esta condición,
+por lo que permite enviar ambos simultáneamente.
+
+En la modificación, todos estos campos son opcionales.
+
+Cuando se proporcionan ambos nombres, Berein utiliza
+`nombre`.
+
+Cuando se proporcionan ambos países, Berein utiliza
+`pais`.
+
+Ejemplo de creación utilizando únicamente los alias:
 
 ```ts
-nombre: 'Empresa S.L.',
-pais: 'ES'
+await client.billing.customers.create({
+  nombre_social: 'Empresa de ejemplo S.L.',
+  pais_cliente: 'ES',
+});
 ```
 
-Esta ambigüedad está registrada como `DISC-011`
-en [Discrepancias de la documentación](../discrepancias.md).
+Ejemplo de modificación:
 
-No se recomienda utilizar los alias pendientes
-de aclaración hasta conocer el contrato definitivo.
+```ts
+await client.billing.customers.update(123, {
+  nombre_social: 'Nuevo nombre social',
+  pais_cliente: 'FR',
+});
+```
+
+Los alias están confirmados en el OpenAPI oficial
+1.0.9 y no requieren conversiones en el SDK.
+
+La discrepancia original se documentó como
+`DISC-011` y ha sido resuelta por Berein.
 
 ## Modificar un cliente
 
@@ -496,9 +535,10 @@ No es necesario importar archivos internos.
 
 ## Documentación oficial
 
-- [Documentación general de TicketBaiWS](https://ticketbaiws.eus/es/documentacion-api/)
-- [Especificación OpenAPI](https://api.ticketbaiws.eus/openapi.json)
-- [Ejemplo de clientes y productos en la librería PHP](https://ticketbaiws.eus/es/desarrolladores/api-verifactu-php/)
+- [Buscar clientes](https://ticketbaiws.eus/es/clientes-get/)
+- [Crear clientes](https://ticketbaiws.eus/es/clientes-post/)
+- [Modificar clientes](https://ticketbaiws.eus/es/clientes-put/)
+- [Especificación OpenAPI 1.0.9](https://api.ticketbaiws.eus/openapi.json)
 
 ---
 

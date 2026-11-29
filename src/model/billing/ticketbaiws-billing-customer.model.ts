@@ -6,6 +6,10 @@ import type { TicketBaiWsDocumentType } from '../invoice/ticketbaiws-invoice.typ
  */
 interface TicketBaiWsBillingCustomerFields {
   readonly nombre?: string;
+  /**
+   * Alias of nombre, used when nombre is omitted.
+   */
+  readonly nombre_social?: string;
   readonly nombre_comercial?: string;
   readonly nif?: string;
   readonly tipo_documento?: TicketBaiWsDocumentType;
@@ -13,14 +17,16 @@ interface TicketBaiWsBillingCustomerFields {
   readonly cp?: string;
   readonly poblacion?: string;
   readonly provincia?: string;
-
   /**
    * Country name or ISO-3166 alpha-2 country code.
    *
    * The API also documents pais_cliente as an alias.
    */
   readonly pais?: string;
-
+  /**
+   * Alias of pais, used when pais is omitted.
+   */
+  readonly pais_cliente?: string;
   readonly email?: string;
   readonly telefono?: string;
   readonly web?: string;
@@ -29,12 +35,14 @@ interface TicketBaiWsBillingCustomerFields {
 /**
  * Creates a customer in the TicketBaiWS invoicing tool.
  *
- * The OpenAPI schema requires nombre.
- * The documented nombre_social alias is pending clarification.
+ * OpenAPI 1.0.9 requires at least one of nombre or
+ * nombre_social. Both are also accepted.
+ *
+ * When both are provided, TicketBaiWS uses nombre.
  */
-interface TicketBaiWsCreateBillingCustomerRequest extends TicketBaiWsBillingCustomerFields {
-  readonly nombre: string;
-}
+type TicketBaiWsCreateBillingCustomerRequest =
+  TicketBaiWsBillingCustomerFields &
+    ({ readonly nombre: string } | { readonly nombre_social: string });
 
 /**
  * Updates an existing invoicing customer.

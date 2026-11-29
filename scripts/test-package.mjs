@@ -446,9 +446,26 @@ const billingCustomer:
     nombre: 'Cliente de prueba'
   };
 
+const billingCustomerAlias:
+  TicketBaiWsCreateBillingCustomerRequest = {
+    nombre_social: 'Cliente mediante alias',
+    pais_cliente: 'ES'
+  };
+
+const billingCustomerBothNames:
+  TicketBaiWsCreateBillingCustomerRequest = {
+    nombre: 'Cliente principal',
+    nombre_social: 'Cliente alternativo'
+  };
+
+// @ts-expect-error A customer name is required.
+const billingCustomerWithoutName: TicketBaiWsCreateBillingCustomerRequest = { pais: 'ES' };
+
 const billingCustomerUpdate:
   TicketBaiWsUpdateBillingCustomerRequest = {
-    email: 'cliente@example.com'
+    email: 'cliente@example.com',
+    nombre_social: 'Nombre actualizado',
+    pais_cliente: 'FR'
   };
 
 const billingCustomers:
@@ -499,6 +516,9 @@ void expenses;
 void spfeStatus;
 void spfeReceivedFilters;
 void billingCustomer;
+void billingCustomerAlias;
+void billingCustomerBothNames;
+void billingCustomerWithoutName;
 void billingCustomerUpdate;
 void billingCustomers;
 void billingProduct;

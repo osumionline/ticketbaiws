@@ -222,6 +222,54 @@ describe('TicketBaiWS billing customers resource', (): void => {
     expectRequest(fetchImplementation, 'POST', 'clientes/', request);
   });
 
+  it('creates a customer using nombre_social and pais_cliente aliases', async (): Promise<void> => {
+    const request: TicketBaiWsCreateBillingCustomerRequest = {
+      nombre_social: 'Construcciones Uribe S.L.',
+      nif: 'B89670855',
+      pais_cliente: 'ES',
+    };
+
+    const { client, fetchImplementation } = createClient({
+      result: 'OK',
+      return: customer,
+      msg: null,
+    });
+
+    const response = await client.billing.customers.create(request);
+
+    expect(response.result).toBe('OK');
+    expect(response.return.id).toBe(123);
+
+    expectRequest(fetchImplementation, 'POST', 'clientes/', request);
+
+    const [, init] = fetchImplementation.mock.calls[0] ?? [];
+
+    expect(JSON.parse(init?.body as string)).toEqual({
+      nombre_social: 'Construcciones Uribe S.L.',
+      nif: 'B89670855',
+      pais_cliente: 'ES',
+    });
+  });
+
+  it('allows both names and both country fields when creating a customer', async (): Promise<void> => {
+    const request: TicketBaiWsCreateBillingCustomerRequest = {
+      nombre: 'Construcciones Uribe S.L.',
+      nombre_social: 'Uribe S.L.',
+      pais: 'España',
+      pais_cliente: 'ES',
+    };
+
+    const { client, fetchImplementation } = createClient({
+      result: 'OK',
+      return: customer,
+      msg: null,
+    });
+
+    await client.billing.customers.create(request);
+
+    expectRequest(fetchImplementation, 'POST', 'clientes/', request);
+  });
+
   it('partially updates an existing customer', async (): Promise<void> => {
     const request: TicketBaiWsUpdateBillingCustomerRequest = {
       nombre_comercial: 'Uribe Construcciones',
@@ -242,6 +290,30 @@ describe('TicketBaiWS billing customers resource', (): void => {
     expect(response.return.nombre_comercial).toBe('Uribe Construcciones');
 
     expect(response.return.email).toBe('administracion@uribe.example');
+
+    expectRequest(fetchImplementation, 'PUT', 'clientes/123/', request);
+  });
+
+  it('partially updates a customer using the documented aliases', async (): Promise<void> => {
+    const request: TicketBaiWsUpdateBillingCustomerRequest = {
+      nombre_social: 'Nuevo nombre social',
+      pais_cliente: 'FR',
+    };
+
+    const { client, fetchImplementation } = createClient({
+      result: 'OK',
+      return: {
+        ...customer,
+        nombre: 'Nuevo nombre social',
+        pais_cliente: 'FR',
+      },
+      msg: null,
+    });
+
+    const response = await client.billing.customers.update(123, request);
+
+    expect(response.return.nombre).toBe('Nuevo nombre social');
+    expect(response.return.pais_cliente).toBe('FR');
 
     expectRequest(fetchImplementation, 'PUT', 'clientes/123/', request);
   });
