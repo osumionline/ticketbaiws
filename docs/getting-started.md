@@ -38,7 +38,7 @@ No es necesario importar archivos internos de `@osumi/ticketbaiws`.
 
 El SDK utiliza APIs Web estándar.
 
-La funcionalidad básica requiere que el entorno proporcione `fetch`. Algunas operaciones, como la subida del documento de representación Verifactu, utilizan además `FormData` y `Blob`.
+La funcionalidad básica requiere `fetch` y las APIs Web utilizadas para construir las peticiones. La subida del documento de representación Verifactu utiliza además `FormData` y `Blob`. La verificación de firmas de webhooks requiere `crypto.subtle`, `TextEncoder` y `atob`; en navegadores, WebCrypto requiere un contexto seguro.
 
 La interfaz pública no depende de APIs específicas de Node.js como `Buffer`, `fs` o `node:crypto`.
 
@@ -68,12 +68,13 @@ interface TicketBaiWsClientOptions {
     readonly issuerNif: string;
     readonly environment: 'test' | 'production';
     readonly fetch?: typeof globalThis.fetch;
+    readonly retry?: TicketBaiWsRetryOptions;
 }
 ```
 
 ### `token`
 
-Token de autenticación utilizado para acceder a TicketBaiWS.
+Token de autenticación utilizado para acceder a TicketBaiWS: token de empresa para su entorno, o token de desarrollador de la cuenta para gestionar empresas y licencias.
 
 Es obligatorio y no puede ser una cadena vacía.
 
@@ -81,7 +82,7 @@ El SDK lo envía automáticamente en las peticiones realizadas por el cliente.
 
 ### `issuerNif`
 
-NIF de la empresa emisora con la que se realizarán las operaciones.
+NIF de la empresa emisora o, para las operaciones de empresas y licencias, NIF de la cuenta de cliente asociada al token de desarrollador.
 
 Es obligatorio y no puede ser una cadena vacía.
 
@@ -152,13 +153,65 @@ La inyección de `fetch` puede resultar útil para tests, instrumentación, traz
 
 Si no se proporciona `fetch` y `globalThis.fetch` tampoco está disponible, el constructor lanza `TicketBaiWsConfigurationError`.
 
+### `retry`
+
+Configuración opcional de reintentos automáticos frente a HTTP 429. Por defecto están desactivados. Ejemplo de activación: `retry: { maxRetries: 3 }`.
+
+Consulta [Reintentos HTTP](retries.md) para conocer los valores por defecto, los límites, `Retry-After` y las precauciones en operaciones de escritura.
+
 ## Credenciales
 
 Las credenciales pertenecen al consumidor de la librería.
 
-`@osumi/ticketbaiws` no almacena, cifra ni persiste el token ni el NIF.
+El SDK mantiene las credenciales en memoria durante la vida de la instancia; no las cifra ni las persiste en disco.
 
-En aplicaciones con frontend público debe tenerse en cuenta que cualquier credencial incluida en código ejecutado por el navegador puede quedar expuesta al usuario. La arquitectura de la aplicación consumidora debe decidir dónde es seguro utilizar las credenciales de TicketBaiWS.
+En aplicaciones con frontend público, las credenciales incluidas en código ejecutado por el navegador pueden quedar expuestas. Mantén los tokens y secretos en un entorno de confianza, especialmente el token de desarrollador.
+
+### Credenciales de empresa y de cuenta
+
+| Operaciones | `token` | `issuerNif` | Entorno |
+| --- | --- | --- | --- |
+| Facturación y operaciones de empresa | Token de empresa del entorno correspondiente | NIF de empresa | Test o producción, según la operación |
+| Empresas y licencias | Token de desarrollador de la cuenta | NIF de la cuenta | Producción |
+
+Cuando una aplicación utiliza ambos ámbitos, crea dos instancias independientes. Por ejemplo, en un backend Node.js:
+
+```ts
+import { TicketBaiWsClient } from '@osumi/ticketbaiws';
+
+const client = new TicketBaiWsClient({
+    token: companyTestToken,
+    issuerNif: companyNif,
+    environment: 'test',
+});
+
+const accountClient = new TicketBaiWsClient({
+    token: developerToken,
+    issuerNif: accountNif,
+    environment: 'production',
+});
+
+const status = await client.system.status();
+const companies = await accountClient.companies.list();
+const licenses = await accountClient.licenses.list();
+```
+
+Las variables de credenciales deben obtenerse de la configuración segura de la aplicación. El SDK utiliza exactamente el token y NIF de cada cliente; no puede identificar localmente el tipo de token ni verificar que tenga los permisos necesarios. La API realiza esa comprobación.
+
+### Operaciones protegidas en producción
+
+Desde la versión 1.1.1 el SDK rechaza localmente estas operaciones si el cliente está configurado en `test`:
+
+| Operación | Credenciales |
+| --- | --- |
+| `companies.create()`, `companies.update()`, `companies.list()` | Cuenta |
+| `licenses.create()`, `licenses.list()` | Cuenta |
+| `validation.aeat()`, `validation.vies()` | Empresa |
+| `invoices.getFacturaE()` | Empresa |
+
+El error es `TicketBaiWsConfigurationError`. No se llama a `fetch`, no se reintenta y nunca se cambia automáticamente a producción. Esta lista describe las protecciones locales implementadas, no una garantía de disponibilidad de todos los demás endpoints en ambos entornos.
+
+Para más información: [Empresas](companies.md), [Licencias](licenses.md), [Validaciones](validation.md) y [FacturaE](invoices.md#descargar-facturae).
 
 ## Primera petición
 
@@ -305,7 +358,7 @@ import {
 
 ### `TicketBaiWsConfigurationError`
 
-Indica un problema local al construir el cliente.
+Indica un problema local de configuración al construir el cliente o al utilizar una operación o utilidad del SDK.
 
 Por ejemplo:
 
@@ -313,7 +366,10 @@ Por ejemplo:
 - `token` vacío;
 - `issuerNif` vacío;
 - entorno distinto de `test` o `production`;
-- ausencia de una implementación de `fetch`.
+- ausencia de una implementación de `fetch`;
+- configuración de reintentos no válida;
+- ejecución en test de una operación protegida de producción;
+- ausencia de WebCrypto al verificar una firma de webhook válida en formato.
 
 Ejemplo:
 
@@ -376,7 +432,12 @@ Expone:
 error.status
 error.statusText
 error.responseBody
+error.retryAfter
 ```
+
+`retryAfter` es el valor original de `Retry-After` como `string | null`. Puede representar segundos o una fecha HTTP y no se convierte automáticamente en milisegundos. Se conserva en cualquier error HTTP, no solo en HTTP 429. Si se agotan los reintentos o no procede reintentar, se propaga el último error correspondiente.
+
+Consulta [Reintentos HTTP](retries.md) para configurar reintentos automáticos o tratar HTTP 429 manualmente.
 
 Ejemplo:
 
@@ -385,7 +446,7 @@ catch (error: unknown) {
     if (error instanceof TicketBaiWsHttpError) {
         console.error(error.status);
         console.error(error.statusText);
-        console.error(error.responseBody);
+        console.error(error.retryAfter);
     }
 }
 ```
@@ -597,6 +658,7 @@ El SDK no sustituye la política de seguridad de la aplicación que lo utiliza.
 
 Consulta la documentación del dominio que quieras utilizar:
 
+- [Reintentos HTTP](retries.md)
 - [Facturación](invoices.md)
 - [Validaciones AEAT y VIES](validation.md)
 - [Empresas](companies.md)

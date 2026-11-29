@@ -9,6 +9,8 @@ El `README.md` de la raíz del proyecto está pensado como una introducción bre
 ### Primeros pasos
 
 - [Primeros pasos](getting-started.md)
+- [Credenciales y entornos](getting-started.md#credenciales)
+- [Reintentos HTTP y tratamiento de HTTP 429](retries.md)
 
 ### Facturación TicketBAI / Verifactu
 
@@ -33,6 +35,7 @@ El `README.md` de la raíz del proyecto está pensado como una introducción bre
 - [Empresas](companies.md)
 - [Licencias](licenses.md)
 - [Webhooks](webhooks.md)
+- [Verificación de firmas de webhooks](webhooks.md#verificación-de-la-firma-hmac)
 
 ### Verifactu
 
@@ -117,6 +120,8 @@ Cuando TicketBaiWS devuelve `result: 'ERROR'`, el SDK lanza `TicketBaiWsApiError
 
 También existen errores específicos para configuración, HTTP, red y respuestas inválidas. Consulta [Primeros pasos](getting-started.md) para ver la jerarquía completa y ejemplos de tratamiento de errores.
 
+El SDK conserva `Retry-After` en los errores HTTP y ofrece una [política configurable de reintentos](retries.md) para HTTP 429, desactivada por defecto.
+
 ### GET y parámetros de consulta
 
 Cuando una operación GET necesita parámetros, el SDK los envía mediante query string.
@@ -177,7 +182,10 @@ Todos los tipos públicos necesarios para utilizar estos recursos se exportan de
 ```ts
 import {
   TicketBaiWsClient,
+  verifyWebhookSignature,
   type TicketBaiWsClientOptions,
+  type TicketBaiWsRetryOptions,
+  type TicketBaiWsHttpMethod,
 } from '@osumi/ticketbaiws';
 ```
 

@@ -12,6 +12,20 @@ client.licenses
 
 y permite crear nuevas licencias y consultar las licencias contratadas.
 
+Todas las operaciones de este recurso requieren el token de desarrollador y el NIF de la cuenta, y solo están disponibles en producción. Los ejemplos de este documento utilizan un cliente de cuenta configurado de esta forma:
+
+```ts
+import { TicketBaiWsClient } from '@osumi/ticketbaiws';
+
+const client = new TicketBaiWsClient({
+  token: developerToken,
+  issuerNif: accountNif,
+  environment: 'production',
+});
+```
+
+Las credenciales deben proceder de la configuración segura del backend.
+
 ## Resumen de métodos
 
 ```ts
@@ -276,22 +290,19 @@ No los convierte automáticamente a `Date`, ya que eso introduciría una interpr
 
 ## Entorno
 
-Al igual que con empresas, las páginas específicas de licencias muestran actualmente:
+El recurso solo está disponible en producción:
 
 ```text
 https://api.ticketbaiws.eus/licencias/
 ```
 
-pero `@osumi/ticketbaiws` utiliza siempre el entorno configurado en el cliente.
+Utiliza `environment: 'production'` con las credenciales de cuenta indicadas al comienzo de este documento. Si el cliente está configurado en `test`, el SDK lanza `TicketBaiWsConfigurationError` antes de llamar a `fetch`. Nunca cambia automáticamente de entorno.
 
-Conceptualmente:
+Si la aplicación también realiza operaciones de facturación, utiliza otra instancia de `TicketBaiWsClient` con el token y NIF de la empresa. Consulta [Credenciales y entornos](getting-started.md#credenciales).
 
-```text
-test       → https://api-test.ticketbaiws.eus/licencias/
-production → https://api.ticketbaiws.eus/licencias/
-```
+El SDK no puede comprobar localmente si el token es de desarrollador ni sus permisos; esa comprobación corresponde al servicio.
 
-Esta política mantiene todos los resources del SDK coherentes entre sí.
+La creación de licencias puede implicar una contratación real. No habilites reintentos de escritura sin comprobar previamente las garantías del servicio.
 
 ## Tipos públicos
 
@@ -312,6 +323,7 @@ import type {
 Las operaciones pueden lanzar:
 
 ```text
+TicketBaiWsConfigurationError
 TicketBaiWsApiError
 TicketBaiWsHttpError
 TicketBaiWsNetworkError
@@ -328,7 +340,7 @@ El endpoint de consulta contiene algunas diferencias de representación:
 - algunos ejemplos cURL lo envían como string;
 - casi todos los campos de respuesta se devuelven como string;
 - algunos ejemplos GET envían el filtro mediante body JSON;
-- las páginas específicas muestran solo producción, aunque la documentación general define entornos.
+- la disponibilidad exclusiva en producción y el uso de credenciales de cuenta han sido aclarados por Berein y se reflejan en el SDK desde la versión 1.1.1.
 
 El SDK sigue una política uniforme: request tipado, query string en GET y preservación de los tipos recibidos en la respuesta.
 

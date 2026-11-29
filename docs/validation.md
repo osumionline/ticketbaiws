@@ -17,7 +17,19 @@ client.validation.aeat(...)
 client.validation.vies(...)
 ```
 
-Ambas operaciones utilizan los servicios de TicketBaiWS para validar identificadores fiscales frente a servicios externos.
+Ambas operaciones utilizan los servicios de TicketBaiWS para validar identificadores fiscales frente a servicios externos. Solo están disponibles en producción y utilizan el token de producción de la empresa y el NIF de la empresa emisora (no las credenciales de desarrollador).
+
+```ts
+import { TicketBaiWsClient } from '@osumi/ticketbaiws';
+
+const client = new TicketBaiWsClient({
+    token: companyProductionToken,
+    issuerNif: companyNif,
+    environment: 'production',
+});
+```
+
+En `test`, el SDK lanza `TicketBaiWsConfigurationError` sin enviar una petición ni cambiar automáticamente de entorno.
 
 ## Índice
 
@@ -359,6 +371,7 @@ Los métodos de validación utilizan el transporte común de `@osumi/ticketbaiws
 Pueden lanzar:
 
 ```text
+TicketBaiWsConfigurationError
 TicketBaiWsApiError
 TicketBaiWsHttpError
 TicketBaiWsNetworkError

@@ -12,6 +12,20 @@ client.companies;
 
 y permite crear empresas, modificar sus datos y consultar las empresas asociadas a la cuenta de TicketBaiWS.
 
+Todas las operaciones de este recurso requieren el token de desarrollador y el NIF de la cuenta, y solo están disponibles en producción. Los ejemplos de este documento utilizan un cliente de cuenta configurado de esta forma:
+
+```ts
+import { TicketBaiWsClient } from '@osumi/ticketbaiws';
+
+const client = new TicketBaiWsClient({
+  token: developerToken,
+  issuerNif: accountNif,
+  environment: 'production',
+});
+```
+
+Las credenciales deben proceder de la configuración segura del backend.
+
 ## Resumen de métodos
 
 ```ts
@@ -206,8 +220,7 @@ const response = await client.companies.create({
 });
 
 console.log(response.return.id);
-console.log(response.return.token);
-console.log(response.return.token_test);
+// Store the company tokens securely without logging them.
 ```
 
 ### Tokens
@@ -219,7 +232,7 @@ token;
 token_test;
 ```
 
-Estos valores son credenciales y deben tratarse como información sensible por la aplicación consumidora.
+Estos valores son credenciales de empresa y deben tratarse como información sensible por la aplicación consumidora. `token` corresponde a producción y `token_test` a pruebas; no sustituyen al token de desarrollador de la cuenta.
 
 No deben registrarse en logs ni incluirse en repositorios.
 
@@ -358,28 +371,17 @@ dentro de `return`.
 
 ## Entorno
 
-`@osumi/ticketbaiws` utiliza el entorno configurado en `TicketBaiWsClient`:
-
-```ts
-environment: 'test';
-```
-
-o:
-
-```ts
-environment: 'production';
-```
-
-Por tanto, conceptualmente:
+El recurso solo está disponible en producción:
 
 ```text
-test       → https://api-test.ticketbaiws.eus/empresas/
-production → https://api.ticketbaiws.eus/empresas/
+https://api.ticketbaiws.eus/empresas/
 ```
 
-Las páginas específicas de empresas de TicketBaiWS muestran actualmente únicamente URLs de producción, mientras la documentación general define el patrón de entornos para el API.
+Utiliza `environment: 'production'` con las credenciales de cuenta indicadas al comienzo de este documento. Si el cliente está configurado en `test`, el SDK lanza `TicketBaiWsConfigurationError` antes de llamar a `fetch`. Nunca cambia automáticamente de entorno.
 
-El SDK mantiene una política uniforme y utiliza el entorno seleccionado en el cliente.
+Si la aplicación también realiza operaciones de facturación, utiliza otra instancia de `TicketBaiWsClient` con el token y NIF de la empresa. Consulta [Credenciales y entornos](getting-started.md#credenciales).
+
+El SDK no puede comprobar localmente si el token es de desarrollador ni sus permisos; esa comprobación corresponde al servicio.
 
 ## Tipos públicos
 
@@ -400,6 +402,7 @@ import type {
 Las operaciones pueden lanzar los errores comunes del SDK:
 
 ```text
+TicketBaiWsConfigurationError
 TicketBaiWsApiError
 TicketBaiWsHttpError
 TicketBaiWsNetworkError
@@ -414,7 +417,7 @@ Hay varias diferencias relevantes entre tablas y ejemplos:
 
 - `id_licencia` se documenta como `integer`, pero algunos ejemplos JSON lo muestran como string.
 - `autorenovacion` figura como `string` en la tabla de edición, pero los JSON lo utilizan como booleano.
-- las páginas específicas muestran `api.ticketbaiws.eus`, mientras la documentación general describe entornos de test y producción;
+- la disponibilidad exclusiva en producción y el uso de credenciales de cuenta han sido aclarados por Berein y se reflejan en el SDK desde la versión 1.1.1.
 - algunos ejemplos GET envían un body JSON, mientras el SDK utiliza query string.
 
 El SDK intenta seguir el contrato más coherente y predecible sin transformar innecesariamente la respuesta del servicio.

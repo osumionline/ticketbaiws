@@ -90,7 +90,7 @@ La documentación de TicketBaiWS indica que la firma se calcula mediante HMAC-SH
 X-Tbaiws-Hmac-Sha256
 ```
 
-La clave `secret` es necesaria para recalcular esa firma en el receptor.
+La clave `secret` es necesaria para verificar la firma en el receptor. El SDK proporciona la utilidad pública `verifyWebhookSignature()` para ello.
 
 ## `solo_errores`
 
@@ -429,7 +429,7 @@ Los nombres de cabeceras HTTP no distinguen entre mayúsculas
 y minúsculas. En una aplicación web pueden obtenerse mediante
 `Headers.get()`.
 
-La cabecera de firma es opcional en el contrato documentado.
+La cabecera de firma es opcional en el contrato documentado. Si la integración requiere notificaciones autenticadas, una firma ausente debe rechazarse; la utilidad del SDK devuelve `false` en ese caso.
 
 ### Tipos de los cuatro eventos
 
@@ -492,45 +492,74 @@ con las medidas de seguridad correspondientes.
 
 ## Verificación de la firma HMAC
 
-TicketBaiWS documenta la firma del webhook mediante HMAC-SHA256.
+Desde la versión 1.1.1, el SDK proporciona `verifyWebhookSignature()`. La función verifica mediante WebCrypto el HMAC-SHA256 del cuerpo original, utilizando el secreto del webhook y la firma Base64 recibida en `X-Tbaiws-Hmac-Sha256`. No requiere dependencias adicionales, llamadas HTTP ni una instancia de `TicketBaiWsClient`.
 
-Conceptualmente, el receptor debe:
-
-1. conservar exactamente el body recibido;
-2. calcular HMAC-SHA256 usando el `secret`;
-3. codificar el resultado en Base64;
-4. compararlo con `X-Tbaiws-Hmac-Sha256`.
-
-`@osumi/ticketbaiws` **no implementa actualmente un helper de verificación de webhooks entrantes**.
-
-La librería está centrada en el cliente REST saliente. La verificación del webhook ocurre en el servidor receptor y puede depender del entorno en el que se ejecute la aplicación.
-
-Ejemplo conceptual en una plataforma con Web Crypto:
+### Firma pública
 
 ```ts
-const encoder = new TextEncoder();
+import { verifyWebhookSignature } from '@osumi/ticketbaiws';
 
-const key = await crypto.subtle.importKey(
-  'raw',
-  encoder.encode(secret),
-  {
-    name: 'HMAC',
-    hash: 'SHA-256',
-  },
-  false,
-  ['sign'],
-);
-
-const signature = await crypto.subtle.sign(
-  'HMAC',
-  key,
-  encoder.encode(rawBody),
-);
+const valid = await verifyWebhookSignature(rawBody, signature, secret);
 ```
 
-Después sería necesario codificar `signature` en Base64 y compararlo de forma segura con la cabecera recibida.
+```ts
+function verifyWebhookSignature(
+  rawBody: string | Uint8Array,
+  signature: string | null | undefined,
+  secret: string,
+): Promise<boolean>;
+```
 
-Este ejemplo es orientativo y no forma parte de la API pública del SDK.
+| Parámetro | Descripción |
+| --- | --- |
+| `rawBody` | Cuerpo original como bytes o texto UTF-8 sin modificaciones. |
+| `signature` | Valor Base64 de la cabecera HTTP de firma. |
+| `secret` | Secreto configurado para ese webhook, sin normalizar ni recortar. |
+
+Devuelve `true` si la firma coincide. Devuelve `false` si está ausente, vacía, malformada, no es Base64 canónico, no coincide o si el secreto es vacío. Si se necesita realizar la comprobación criptográfica y no existe `crypto.subtle`, lanza `TicketBaiWsConfigurationError`. Otros errores inesperados de WebCrypto se propagan.
+
+### Ejemplo en un receptor HTTP
+
+El siguiente ejemplo utiliza las APIs estándar `Request` y `Response`. La función `processNotification` es responsabilidad de la aplicación: debe validar la estructura del evento, comprobar el contexto esperado y procesarlo de forma idempotente.
+
+```ts
+import { verifyWebhookSignature } from '@osumi/ticketbaiws';
+
+async function handleWebhook(
+  request: Request,
+  secret: string,
+  processNotification: (notification: unknown) => Promise<void>,
+): Promise<Response> {
+  const rawBody = new Uint8Array(await request.arrayBuffer());
+  const signature = request.headers.get('X-Tbaiws-Hmac-Sha256');
+
+  if (!(await verifyWebhookSignature(rawBody, signature, secret))) {
+    return new Response('Invalid signature', { status: 401 });
+  }
+
+  let notification: unknown;
+
+  try {
+    notification = JSON.parse(new TextDecoder().decode(rawBody));
+  } catch {
+    return new Response('Invalid JSON', { status: 400 });
+  }
+
+  await processNotification(notification);
+
+  return new Response(null, { status: 200 });
+}
+```
+
+El ejemplo debe adaptarse al framework utilizado. Configura el receptor para limitar el tamaño del cuerpo y para que sus middlewares no consuman o modifiquen los bytes antes de la verificación. En Node.js también puedes proporcionar un `Buffer`, que es un `Uint8Array`.
+
+### Preservar el cuerpo original
+
+No utilices `JSON.stringify()` sobre un objeto JSON ya parseado. Los espacios, saltos de línea, escapes y orden de las propiedades pueden cambiar aunque el contenido lógico sea equivalente. Es preferible verificar directamente los bytes del cuerpo recibido. La firma se compara mediante `crypto.subtle.verify()`.
+
+### Qué garantiza la comprobación
+
+La verificación acredita la integridad del cuerpo y el conocimiento del secreto compartido. No valida la estructura del JSON, no autentica independientemente las demás cabeceras y no evita por sí sola la repetición de una notificación válida. Comprueba el evento, el webhook, el NIF y el contexto esperado antes de actuar, y aplica deduplicación o procesamiento idempotente cuando corresponda. Nunca continúes procesando una notificación si la verificación falla o lanza una excepción.
 
 ## Seguridad
 

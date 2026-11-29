@@ -15,14 +15,15 @@ el apartado 6 de este documento.
 
 ## Seguimiento
 
-- SDK en desarrollo: 1.1.0
+- SDK publicado: 1.1.0 (29/11/2026)
+- SDK en desarrollo: 1.1.1
 - Inicio del registro: 27/11/2026
 - Referencia original: OpenAPI 3.1.0, versión 1.0.8
 - Referencia corregida: OpenAPI 3.1.0, versión 1.0.9
-- Estado general: 12 discrepancias respondidas y resueltas
+- Estado de las 12 discrepancias originales: respondidas y resueltas
 - Respuesta de Berein: correcciones confirmadas y publicadas
-- Adaptación del SDK: completada
-- Publicación de SDK 1.1.0: desbloqueada, pendiente del cierre y publicación del paquete
+- Adaptación del SDK 1.1.0: completada
+- Revisión posterior a la publicación: consultar el apartado 7
 
 ### Fuentes principales
 
@@ -524,15 +525,28 @@ de las 12 discrepancias comunicadas.
 
 ### Publicación
 
-El siguiente paso es preparar la publicación
-de `@osumi/ticketbaiws` 1.1.0:
+La versión 1.1.0 se publicó el 29/11/2026 en npm y GitHub. Se conserva este documento como historial técnico de las aclaraciones realizadas por Berein.
 
-1. Verificar los cambios finales del repositorio.
-2. Actualizar package.json y package-lock.json.
-3. Ejecutar `npm run check` con la versión definitiva.
-4. Preparar las notas de publicación.
-5. Publicar el paquete en npm.
-6. Crear la tag y la release de GitHub.
+## 7. Revisión del SDK posterior a la publicación de la versión 1.1.0
 
-Se conserva este documento como historial técnico
-de las aclaraciones realizadas por Berein.
+Tras la publicación, Berein señaló tres mejoras del SDK. Son observaciones sobre la librería, no nuevas discrepancias numeradas de la documentación de TicketBaiWS.
+
+| Observación | Adaptación prevista para 1.1.1 |
+| --- | --- |
+| Verificación de firmas de webhooks | Utilidad pública `verifyWebhookSignature()`, HMAC-SHA256 mediante WebCrypto. |
+| HTTP 429 | Política de reintentos configurable y desactivada por defecto; conservación de `Retry-After`. |
+| Empresas y licencias | Documentación de credenciales de cuenta y protección del entorno de producción. |
+
+Las tres mejoras se han implementado y sus tests han superado las comprobaciones en el entorno de desarrollo. La publicación de 1.1.1 queda pendiente de la validación final del paquete.
+
+### DISC-013 — Entorno de FacturaE
+
+**Estado:** Por verificar con Berein (ejemplos HTML actuales actualizados).
+
+En la revisión de 1.1.1 se detectaron ejemplos antiguos con `api-test` para FacturaE. La [página actual de FacturaE](https://ticketbaiws.eus/es/facturae-get/) muestra peticiones contra producción, aunque su encabezado conserva la URL genérica por entorno. La [guía oficial del SDK PHP](https://ticketbaiws.eus/es/desarrolladores/api-ticketbai-php/) indica que FacturaE solo está disponible en producción.
+
+**Decisión del SDK:** `invoices.getFacturaE()` exige producción; no cambia de entorno automáticamente. No se ha realizado una llamada real al servicio para comprobar la disponibilidad en test.
+
+### Comprobaciones adicionales pendientes
+
+La documentación del [servidor MCP oficial](https://ticketbaiws.eus/es/desarrolladores/mcp/) identifica también `GET /epigrafes/` y `POST /doc-representante/` como exclusivos de producción. Conviene contrastar esas restricciones con el contrato REST y revisar las operaciones `bizkaia.epigraphs.list()` y `verifactu.representation.upload()` antes del cierre de 1.1.1. Aún no se han modificado sus protecciones locales en este bloque.

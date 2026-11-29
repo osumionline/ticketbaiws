@@ -11,7 +11,9 @@ Permite integrar TicketBAI, Verifactu, FacturaE, la facturación electrónica B2
 - Sin dependencias en tiempo de ejecución.
 - Basado en APIs Web estándar como `fetch`, `Headers`, `FormData` y `Blob`.
 - Compatible con entornos de prueba y producción de TicketBaiWS.
-- Errores tipados.
+- Errores tipados y acceso a la cabecera `Retry-After`.
+- Reintentos configurables para HTTP 429, desactivados por defecto.
+- Verificación HMAC-SHA256 de webhooks mediante WebCrypto.
 - Soporte para inyección de `fetch`.
 - Compatible con Node.js moderno y aplicaciones web.
 - Conserva la nomenclatura original de TicketBaiWS en los DTO para facilitar la comparación con su documentación.
@@ -46,6 +48,10 @@ Los entornos disponibles son:
 ```
 
 El consumidor de la librería es responsable de gestionar y proteger las credenciales utilizadas para acceder a TicketBaiWS.
+
+Las operaciones de empresas y licencias requieren un cliente independiente cuando se utilizan también credenciales de empresa: `token` debe contener el token de desarrollador, `issuerNif` el NIF de la cuenta y `environment` debe ser `'production'`. Las validaciones AEAT y VIES y la descarga de FacturaE también son exclusivas de producción, pero utilizan credenciales de empresa.
+
+El SDK rechaza estas operaciones en test sin enviar ninguna petición ni cambiar de entorno automáticamente. Consulta [Primeros pasos](https://github.com/osumionline/ticketbaiws/blob/main/docs/getting-started.md).
 
 ## Recursos disponibles
 
@@ -120,7 +126,7 @@ de TicketBaiWS.
 
 - Empresas.
 - Licencias.
-- Webhooks: configuración, suscripción a eventos, consulta y eliminación.
+- Webhooks: configuración, suscripción a eventos, consulta, eliminación y verificación de firmas entrantes con `verifyWebhookSignature()`.
 
 ### Facturación electrónica B2B — SPFE
 
@@ -166,6 +172,8 @@ TicketBaiWsError
 
 Esto permite distinguir errores de configuración, respuestas del API, errores HTTP, problemas de red y respuestas no válidas.
 
+`TicketBaiWsHttpError.retryAfter` conserva el valor original de la cabecera `Retry-After` (`string | null`). Para activar reintentos automáticos de HTTP 429 en peticiones GET, basta con añadir `retry: { maxRetries: 3 }` a las opciones del cliente. Las operaciones de escritura requieren habilitación explícita. Consulta [Reintentos HTTP](https://github.com/osumionline/ticketbaiws/blob/main/docs/retries.md).
+
 ## Documentación
 
 El README ofrece únicamente una introducción general al paquete.
@@ -174,6 +182,7 @@ La documentación completa incluye configuración, respuestas, errores, ejemplos
 
 - [Índice de documentación](https://github.com/osumionline/ticketbaiws/blob/main/docs/README.md)
 - [Primeros pasos](https://github.com/osumionline/ticketbaiws/blob/main/docs/getting-started.md)
+- [Reintentos HTTP](https://github.com/osumionline/ticketbaiws/blob/main/docs/retries.md)
 - [Facturación](https://github.com/osumionline/ticketbaiws/blob/main/docs/invoices.md)
 - [Clientes de la herramienta de facturación](https://github.com/osumionline/ticketbaiws/blob/main/docs/billing/customers.md)
 - [Productos de la herramienta de facturación](https://github.com/osumionline/ticketbaiws/blob/main/docs/billing/products.md)
@@ -193,7 +202,7 @@ La carpeta `docs/` se mantiene en el repositorio y no forma parte del paquete pu
 
 `@osumi/ticketbaiws` utiliza APIs Web estándar y no depende de APIs específicas de Node.js en su interfaz pública.
 
-Para utilizar todas las funcionalidades, el entorno debe proporcionar las APIs Web necesarias, especialmente `fetch` y, para la subida del documento de representación Verifactu, `FormData` y `Blob`.
+Para utilizar todas las funcionalidades, el entorno debe proporcionar las APIs Web necesarias: `fetch`, `Headers`, `FormData` y `Blob` según la operación, y WebCrypto (`crypto.subtle`), `TextEncoder` y `atob` para verificar firmas de webhooks. En navegadores, WebCrypto requiere un contexto seguro.
 
 Es posible proporcionar una implementación personalizada de `fetch` mediante la configuración del cliente.
 

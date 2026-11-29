@@ -1385,7 +1385,17 @@ Este código es solo un ejemplo de consumo. No forma parte del SDK.
 
 # Descargar FacturaE
 
+Esta operación solo está disponible en producción. Utiliza un cliente configurado con el token de producción de la empresa y su NIF. En test, `getFacturaE()` lanza `TicketBaiWsConfigurationError` antes de realizar una petición HTTP. No se cambia de entorno automáticamente.
+
 ```ts
+import { TicketBaiWsClient } from '@osumi/ticketbaiws';
+
+const client = new TicketBaiWsClient({
+    token: companyProductionToken,
+    issuerNif: companyNif,
+    environment: 'production',
+});
+
 const response = await client.invoices.getFacturaE({
     serie: 'A',
     numero: '2026000123'
@@ -1508,6 +1518,7 @@ Todos los métodos de `client.invoices` utilizan el transporte HTTP común de `@
 Por ello pueden lanzar:
 
 ```text
+TicketBaiWsConfigurationError
 TicketBaiWsApiError
 TicketBaiWsHttpError
 TicketBaiWsNetworkError
