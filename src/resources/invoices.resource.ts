@@ -152,9 +152,12 @@ class TicketBaiWsInvoicesResource {
    * The generated document is returned by TicketBaiWS as a
    * Base64-encoded string.
    *
+   * This operation is only available in production.
+   *
    * @param invoice Invoice reference and optional DIR3 codes.
    * @returns The TicketBaiWS response containing the Base64-encoded
    * FacturaE document.
+   * @throws {TicketBaiWsConfigurationError} If production is not configured.
    */
   async getFacturaE(
     invoice: TicketBaiWsFacturaERequest,
@@ -167,6 +170,7 @@ class TicketBaiWsInvoicesResource {
         cod_unidad_tramitadora: invoice.cod_unidad_tramitadora,
         cod_oficina_contable: invoice.cod_oficina_contable,
       },
+      productionOnly: true,
     });
   }
 

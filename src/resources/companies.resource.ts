@@ -8,6 +8,12 @@ import type {
   TicketBaiWsUpdateCompanyRequest,
 } from '../model/company/ticketbaiws-company.model.js';
 
+/**
+ * Manages companies associated with a TicketBaiWS customer account.
+ *
+ * All operations require the production environment, the account's
+ * developer token and the account's tax identifier.
+ */
 class TicketBaiWsCompaniesResource {
   constructor(private readonly httpClient: TicketBaiWsHttpClient) {}
 
@@ -16,12 +22,14 @@ class TicketBaiWsCompaniesResource {
    *
    * @param company Company data to register.
    * @returns The created company response.
+   * @throws {TicketBaiWsConfigurationError} If production is not configured.
    */
   async create(
     company: TicketBaiWsCreateCompanyRequest,
   ): Promise<TicketBaiWsCompanyResponse> {
     return this.httpClient.request<TicketBaiWsCompany>('POST', 'empresas/', {
       json: company,
+      productionOnly: true,
     });
   }
 
@@ -33,6 +41,7 @@ class TicketBaiWsCompaniesResource {
    * @param nif Tax identifier of the company to update.
    * @param company Company fields to modify.
    * @returns The updated company response.
+   * @throws {TicketBaiWsConfigurationError} If production is not configured.
    */
   async update(
     nif: string,
@@ -43,6 +52,7 @@ class TicketBaiWsCompaniesResource {
       `empresas/${encodeURIComponent(nif)}/`,
       {
         json: company,
+        productionOnly: true,
       },
     );
   }
@@ -52,6 +62,7 @@ class TicketBaiWsCompaniesResource {
    *
    * @param filters Optional filters such as license ID or tax identifier.
    * @returns The company list response.
+   * @throws {TicketBaiWsConfigurationError} If production is not configured.
    */
   async list(
     filters: TicketBaiWsListCompaniesRequest = {},
@@ -64,6 +75,7 @@ class TicketBaiWsCompaniesResource {
           id_licencia: filters.id_licencia,
           nif: filters.nif,
         },
+        productionOnly: true,
       },
     );
   }

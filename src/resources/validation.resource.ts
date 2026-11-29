@@ -13,12 +13,14 @@ class TicketBaiWsValidationResource {
 
   /**
    * Validates a Spanish tax identifier against the AEAT census.
+   * This operation is only available in production.
    *
    * For natural persons, the name may be required by TicketBaiWS to
    * perform the identification.
    *
    * @param data Tax identifier and optional name to validate.
    * @returns The AEAT validation response.
+   * @throws {TicketBaiWsConfigurationError} If production is not configured.
    */
   async aeat(
     data: TicketBaiWsAeatValidationRequest,
@@ -28,15 +30,18 @@ class TicketBaiWsValidationResource {
       'validar-nif/',
       {
         json: data,
+        productionOnly: true,
       },
     );
   }
 
   /**
    * Validates a VAT identification number against the VIES service.
+   * This operation is only available in production.
    *
    * @param data Tax identifier and country code to validate.
    * @returns The VIES validation response.
+   * @throws {TicketBaiWsConfigurationError} If production is not configured.
    */
   async vies(
     data: TicketBaiWsViesValidationRequest,
@@ -46,6 +51,7 @@ class TicketBaiWsValidationResource {
       'validar-nif-vies/',
       {
         json: data,
+        productionOnly: true,
       },
     );
   }

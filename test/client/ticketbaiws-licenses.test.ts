@@ -27,9 +27,9 @@ describe('TicketBaiWsClient licenses', (): void => {
       );
 
     const client = new TicketBaiWsClient({
-      token: 'test-token',
+      token: 'production-token',
       issuerNif: '00000014Z',
-      environment: 'test',
+      environment: 'production',
       fetch: fetchImplementation,
     });
 
@@ -41,7 +41,7 @@ describe('TicketBaiWsClient licenses', (): void => {
 
     const [input, init] = fetchImplementation.mock.calls[0] ?? [];
 
-    expect(input).toBe('https://api-test.ticketbaiws.eus/licencias/');
+    expect(input).toBe('https://api.ticketbaiws.eus/licencias/');
 
     expect(init?.method).toBe('POST');
 
@@ -85,9 +85,9 @@ describe('TicketBaiWsClient licenses', (): void => {
       );
 
     const client = new TicketBaiWsClient({
-      token: 'test-token',
+      token: 'production-token',
       issuerNif: '00000014Z',
-      environment: 'test',
+      environment: 'production',
       fetch: fetchImplementation,
     });
 
@@ -97,7 +97,7 @@ describe('TicketBaiWsClient licenses', (): void => {
 
     const [input, init] = fetchImplementation.mock.calls[0] ?? [];
 
-    expect(input).toBe('https://api-test.ticketbaiws.eus/licencias/');
+    expect(input).toBe('https://api.ticketbaiws.eus/licencias/');
 
     expect(init?.method).toBe('GET');
 
@@ -120,9 +120,9 @@ describe('TicketBaiWsClient licenses', (): void => {
       );
 
     const client = new TicketBaiWsClient({
-      token: 'test-token',
+      token: 'production-token',
       issuerNif: '00000014Z',
-      environment: 'test',
+      environment: 'production',
       fetch: fetchImplementation,
     });
 
@@ -133,7 +133,7 @@ describe('TicketBaiWsClient licenses', (): void => {
     const [input, init] = fetchImplementation.mock.calls[0] ?? [];
 
     expect(input).toBe(
-      'https://api-test.ticketbaiws.eus/licencias/?id_licencia=999',
+      'https://api.ticketbaiws.eus/licencias/?id_licencia=999',
     );
 
     expect(init?.method).toBe('GET');

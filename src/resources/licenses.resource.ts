@@ -8,6 +8,12 @@ import type {
   TicketBaiWsListLicensesResponse,
 } from '../model/license/ticketbaiws-license.model.js';
 
+/**
+ * Manages licenses associated with a TicketBaiWS customer account.
+ *
+ * All operations require the production environment, the account's
+ * developer token and the account's tax identifier.
+ */
 class TicketBaiWsLicensesResource {
   constructor(private readonly httpClient: TicketBaiWsHttpClient) {}
 
@@ -16,6 +22,7 @@ class TicketBaiWsLicensesResource {
    *
    * @param license License plan, quantity, duration and billing modality.
    * @returns The response containing the created license identifiers.
+   * @throws {TicketBaiWsConfigurationError} If production is not configured.
    */
   async create(
     license: TicketBaiWsCreateLicenseRequest,
@@ -25,6 +32,7 @@ class TicketBaiWsLicensesResource {
       'licencias/',
       {
         json: license,
+        productionOnly: true,
       },
     );
   }
@@ -34,6 +42,7 @@ class TicketBaiWsLicensesResource {
    *
    * @param filters Optional filters used to query a specific license.
    * @returns The license list response.
+   * @throws {TicketBaiWsConfigurationError} If production is not configured.
    */
   async list(
     filters: TicketBaiWsListLicensesRequest = {},
@@ -45,6 +54,7 @@ class TicketBaiWsLicensesResource {
         query: {
           id_licencia: filters.id_licencia,
         },
+        productionOnly: true,
       },
     );
   }

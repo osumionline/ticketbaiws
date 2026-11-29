@@ -49,9 +49,9 @@ describe('TicketBaiWsClient companies', (): void => {
       );
 
     const client = new TicketBaiWsClient({
-      token: 'test-token',
+      token: 'developer-token',
       issuerNif: '00000014Z',
-      environment: 'test',
+      environment: 'production',
       fetch: fetchImplementation,
     });
 
@@ -61,7 +61,7 @@ describe('TicketBaiWsClient companies', (): void => {
 
     const [input, init] = fetchImplementation.mock.calls[0] ?? [];
 
-    expect(input).toBe('https://api-test.ticketbaiws.eus/empresas/');
+    expect(input).toBe('https://api.ticketbaiws.eus/empresas/');
 
     expect(init?.method).toBe('POST');
 
@@ -106,9 +106,9 @@ describe('TicketBaiWsClient companies', (): void => {
       );
 
     const client = new TicketBaiWsClient({
-      token: 'test-token',
+      token: 'developer-token',
       issuerNif: '00000014Z',
-      environment: 'test',
+      environment: 'production',
       fetch: fetchImplementation,
     });
 
@@ -118,7 +118,7 @@ describe('TicketBaiWsClient companies', (): void => {
 
     const [input, init] = fetchImplementation.mock.calls[0] ?? [];
 
-    expect(input).toBe('https://api-test.ticketbaiws.eus/empresas/B01000012/');
+    expect(input).toBe('https://api.ticketbaiws.eus/empresas/B01000012/');
 
     expect(init?.method).toBe('PUT');
 
@@ -159,9 +159,9 @@ describe('TicketBaiWsClient companies', (): void => {
       );
 
     const client = new TicketBaiWsClient({
-      token: 'test-token',
+      token: 'developer-token',
       issuerNif: '00000014Z',
-      environment: 'test',
+      environment: 'production',
       fetch: fetchImplementation,
     });
 
@@ -175,7 +175,7 @@ describe('TicketBaiWsClient companies', (): void => {
     const [input, init] = fetchImplementation.mock.calls[0] ?? [];
 
     expect(input).toBe(
-      'https://api-test.ticketbaiws.eus/empresas/?id_licencia=999&nif=B01000012',
+      'https://api.ticketbaiws.eus/empresas/?id_licencia=999&nif=B01000012',
     );
 
     expect(init?.method).toBe('GET');
@@ -199,9 +199,9 @@ describe('TicketBaiWsClient companies', (): void => {
       );
 
     const client = new TicketBaiWsClient({
-      token: 'test-token',
+      token: 'developer-token',
       issuerNif: '00000014Z',
-      environment: 'test',
+      environment: 'production',
       fetch: fetchImplementation,
     });
 
@@ -209,6 +209,6 @@ describe('TicketBaiWsClient companies', (): void => {
 
     const [input] = fetchImplementation.mock.calls[0] ?? [];
 
-    expect(input).toBe('https://api-test.ticketbaiws.eus/empresas/');
+    expect(input).toBe('https://api.ticketbaiws.eus/empresas/');
   });
 });

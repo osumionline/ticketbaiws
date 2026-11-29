@@ -27,9 +27,9 @@ describe('TicketBaiWsClient validation', (): void => {
       );
 
     const client = new TicketBaiWsClient({
-      token: 'test-token',
+      token: 'production-token',
       issuerNif: '00000014Z',
-      environment: 'test',
+      environment: 'production',
       fetch: fetchImplementation,
     });
 
@@ -41,7 +41,7 @@ describe('TicketBaiWsClient validation', (): void => {
 
     const [input, init] = fetchImplementation.mock.calls[0] ?? [];
 
-    expect(input).toBe('https://api-test.ticketbaiws.eus/validar-nif/');
+    expect(input).toBe('https://api.ticketbaiws.eus/validar-nif/');
 
     expect(init?.method).toBe('POST');
 
@@ -76,9 +76,9 @@ describe('TicketBaiWsClient validation', (): void => {
       );
 
     const client = new TicketBaiWsClient({
-      token: 'test-token',
+      token: 'production-token',
       issuerNif: '00000014Z',
-      environment: 'test',
+      environment: 'production',
       fetch: fetchImplementation,
     });
 
@@ -118,9 +118,9 @@ describe('TicketBaiWsClient validation', (): void => {
       );
 
     const client = new TicketBaiWsClient({
-      token: 'test-token',
+      token: 'production-token',
       issuerNif: '00000014Z',
-      environment: 'test',
+      environment: 'production',
       fetch: fetchImplementation,
     });
 
@@ -132,7 +132,7 @@ describe('TicketBaiWsClient validation', (): void => {
 
     const [input, init] = fetchImplementation.mock.calls[0] ?? [];
 
-    expect(input).toBe('https://api-test.ticketbaiws.eus/validar-nif-vies/');
+    expect(input).toBe('https://api.ticketbaiws.eus/validar-nif-vies/');
 
     expect(init?.method).toBe('POST');
 
@@ -163,9 +163,9 @@ describe('TicketBaiWsClient validation', (): void => {
       );
 
     const client = new TicketBaiWsClient({
-      token: 'test-token',
+      token: 'production-token',
       issuerNif: '00000014Z',
-      environment: 'test',
+      environment: 'production',
       fetch: fetchImplementation,
     });
 

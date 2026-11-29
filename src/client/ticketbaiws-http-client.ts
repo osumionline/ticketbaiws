@@ -1,4 +1,5 @@
 import TicketBaiWsApiError from '../errors/ticketbaiws-api-error.js';
+import TicketBaiWsConfigurationError from '../errors/ticketbaiws-configuration-error.js';
 import TicketBaiWsHttpError from '../errors/ticketbaiws-http-error.js';
 import TicketBaiWsNetworkError from '../errors/ticketbaiws-network-error.js';
 import TicketBaiWsResponseError from '../errors/ticketbaiws-response-error.js';
@@ -12,6 +13,7 @@ import type {
 } from '../model/common/ticketbaiws-response.model.js';
 import type TicketBaiWsRetryOptions from '../model/common/ticketbaiws-retry-options.model.js';
 import TicketBaiWsRetryPolicy from './ticketbaiws-retry-policy.js';
+import TICKETBAIWS_BASE_URLS from './ticketbaiws.constants.js';
 
 class TicketBaiWsHttpClient {
   private readonly retryPolicy: TicketBaiWsRetryPolicy;
@@ -45,6 +47,15 @@ class TicketBaiWsHttpClient {
     resource: string,
     options: TicketBaiWsHttpRequestOptions = {},
   ): Promise<TicketBaiWsNonErrorResponse<T>> {
+    if (
+      options.productionOnly === true &&
+      this.baseUrl !== TICKETBAIWS_BASE_URLS.production
+    ) {
+      throw new TicketBaiWsConfigurationError(
+        'This TicketBaiWS operation is only available in the production environment.',
+      );
+    }
+
     const url: URL = this.createUrl(resource, options);
 
     const headers: Headers = this.createHeaders();

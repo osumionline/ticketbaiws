@@ -37,7 +37,9 @@ describe('TicketBaiWsInvoicesResource downloads', (): void => {
 
     expect(result).toEqual(apiResponse);
 
-    expect(result.return.xml_request).toContain('<TicketBai>');
+    expect(result.return).toMatchObject({
+      xml_request: expect.stringContaining('<TicketBai>'),
+    });
 
     const [input, init] = fetchImplementation.mock.calls[0] ?? [];
 
@@ -112,8 +114,8 @@ describe('TicketBaiWsInvoicesResource downloads', (): void => {
       );
 
     const httpClient = new TicketBaiWsHttpClient(
-      'https://api-test.ticketbaiws.eus/',
-      'test-token',
+      'https://api.ticketbaiws.eus/',
+      'production-token',
       '00000014Z',
       fetchImplementation,
     );
@@ -135,7 +137,7 @@ describe('TicketBaiWsInvoicesResource downloads', (): void => {
     const [input, init] = fetchImplementation.mock.calls[0] ?? [];
 
     expect(input).toBe(
-      'https://api-test.ticketbaiws.eus/facturae/?serie=A&numero=2026000123&cod_organo_gestor=A01021700&cod_unidad_tramitadora=A01021701&cod_oficina_contable=A01021702',
+      'https://api.ticketbaiws.eus/facturae/?serie=A&numero=2026000123&cod_organo_gestor=A01021700&cod_unidad_tramitadora=A01021701&cod_oficina_contable=A01021702',
     );
 
     expect(init?.method).toBe('GET');
@@ -158,8 +160,8 @@ describe('TicketBaiWsInvoicesResource downloads', (): void => {
       );
 
     const httpClient = new TicketBaiWsHttpClient(
-      'https://api-test.ticketbaiws.eus/',
-      'test-token',
+      'https://api.ticketbaiws.eus/',
+      'production-token',
       '00000014Z',
       fetchImplementation,
     );
@@ -174,7 +176,7 @@ describe('TicketBaiWsInvoicesResource downloads', (): void => {
     const [input] = fetchImplementation.mock.calls[0] ?? [];
 
     expect(input).toBe(
-      'https://api-test.ticketbaiws.eus/facturae/?serie=A&numero=2026000123',
+      'https://api.ticketbaiws.eus/facturae/?serie=A&numero=2026000123',
     );
   });
 });
