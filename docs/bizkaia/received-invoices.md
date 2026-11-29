@@ -256,9 +256,7 @@ El tipo público es:
 type TicketBaiWsLroeReceivedInvoiceIrpfVatAssetType = 'I' | 'R' | 'N';
 ```
 
-TicketBaiWS documenta esos valores como códigos aunque en alguna tabla el campo aparezca incorrectamente como `integer`.
-
-El SDK usa los valores reales:
+OpenAPI 1.0.9 confirma que bien_afecto_irpf_iva es string y utiliza los códigos I, R y N.
 
 ```ts
 bien_afecto_irpf_iva: 'N';
@@ -282,7 +280,7 @@ referencia_bien?: string;
 
 se mantiene como string.
 
-La documentación lo describe como `integer` en una tabla, pero el ejemplo publicado es alfanumérico.
+Berein confirmó que referencia_bien es string y admite referencias alfanuméricas. Este tipo está corregido en OpenAPI 1.0.9.
 
 ## Recargo en régimen simplificado
 
@@ -766,21 +764,10 @@ Berein se conserva en
 
 # Documentación oficial
 
-Alta:
-
-https://ticketbaiws.eus/es/lroe-recibidas-post/
-
-Modificación:
-
-https://ticketbaiws.eus/es/lroe-recibidas-put/
-
-Consulta:
-
-https://ticketbaiws.eus/es/documentacion-api/lroe-recibidas-get/
-
-Anulación:
-
-https://ticketbaiws.eus/es/documentacion-api/lroe-recibidas-del/
+- [Alta](https://ticketbaiws.eus/es/lroe-recibidas-post/)
+- [Modificación](https://ticketbaiws.eus/es/lroe-recibidas-put/)
+- [Consulta](https://ticketbaiws.eus/es/lroe-recibidas-get/)
+- [Anulación](https://ticketbaiws.eus/es/lroe-recibidas-del/)
 
 ---
 

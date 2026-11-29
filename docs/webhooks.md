@@ -634,6 +634,7 @@ El listado `GET /webhooks/` continúa devolviendo un array.
 - [Crear webhook](https://ticketbaiws.eus/es/webhooks-post/)
 - [Modificar webhook](https://ticketbaiws.eus/es/webhooks-put/)
 - [Consultar webhooks](https://ticketbaiws.eus/es/webhooks-get/)
+- [Eliminar webhook](https://ticketbaiws.eus/es/webhooks-delete/)
 - [Documentación general](https://ticketbaiws.eus/es/documentacion-api/)
 
 ---

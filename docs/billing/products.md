@@ -433,6 +433,7 @@ No es necesario importar rutas internas.
 - [Documentación general de TicketBaiWS](https://ticketbaiws.eus/es/documentacion-api/)
 - [Especificación OpenAPI](https://api.ticketbaiws.eus/openapi.json)
 - [Ejemplo de productos en la librería PHP](https://ticketbaiws.eus/es/desarrolladores/api-verifactu-php/)
+- [Buscar y consultar productos](https://ticketbaiws.eus/es/productos-get/)
 
 ---
 

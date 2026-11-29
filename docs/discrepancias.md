@@ -1,20 +1,28 @@
 # Discrepancias de la documentación de TicketBaiWS
 
-Registro de inconsistencias, ambigüedades y dudas detectadas durante
-el desarrollo de `@osumi/ticketbaiws`.
+Registro histórico de inconsistencias, ambigüedades y dudas
+detectadas durante el desarrollo de `@osumi/ticketbaiws`.
 
-El objetivo es reunir las cuestiones que deben comunicarse a Berein
-antes de publicar una nueva versión del SDK.
+El informe original se elaboró tomando como referencia
+OpenAPI 1.0.8 y fue enviado a Berein.
+
+Berein revisó las 12 incidencias contra el código del API,
+confirmó sus resoluciones y publicó OpenAPI 1.0.9.
+
+Las descripciones de cada incidencia conservan el problema
+original. Su resolución definitiva queda recogida en
+el apartado 6 de este documento.
 
 ## Seguimiento
 
 - SDK en desarrollo: 1.1.0
 - Inicio del registro: 27/11/2026
-- Referencia: OpenAPI 3.1.0, versión 1.0.8
-- Estado general: comunicado a Berein, pendiente de respuesta
-- Comunicación: informe completo enviado; Berein ha confirmado que lo revisará
-- Plazo de respuesta: no comunicado
-- Publicación de SDK 1.1.0: aplazada hasta revisar la respuesta de Berein
+- Referencia original: OpenAPI 3.1.0, versión 1.0.8
+- Referencia corregida: OpenAPI 3.1.0, versión 1.0.9
+- Estado general: 12 discrepancias respondidas y resueltas
+- Respuesta de Berein: correcciones confirmadas y publicadas
+- Adaptación del SDK: completada
+- Publicación de SDK 1.1.0: desbloqueada, pendiente del cierre y publicación del paquete
 
 ### Fuentes principales
 
@@ -38,7 +46,7 @@ Conservar los identificadores `DISC-XXX`, aunque se resuelva una incidencia.
 
 ### DISC-001 — Tipos de campos con valores alfabéticos
 
-**Estado:** Comunicada
+**Estado:** Resuelta
 
 **Endpoints:** POST/PUT `/lroe-recibidas/`
 
@@ -59,7 +67,7 @@ https://ticketbaiws.eus/es/lroe-recibidas-post/
 
 ### DISC-002 — Tipo de `referencia_bien`
 
-**Estado:** Comunicada
+**Estado:** Resuelta
 
 **Endpoint:** POST `/lroe-recibidas/`
 
@@ -76,7 +84,7 @@ https://ticketbaiws.eus/es/lroe-recibidas-post/
 
 ### DISC-003 — Tipo de `epigrafe` en las bases
 
-**Estado:** Comunicada
+**Estado:** Resuelta
 
 **Endpoints:** POST/PUT `/lroe-recibidas/`
 
@@ -93,7 +101,7 @@ https://ticketbaiws.eus/es/lroe-recibidas-post/
 
 ### DISC-004 — Alias `importe` frente a `base_imponible`
 
-**Estado:** Comunicada
+**Estado:** Resuelta
 
 **Endpoints:** POST/PUT `/lroe-recibidas/`
 
@@ -112,7 +120,7 @@ el alias hasta aclarar el contrato.
 
 ### DISC-005 — `fecha_rectificada` en modificación
 
-**Estado:** Comunicada
+**Estado:** Resuelta
 
 **Endpoint:** PUT `/lroe-recibidas/`
 
@@ -134,7 +142,7 @@ https://ticketbaiws.eus/es/lroe-recibidas-put/
 
 ### DISC-006 — Campos obligatorios incompatibles entre modalidades
 
-**Estado:** Comunicada
+**Estado:** Resuelta
 
 **Endpoints:**
 
@@ -159,7 +167,7 @@ las dos modalidades.
 
 ### DISC-007 — Obligatoriedad de `fecha_operacion`
 
-**Estado:** Comunicada
+**Estado:** Resuelta
 
 **Endpoints:**
 
@@ -184,7 +192,7 @@ mantiene opcional cuando existe una factura asociada.
 
 ### DISC-008 — Eliminación de webhooks ausente del índice HTML
 
-**Estado:** Comunicada
+**Estado:** Resuelta
 
 **Endpoint:** DELETE `/webhooks/{codigo_webhook}/`
 
@@ -206,7 +214,7 @@ y a los ejemplos públicos.
 
 ### DISC-009 — Diferencias entre los ejemplos de notificaciones
 
-**Estado:** Comunicada
+**Estado:** Resuelta
 
 **Eventos afectados:** principalmente `cambio_estado`
 
@@ -235,7 +243,7 @@ y se tipan los cuatro eventos mediante el topic.
 
 ### DISC-010 — Ejemplo Java de modificación de webhook
 
-**Estado:** Comunicada
+**Estado:** Resuelta
 
 **Endpoint:** PUT `/webhooks/{codigo_webhook}/`
 
@@ -254,7 +262,7 @@ https://ticketbaiws.eus/es/webhooks-put/
 
 ### DISC-011 — Alias de campos en el alta de clientes
 
-**Estado:** Comunicada
+**Estado:** Resuelta
 
 **Endpoint:** POST `/clientes/`
 
@@ -284,7 +292,7 @@ https://api.ticketbaiws.eus/openapi.json
 
 ### DISC-012 — Endpoints de clientes y productos ausentes del índice HTML
 
-**Estado:** Comunicada
+**Estado:** Resuelta
 
 **Endpoints:**
 
@@ -329,42 +337,202 @@ que siguen pendientes y que conviene insistir en ellas.
 
 ---
 
-## 6. Seguimiento de la respuesta de Berein
+## 6. Resolución de las discrepancias
 
-El informe de discrepancias de la versión 1.1.0 ha sido
-enviado a Berein.
+Berein revisó las 12 discrepancias contra la implementación
+del API y confirmó que, salvo los errores funcionales
+indicados a continuación, el comportamiento del servicio
+era correcto.
 
-Berein ha confirmado que revisará las cuestiones planteadas,
-pero no ha comunicado un plazo de respuesta.
+La mayoría de los problemas correspondían a la documentación
+y al esquema OpenAPI.
 
-### Estado de la versión 1.1.0
+Las correcciones se publicaron en OpenAPI 1.0.9.
 
-El desarrollo funcional y la documentación del SDK
-están terminados.
+### BATUZ / LROE — Facturas recibidas
 
-Se han superado las comprobaciones de lint, compilación,
-tests con cobertura, empaquetado y consumo del paquete
-instalado.
+**DISC-001 — Resuelta**
 
-La versión 1.1.0 queda preparada, pero no se publicará
-hasta revisar las respuestas de Berein.
+`bien_afecto_irpf_iva` y `modo_recargo_simplificado`
+son campos de tipo `string`.
 
-### Cuando Berein responda
+Los tipos utilizados por el SDK eran correctos.
 
-1. Revisar cada respuesta y actualizar el estado
-   de su correspondiente incidencia DISC-XXX.
-2. Comprobar si se ha modificado el OpenAPI oficial.
-3. Revisar los cambios de comportamiento o contrato
-   que afecten a modelos, métodos o endpoints del SDK.
-4. Actualizar el código y sus tests cuando corresponda.
-5. Actualizar las guías de documentación afectadas.
-6. Ejecutar nuevamente `npm run check`.
-7. Revisar las notas de publicación de 1.1.0.
-8. Actualizar la versión en package.json y
-   package-lock.json, crear la tag y publicar.
+**DISC-002 — Resuelta**
 
-Las incidencias resueltas o descartadas deben conservarse
-en este documento como historial de decisiones técnicas.
+`referencia_bien` es `string` y admite referencias
+alfanuméricas.
 
-No deben darse por resueltas únicamente porque Berein
-haya confirmado la recepción del informe.
+No fue necesario modificar el SDK.
+
+**DISC-003 — Resuelta**
+
+`epigrafe` es `string`.
+
+El SDK ya utilizaba este tipo.
+
+**DISC-004 — Resuelta**
+
+`importe` es un alias válido de `base_imponible`.
+
+Puede utilizarse uno de los dos campos o ambos,
+tanto en POST como en PUT.
+
+El OpenAPI incorpora esta alternativa mediante `anyOf`.
+
+Berein corrigió además un fallo funcional: en el
+modelo 240, el alias `importe` no se aplicaba y
+provocaba que la base imponible se calculase como cero.
+
+El SDK 1.1.0 admite ambos nombres mediante una
+unión de tipos.
+
+**DISC-005 — Resuelta**
+
+`fecha_rectificada` es obligatoria únicamente cuando
+`rectificativa` es `true`, tanto en POST como en PUT.
+
+El OpenAPI incorpora la condición correspondiente.
+
+El SDK 1.1.0 refleja esta obligación mediante
+uniones discriminadas.
+
+### BATUZ / LROE — Criterio de caja
+
+**DISC-006 — Resuelta**
+
+Los campos obligatorios de cobros y pagos dependen
+de `tipo_operacion`.
+
+Las modalidades `con_factura` y `sin_factura`
+tienen requisitos diferentes.
+
+Las uniones discriminadas del SDK ya eran correctas.
+
+**DISC-007 — Resuelta**
+
+Para operaciones `sin_factura` son obligatorios
+`fecha_operacion` y `linea`, además de:
+
+- `tipo_ingreso` en cobros.
+- `concepto` en pagos.
+
+El SDK ya representaba estas condiciones.
+
+### Webhooks
+
+**DISC-008 — Resuelta**
+
+DELETE `/webhooks/{codigo_webhook}/` está disponible
+tanto en pruebas como en producción.
+
+Berein publicó su página de documentación y añadió
+la operación al índice general.
+
+El servidor MCP no ofrece herramientas de webhooks;
+su ausencia en ese listado no era una omisión de
+una herramienta concreta.
+
+El SDK 1.1.0 implementa `client.webhooks.delete()`.
+
+**DISC-009 — Resuelta**
+
+Todos los eventos webhook incluyen ahora:
+
+- `codigo_webhook`
+- `nif`
+- `evento`
+
+Desde la corrección, `cambio_estado` también incluye
+`evento` en su JSON.
+
+OpenAPI 1.0.9 declara las propiedades obligatorias
+de los cuatro tipos de notificaciones.
+
+La cabecera `X-TbaiWs-Topic` sigue siendo
+el identificador canónico del evento.
+
+El SDK 1.1.0 actualiza los modelos de notificación,
+sus campos obligatorios y las pruebas de tipos.
+
+**DISC-010 — Resuelta**
+
+Berein corrigió el ejemplo Java de modificación
+de webhooks, sustituyendo `.post(body)` por `.put(body)`.
+
+No requirió cambios en el SDK.
+
+### Clientes y productos
+
+**DISC-011 — Resuelta**
+
+POST `/clientes/` admite `nombre_social` como
+alternativa a `nombre`.
+
+También admite `pais_cliente` como alias de `pais`.
+
+El OpenAPI incorpora las alternativas y la condición
+de obligatoriedad del nombre.
+
+El SDK 1.1.0 admite los alias en creación y modificación.
+
+**DISC-012 — Resuelta**
+
+Berein publicó las páginas de clientes y productos
+y las incorporó al índice general.
+
+Documentación:
+
+- [Consultar clientes](https://ticketbaiws.eus/es/clientes-get/)
+- [Crear clientes](https://ticketbaiws.eus/es/clientes-post/)
+- [Modificar clientes](https://ticketbaiws.eus/es/clientes-put/)
+- [Consultar productos](https://ticketbaiws.eus/es/productos-get/)
+
+El SDK 1.1.0 incluye los recursos
+`client.billing.customers` y `client.billing.products`.
+
+### Corrección adicional detectada por Berein
+
+Durante la revisión, Berein encontró y corrigió
+otro fallo funcional del API:
+
+En GET `/lroe-recibidas/`, el filtro `epigrafe`
+se enviaba vacío a BATUZ.
+
+El SDK ya enviaba correctamente ese parámetro
+en la query string.
+
+No fue necesario modificar el recurso del SDK.
+
+### Verificación y cierre
+
+Después de recibir la respuesta de Berein se
+revisaron y actualizaron los modelos afectados:
+
+- Notificaciones webhook.
+- Clientes de la herramienta de facturación.
+- Bases imponibles de facturas recibidas LROE.
+- Obligatoriedad condicional de fechas rectificadas.
+
+Se actualizaron también sus tests y la documentación.
+
+La versión 1.1.0 superó las comprobaciones de lint,
+compilación, tests con cobertura y empaquetado del SDK.
+
+No quedan cambios de código pendientes derivados
+de las 12 discrepancias comunicadas.
+
+### Publicación
+
+El siguiente paso es preparar la publicación
+de `@osumi/ticketbaiws` 1.1.0:
+
+1. Verificar los cambios finales del repositorio.
+2. Actualizar package.json y package-lock.json.
+3. Ejecutar `npm run check` con la versión definitiva.
+4. Preparar las notas de publicación.
+5. Publicar el paquete en npm.
+6. Crear la tag y la release de GitHub.
+
+Se conserva este documento como historial técnico
+de las aclaraciones realizadas por Berein.
