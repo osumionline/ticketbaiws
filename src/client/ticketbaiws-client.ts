@@ -75,6 +75,7 @@ class TicketBaiWsClient {
       options.token.trim(),
       options.issuerNif.trim(),
       fetchImplementation as typeof globalThis.fetch,
+      options.retry,
     );
 
     this.bizkaia = new TicketBaiWsBizkaiaResource(httpClient);

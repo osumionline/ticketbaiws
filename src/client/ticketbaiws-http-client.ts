@@ -10,14 +10,21 @@ import type {
   TicketBaiWsResponse,
   TicketBaiWsSuccessResponse,
 } from '../model/common/ticketbaiws-response.model.js';
+import type TicketBaiWsRetryOptions from '../model/common/ticketbaiws-retry-options.model.js';
+import TicketBaiWsRetryPolicy from './ticketbaiws-retry-policy.js';
 
 class TicketBaiWsHttpClient {
+  private readonly retryPolicy: TicketBaiWsRetryPolicy;
+
   constructor(
     private readonly baseUrl: string,
     private readonly token: string,
     private readonly issuerNif: string,
     private readonly fetchImplementation: typeof globalThis.fetch,
-  ) {}
+    retryOptions?: TicketBaiWsRetryOptions,
+  ) {
+    this.retryPolicy = new TicketBaiWsRetryPolicy(retryOptions);
+  }
 
   async request<T = unknown>(
     method: TicketBaiWsHttpMethod,
@@ -55,15 +62,43 @@ class TicketBaiWsHttpClient {
       requestInit.body = options.body;
     }
 
-    let response: Response;
+    for (let retriesPerformed = 0; ; retriesPerformed++) {
+      let response: Response;
 
-    try {
-      response = await this.fetchImplementation(url.toString(), requestInit);
-    } catch (cause: unknown) {
-      throw new TicketBaiWsNetworkError(cause);
+      try {
+        response = await this.fetchImplementation(url.toString(), requestInit);
+      } catch (cause: unknown) {
+        throw new TicketBaiWsNetworkError(cause);
+      }
+
+      try {
+        return await this.processResponse<T>(
+          response,
+          options.allowPending === true,
+        );
+      } catch (error: unknown) {
+        const delay: number | null = this.retryPolicy.getDelay(
+          method,
+          retriesPerformed,
+          error,
+        );
+
+        if (delay === null) {
+          throw error;
+        }
+
+        // Streaming request bodies cannot safely be sent again.
+        const body = requestInit.body;
+
+        if (typeof body === 'object' && body !== null && 'getReader' in body) {
+          throw error;
+        }
+
+        await new Promise<void>((resolve): void => {
+          setTimeout(resolve, delay);
+        });
+      }
     }
-
-    return this.processResponse<T>(response, options.allowPending === true);
   }
 
   private createUrl(

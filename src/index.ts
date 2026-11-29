@@ -11,6 +11,10 @@ export { verifyWebhookSignature } from './utils/verify-webhook-signature.js';
 
 export type { default as TicketBaiWsClientOptions } from './model/common/ticketbaiws-client-options.model.js';
 
+export type { default as TicketBaiWsRetryOptions } from './model/common/ticketbaiws-retry-options.model.js';
+
+export type { default as TicketBaiWsHttpMethod } from './model/common/ticketbaiws-http-method.type.js';
+
 export type { default as TicketBaiWsEnvironment } from './model/common/ticketbaiws-environment.type.js';
 
 export type {
