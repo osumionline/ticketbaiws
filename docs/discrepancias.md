@@ -965,6 +965,53 @@ cuando la empresa tiene disponible esta funcionalidad.
 El SDK incorpora provisionalmente la propiedad
 sii como boolean opcional en los modelos de empresa.
 
+### DISC-027 — Esquemas de respuesta del dominio SII
+
+**Estado:** Pendiente de ampliación y confirmación por Berein.
+
+Operaciones:
+
+- GET `/sii-envios/`
+- GET `/sii-recibidas/`
+- POST `/sii-recibidas/`
+- DELETE `/sii-recibidas/`
+
+Las cuatro operaciones utilizan el esquema genérico
+`Respuesta`, sin definir modelos específicos para
+los elementos de la propiedad `return`.
+
+Los ejemplos permiten identificar los principales
+campos, pero no determinar su obligatoriedad,
+nulabilidad ni todas sus posibles variantes.
+
+En particular, se solicita confirmar:
+
+- Propiedades obligatorias de los registros.
+- Campos disponibles antes del envío a Hacienda.
+- Nulabilidad de csv, fecha_envio y otros campos.
+- Estructura de los elementos de errores y avisos.
+- Campos disponibles cuando una operación
+  individual devuelve result ERROR.
+- Posibles valores de operacion en registros
+  descartados.
+- Si las operaciones pueden devolver PENDING
+  como resultado general del API.
+
+Se recomienda definir esquemas específicos para
+los registros de consulta y los resultados de
+las operaciones de envío y anulación.
+
+Esta incidencia complementa DISC-017 y DISC-018,
+que recogen errores concretos en los ejemplos.
+
+El SDK 1.2.0 utiliza provisionalmente modelos
+basados en los ejemplos y las descripciones
+disponibles, con propiedades opcionales cuando
+su disponibilidad no está confirmada.
+
+Los elementos de errores y avisos se representan
+mediante unknown hasta conocer su estructura.
+
 ### Adaptaciones del SDK previstas para 1.2.0
 
 Estas adaptaciones corresponden al SDK y no
