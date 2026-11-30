@@ -15,8 +15,8 @@ el apartado 6 de este documento.
 
 ## Seguimiento
 
-- SDK publicado: 1.1.1
-- SDK en desarrollo: 1.1.2
+- SDK publicado: 1.1.2
+- SDK en desarrollo: 1.2.0
 - Inicio del registro: 27/11/2026
 - Referencia original: OpenAPI 3.1.0, versión 1.0.8
 - Referencia corregida: OpenAPI 3.1.0, versión 1.0.9
@@ -24,7 +24,7 @@ el apartado 6 de este documento.
 - Estado de las 12 discrepancias originales: respondidas y resueltas
 - Respuesta de Berein: correcciones confirmadas y publicadas
 - Adaptación del SDK 1.1.0: completada
-- Revisiones posteriores a la publicación: consultar los apartados 7 y 8
+- Revisiones posteriores a la publicación: consultar los apartados 7, 8 y 9
 
 ### Fuentes principales
 
@@ -712,3 +712,190 @@ No forman parte del alcance de la versión correctiva
 - [OpenAPI oficial](https://api.ticketbaiws.eus/openapi.json)
 - [Organización GitHub de TicketBaiWS](https://github.com/ticketbaiws)
 - [SDK oficial PHP](https://github.com/ticketbaiws/ticketbaiws-php)
+
+## 9. Auditoría de OpenAPI 1.0.10 para el SDK 1.2.0
+
+### Referencia y alcance
+
+Se toma como referencia OpenAPI 3.1.0, versión 1.0.10,
+y el código fuente del SDK publicado con la tag v1.1.2.
+
+La especificación contiene 30 rutas, 56 operaciones
+HTTP y cinco eventos webhook.
+
+El SDK 1.1.2 implementa 52 operaciones HTTP y cuatro
+eventos webhook.
+
+Las operaciones REST pendientes corresponden al SII.
+
+Las incidencias DISC-014 y DISC-015 continúan pendientes
+de respuesta de Berein.
+
+### DISC-016 — Definición del webhook sii_envio
+
+**Estado:** Pendiente de confirmación por Berein.
+
+Ubicación:
+
+`webhooks["sii_envio"].post.requestBody.content["application/json"]`
+
+El esquema declara como obligatorias las propiedades
+`nif_cliente`, `tipo` y `localizador`, aunque estas
+no existen en su sección `properties`.
+
+Las propiedades específicas del evento SII son
+`libro`, `operacion` y `csv`.
+
+El ejemplo corresponde a una notificación SPFE,
+incluyendo `evento: "spfe_envio"`.
+
+La descripción de `errores` también hace referencia
+a `result`, aunque el estado de la notificación
+se representa mediante `estado`.
+
+Se solicita un ejemplo real de la notificación SII
+y la confirmación de sus propiedades obligatorias,
+estados y posibles valores nulos.
+
+### DISC-017 — Ejemplo de consulta de recibidas SII
+
+**Estado:** Pendiente de confirmación por Berein.
+
+Operación: GET `/sii-recibidas/`.
+
+El ejemplo de respuesta es idéntico al de
+GET `/sii-envios/` e indica `libro: "emitidas"`.
+
+Se solicita un ejemplo representativo del libro de
+facturas recibidas y la confirmación de su estructura.
+
+### DISC-018 — Ejemplo de baja de recibidas SII
+
+**Estado:** Pendiente de confirmación por Berein.
+
+Operación: DELETE `/sii-recibidas/`.
+
+El ejemplo de respuesta contiene `operacion: "alta"`
+y es idéntico al ejemplo de POST.
+
+Se solicita confirmar la respuesta correspondiente
+a una baja de una factura ya enviada y al descarte
+de una factura pendiente de envío.
+
+También interesa conocer las posibles respuestas
+en modo síncrono y asíncrono.
+
+### DISC-019 — Campos obligatorios en anulaciones
+
+de cobros y pagos LROE
+
+**Estado:** Pendiente de confirmación por Berein.
+
+Operaciones:
+
+- DELETE `/lroe-critcaja-cobros/`
+- DELETE `/lroe-critcaja-pagos/`
+
+Los esquemas mantienen simultáneamente como obligatorios
+campos de las modalidades `con_factura` y `sin_factura`.
+
+Además, en la anulación de pagos aparece `tipo_ingreso`,
+aunque las operaciones de pagos utilizan `concepto`.
+
+Está relacionada con DISC-006, cuya resolución
+introdujo condiciones según `tipo_operacion`.
+
+Se solicita aplicar las condiciones correspondientes
+a las operaciones DELETE y confirmar los campos
+necesarios para identificar cada registro.
+
+### DISC-020 — Ejemplo de respuesta GET de pagos LROE
+
+**Estado:** Pendiente de confirmación por Berein.
+
+Operación: GET `/lroe-critcaja-pagos/`.
+
+El ejemplo incluye las propiedades raíz `body` y
+`status_code_header`.
+
+Las propiedades `result`, `return` y `msg` aparecen
+dentro de `body`, incumpliendo el esquema común
+`Respuesta` de OpenAPI.
+
+Probablemente se trata de la estructura de respuesta
+de un cliente HTTP incluido accidentalmente.
+
+El SDK mantiene el formato común de TicketBaiWS
+hasta recibir confirmación.
+
+### DISC-021 — Tipo de autorenovacion
+
+**Estado:** Pendiente de confirmación por Berein.
+
+Operación: PUT `/empresas/{nif}/`.
+
+OpenAPI declara `autorenovacion` como string,
+con el ejemplo `"true"`.
+
+El SDK utiliza boolean, en consonancia con los
+ejemplos de respuesta y la interpretación reflejada
+en la documentación del SDK.
+
+Se solicita confirmar el tipo admitido en escritura
+y corregir la definición si corresponde.
+
+### DISC-022 — Tipo del filtro epigrafe en LROE
+
+**Estado:** Pendiente de confirmación por Berein.
+
+OpenAPI declara `epigrafe` como integer en:
+
+- GET `/lroe-recibidas/`
+- GET `/lroe-critcaja-cobros/`
+- GET `/lroe-critcaja-pagos/`
+
+En GET `/lroe-gastos-sinfactura/` se declara
+como string.
+
+El SDK utiliza string en los cuatro casos para
+conservar los códigos como identificadores.
+
+Se solicita confirmar el tipo recomendado y
+unificar la documentación.
+
+### Adaptaciones del SDK previstas para 1.2.0
+
+Estas adaptaciones corresponden al SDK y no
+constituyen necesariamente discrepancias de Berein.
+
+- Incorporar las cuatro operaciones REST de SII.
+- Incorporar la propiedad opcional `sii` en los
+  modelos de empresas.
+- Incorporar el evento webhook `sii_envio`.
+- Añadir `poblacion` y `provincia` al modelo de
+  completar facturas simplificadas.
+- Ampliar el modelo de bases imponibles de
+  modificación de facturas recibidas LROE.
+- Revisar el tipo de respuesta de GET `/status/`.
+- Revisar la nulabilidad de la respuesta de
+  GET `/tbai-xml/`, distinguiendo las respuestas
+  correctas de las respuestas de error.
+
+### Criterios de implementación
+
+Se conservarán los nombres originales de los campos
+del API en los DTO.
+
+Los modelos SII serán independientes de los modelos
+LROE, compartiendo exclusivamente los tipos cuya
+equivalencia esté confirmada.
+
+No se activará SII automáticamente para ninguna empresa.
+
+No se añadirán restricciones de entorno que no estén
+respaldadas por el contrato o por una confirmación
+directa de Berein.
+
+Se mantendrán las discrepancias numeradas en este
+documento y se registrarán las respuestas de Berein
+sin eliminar el historial de las incidencias.
