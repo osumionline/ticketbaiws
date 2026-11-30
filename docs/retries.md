@@ -2,7 +2,9 @@
 
 [← Volver al índice de documentación](README.md)
 
-Desde la versión 1.1.1, `@osumi/ticketbaiws` permite configurar reintentos automáticos de peticiones que reciben HTTP 429 (límite de peticiones excedido). Esta funcionalidad es opcional y está desactivada por defecto: el comportamiento de los clientes existentes no cambia.
+Desde la versión 1.1.1, `@osumi/ticketbaiws` permite configurar reintentos automáticos de peticiones que reciben HTTP 429 (límite de peticiones excedido). Esta funcionalidad es opcional y está desactivada por defecto.
+
+Desde la versión 1.1.2, los clientes que hayan activado los reintentos sin especificar los métodos elegibles reintentarán también las operaciones POST, PUT y DELETE. Los clientes que no hayan activado los reintentos mantienen su comportamiento anterior.
 
 ## Activación
 
