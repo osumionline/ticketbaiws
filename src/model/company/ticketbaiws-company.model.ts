@@ -19,12 +19,15 @@ interface TicketBaiWsCompany {
   readonly token: string;
   readonly token_test: string;
   readonly autorenovacion?: boolean;
-
   /**
    * Whether SPFE B2B electronic invoicing is enabled
    * for this company.
    */
   readonly spfe?: boolean;
+  /**
+   * Whether the company has SII reporting enabled.
+   */
+  readonly sii?: boolean;
 }
 
 interface TicketBaiWsCreateCompanyRequest {
@@ -40,7 +43,6 @@ interface TicketBaiWsCreateCompanyRequest {
   readonly web?: string;
   readonly diputacion: TicketBaiWsCompanyTaxAuthority;
   readonly epigrafe?: string;
-
   /**
    * Enables or disables SPFE B2B electronic invoicing
    * when creating the company.
@@ -48,6 +50,19 @@ interface TicketBaiWsCreateCompanyRequest {
    * Omit this property to use the API's default behavior.
    */
   readonly spfe?: boolean;
+  /**
+   * Enables or disables SII reporting when creating the company.
+   *
+   * For companies in the common tax territory, enabling SII
+   * replaces Verifactu submission with SII reporting for
+   * invoices issued from the activation date.
+   *
+   * Companies in the Basque Country subject to state tax
+   * regulations must request activation through TicketBaiWS support.
+   *
+   * Omit this property to use the API's default behavior.
+   */
+  readonly sii?: boolean;
 }
 
 interface TicketBaiWsUpdateCompanyRequest {
@@ -61,13 +76,25 @@ interface TicketBaiWsUpdateCompanyRequest {
   readonly web?: string;
   readonly epigrafe?: string;
   readonly autorenovacion?: boolean;
-
   /**
    * Enables or disables SPFE B2B electronic invoicing.
    *
    * Omit this property to leave the current setting unchanged.
    */
   readonly spfe?: boolean;
+  /**
+   * Enables or disables SII reporting for the company.
+   *
+   * For companies in the common tax territory, enabling SII
+   * replaces Verifactu submission with SII reporting for
+   * invoices issued from the activation date.
+   *
+   * Companies in the Basque Country subject to state tax
+   * regulations must request activation through TicketBaiWS support.
+   *
+   * Omit this property to leave the current setting unchanged.
+   */
+  readonly sii?: boolean;
 }
 
 interface TicketBaiWsListCompaniesRequest {

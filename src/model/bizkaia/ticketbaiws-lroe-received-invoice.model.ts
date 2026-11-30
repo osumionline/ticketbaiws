@@ -151,13 +151,11 @@ interface TicketBaiWsCreateLroeReceivedInvoicesRequest {
 /**
  * Tax base used when modifying an LROE received invoice.
  *
- * PUT accepts the same amount aliases as POST.
+ * POST and PUT accept the same tax base fields,
+ * including the importe and base_imponible aliases.
  */
-type TicketBaiWsLroeReceivedInvoiceUpdateBase = Pick<
-  TicketBaiWsLroeReceivedInvoiceBaseFields,
-  'tipo_iva' | 'tipo_req' | 'epigrafe'
-> &
-  TicketBaiWsLroeReceivedInvoiceBaseAmount;
+type TicketBaiWsLroeReceivedInvoiceUpdateBase =
+  TicketBaiWsLroeReceivedInvoiceBase;
 
 /**
  * Fields accepted when modifying an LROE received invoice.

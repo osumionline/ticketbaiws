@@ -14,6 +14,22 @@ export default interface TicketBaiWsCompleteInvoiceRequest {
   readonly direccion: string;
   readonly cp: string;
 
+  /**
+   * Customer municipality.
+   *
+   * Required for Spanish B2B customers when the invoice
+   * is submitted to SPFE.
+   */
+  readonly poblacion?: string;
+
+  /**
+   * Customer province.
+   *
+   * Required for Spanish B2B customers when the invoice
+   * is submitted to SPFE.
+   */
+  readonly provincia?: string;
+
   readonly serie: string;
   readonly numero: string;
 

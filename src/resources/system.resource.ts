@@ -10,7 +10,7 @@ class TicketBaiWsSystemResource {
    * @returns The TicketBaiWS service status response.
    */
   async status(): Promise<TicketBaiWsStatusResponse> {
-    return this.httpClient.request<readonly unknown[]>('GET', 'status/');
+    return this.httpClient.request<null>('GET', 'status/');
   }
 }
 

@@ -301,6 +301,47 @@ describe('TicketBaiWS LROE received invoice fields', (): void => {
     expect(init?.method).toBe('PUT');
   });
 
+  it('preserves extended tax base fields when updating a received invoice', async (): Promise<void> => {
+    const request: TicketBaiWsUpdateLroeReceivedInvoicesRequest = {
+      ejercicio: 2026,
+      facturas: [
+        {
+          ...updatedInvoice,
+          bases: [
+            {
+              base_imponible: 100,
+              tipo_iva: 21,
+              tipo_req: 0,
+              tipo: 'compras',
+              cuota_soportada: 21,
+              cuota_deducible: 21,
+              epigrafe: '197210',
+              bien_afecto_irpf_iva: 'I',
+              importe_gasto_irpf: 100,
+              concepto_contable: 600,
+              referencia_bien: 'ASSET-001',
+              modo_recargo_simplificado: 'N',
+            },
+          ],
+        },
+      ],
+    };
+
+    const { resource, fetchImplementation } = createResource();
+
+    await resource.update(request);
+
+    expect(fetchImplementation).toHaveBeenCalledOnce();
+
+    const [input, init] = fetchImplementation.mock.calls[0] ?? [];
+
+    expect(input).toBe('https://api-test.ticketbaiws.eus/lroe-recibidas/');
+
+    expect(init?.method).toBe('PUT');
+
+    expect(getRequestBody(fetchImplementation)).toEqual(request);
+  });
+
   it('preserves both amount fields when provided', async (): Promise<void> => {
     const request: TicketBaiWsCreateLroeReceivedInvoicesRequest = {
       ejercicio: 2026,

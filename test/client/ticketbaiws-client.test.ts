@@ -97,7 +97,7 @@ describe('TicketBaiWsClient', (): void => {
   it('exposes the system resource', async (): Promise<void> => {
     const apiResponse = {
       result: 'OK',
-      return: [],
+      return: null,
       msg: 'Ready',
     };
 
@@ -133,7 +133,7 @@ describe('TicketBaiWsClient', (): void => {
         new Response(
           JSON.stringify({
             result: 'OK',
-            return: [],
+            return: null,
             msg: 'Ready',
           }),
           {
@@ -179,7 +179,7 @@ describe('TicketBaiWsClient', (): void => {
         new Response(
           JSON.stringify({
             result: 'OK',
-            return: [],
+            return: null,
             msg: 'Ready',
           }),
           {

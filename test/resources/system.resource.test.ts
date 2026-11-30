@@ -6,7 +6,7 @@ describe('TicketBaiWsSystemResource', (): void => {
   it('gets the TicketBaiWS system status', async (): Promise<void> => {
     const apiResponse = {
       result: 'OK',
-      return: [],
+      return: null,
       msg: 'Ready',
     };
 
@@ -30,6 +30,7 @@ describe('TicketBaiWsSystemResource', (): void => {
     const result = await resource.status();
 
     expect(result).toEqual(apiResponse);
+    expect(result.return).toBeNull();
 
     expect(fetchImplementation).toHaveBeenCalledOnce();
 

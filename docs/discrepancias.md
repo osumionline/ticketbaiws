@@ -897,6 +897,74 @@ El SDK utilizará modelos independientes para SII
 y LROE hasta que se confirme la equivalencia de
 sus respectivos campos.
 
+### DISC-024 — Nulabilidad de la respuesta de descarga XML
+
+**Estado:** Pendiente de confirmación por Berein.
+
+Operación: GET `/tbai-xml/`.
+
+OpenAPI 1.0.10 declara tres posibles tipos para
+la propiedad `return`:
+
+- Objeto con los documentos XML.
+- Array de objetos para facturas con correcciones Zuzendu.
+- Null.
+
+El esquema no distingue si el valor null es posible
+en respuestas con result OK o únicamente en
+respuestas con result ERROR.
+
+Se solicita confirmar si una respuesta correcta
+puede contener return null.
+
+El SDK admite actualmente objetos y arrays en las
+respuestas correctas. Las respuestas de error
+se convierten en TicketBaiWsApiError y conservan
+la respuesta original del API.
+
+No se modificará el tipo de respuesta correcta
+hasta disponer de una aclaración.
+
+### DISC-025 — Ejemplo de código postal incorrecto
+
+**Estado:** Pendiente de corrección por Berein.
+
+Operación: POST `/tbai-completar/`.
+
+Ubicación:
+
+`requestBody.content["application/json"].schema.properties.cp`
+
+El ejemplo del campo cp contiene el valor
+"12:14:00", correspondiente a una hora.
+
+Debería contener un código postal, por ejemplo
+"48001".
+
+No requiere modificaciones funcionales en el SDK.
+
+### DISC-026 — Propiedad sii ausente de ejemplos de empresas
+
+**Estado:** Pendiente de aclaración por Berein.
+
+Operaciones:
+
+- POST `/empresas/`
+- PUT `/empresas/{nif}/`
+
+La descripción de la nueva propiedad sii indica
+expresamente que la respuesta incluye este campo.
+
+Sin embargo, los ejemplos de respuesta de ambas
+operaciones no contienen dicha propiedad.
+
+Se solicita actualizar los ejemplos y confirmar
+si sii aparece siempre en las respuestas o únicamente
+cuando la empresa tiene disponible esta funcionalidad.
+
+El SDK incorpora provisionalmente la propiedad
+sii como boolean opcional en los modelos de empresa.
+
 ### Adaptaciones del SDK previstas para 1.2.0
 
 Estas adaptaciones corresponden al SDK y no

@@ -430,6 +430,9 @@ console.log(
   TicketBaiWsClient,
   type TicketBaiWsClientOptions,
   type TicketBaiWsCreateCompanyRequest,
+  type TicketBaiWsUpdateCompanyRequest,
+  type TicketBaiWsCompleteInvoiceRequest,
+  type TicketBaiWsStatusResponse,
   type TicketBaiWsCreateInvoiceRequest,
   type TicketBaiWsRepresentationUploadRequest,
   type TicketBaiWsViesValidationRequest,
@@ -524,8 +527,42 @@ const company:
 	poblacion: 'Bilbao',
 	provincia: 'Bizkaia',
 	cp: '48001',
-	diputacion: 2
+  diputacion: 2,
+  sii: false
 };
+
+const companySiiUpdate: TicketBaiWsUpdateCompanyRequest = {
+  sii: true
+};
+
+const completeInvoice: TicketBaiWsCompleteInvoiceRequest = {
+  fecha: '30/11/2026',
+  hora: '12:00:00',
+  nif: 'B01000012',
+  nombre: 'Example Company S.L.',
+  direccion: 'Calle 1',
+  cp: '48001',
+  poblacion: 'Bilbao',
+  provincia: 'Bizkaia',
+  serie: 'A',
+  numero: '1',
+  simplificadas: [
+    {
+      serie: 'S',
+      numero: '1',
+      fecha: '29/11/2026'
+    }
+  ]
+};
+
+const systemStatus: TicketBaiWsStatusResponse = {
+  result: 'OK',
+  return: null,
+  msg: 'Ready'
+};
+
+const systemStatusResult: Promise<TicketBaiWsStatusResponse> =
+  client.system.status();
 
 const vies:
 	TicketBaiWsViesValidationRequest = {
@@ -587,7 +624,16 @@ const updatedReceivedInvoiceBaseWithAlias:
   TicketBaiWsLroeReceivedInvoiceUpdateBase = {
     importe: 100,
     tipo_iva: 21,
-    tipo_req: 0
+    tipo_req: 0,
+    tipo: 'compras',
+    cuota_soportada: 21,
+    cuota_deducible: 21,
+    epigrafe: '197210',
+    bien_afecto_irpf_iva: 'I',
+    importe_gasto_irpf: 100,
+    concepto_contable: 600,
+    referencia_bien: 'ASSET-001',
+    modo_recargo_simplificado: 'N'
   };
 
 // @ts-expect-error At least one amount field is required.
@@ -756,6 +802,10 @@ void verifySignatureResult;
 void client;
 void invoice;
 void company;
+void companySiiUpdate;
+void completeInvoice;
+void systemStatus;
+void systemStatusResult;
 void vies;
 void receivedInvoices;
 void collections;
