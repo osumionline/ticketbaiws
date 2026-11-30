@@ -11,18 +11,14 @@ class TicketBaiWsBizkaiaEpigraphsResource {
   /**
    * Lists the IAE epigraphs available for BATUZ/LROE Bizkaia.
    *
-   * This operation is only available in production.
+   * This operation is available in both test and production.
    *
    * @returns The TicketBaiWS epigraph list response.
-   * @throws {TicketBaiWsConfigurationError} If production is not configured.
    */
   async list(): Promise<TicketBaiWsListEpigraphsResponse> {
     return this.httpClient.request<readonly TicketBaiWsEpigraph[]>(
       'GET',
       'epigrafes/',
-      {
-        productionOnly: true,
-      },
     );
   }
 }

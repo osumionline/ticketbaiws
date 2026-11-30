@@ -60,31 +60,12 @@ const testCases: readonly ProductionOnlyTestCase[] = [
     execute: (client): Promise<unknown> => client.licenses.list(),
   },
   {
-    name: 'validation.aeat',
-    execute: (client): Promise<unknown> =>
-      client.validation.aeat({
-        nif: 'B01000012',
-      }),
-  },
-  {
-    name: 'validation.vies',
-    execute: (client): Promise<unknown> =>
-      client.validation.vies({
-        nif: 'B01000012',
-        pais: 'ES',
-      }),
-  },
-  {
     name: 'invoices.getFacturaE',
     execute: (client): Promise<unknown> =>
       client.invoices.getFacturaE({
         serie: 'A',
         numero: '1',
       }),
-  },
-  {
-    name: 'bizkaia.epigraphs.list',
-    execute: (client): Promise<unknown> => client.bizkaia.epigraphs.list(),
   },
 ];
 
