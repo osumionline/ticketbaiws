@@ -785,9 +785,7 @@ de una factura pendiente de envío.
 También interesa conocer las posibles respuestas
 en modo síncrono y asíncrono.
 
-### DISC-019 — Campos obligatorios en anulaciones
-
-de cobros y pagos LROE
+### DISC-019 — Campos obligatorios en anulaciones de cobros y pagos LROE
 
 **Estado:** Pendiente de confirmación por Berein.
 
@@ -862,6 +860,42 @@ conservar los códigos como identificadores.
 
 Se solicita confirmar el tipo recomendado y
 unificar la documentación.
+
+### DISC-023 — Obligatoriedad y tipos de campos en SII
+
+**Estado:** Pendiente de confirmación por Berein.
+
+Operación: POST `/sii-recibidas/`.
+
+La descripción indica que las facturas recibidas
+utilizan el mismo formato que `lroe-recibidas`.
+
+Sin embargo, existen diferencias entre los esquemas
+de ambas operaciones:
+
+- SII no declara propiedades obligatorias dentro
+  de cada elemento de `bases`.
+- SII no declara el alias `importe` de
+  `base_imponible`.
+- SII no establece un número mínimo de bases.
+- SII no establece la obligatoriedad condicional
+  de `fecha_rectificada` cuando `rectificativa`
+  es true.
+- La descripción de `tipo_documento` en SII
+  incluye el valor adicional `07`.
+
+Se solicita confirmar:
+
+1. Qué propiedades son obligatorias en cada base.
+2. Si el alias `importe` también está admitido.
+3. Si una factura puede enviarse sin bases.
+4. Qué campos son obligatorios en rectificativas.
+5. El significado y disponibilidad del tipo de
+   documento `07`.
+
+El SDK utilizará modelos independientes para SII
+y LROE hasta que se confirme la equivalencia de
+sus respectivos campos.
 
 ### Adaptaciones del SDK previstas para 1.2.0
 
