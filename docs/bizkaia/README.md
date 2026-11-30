@@ -32,8 +32,8 @@ client.bizkaia
 client.bizkaia.epigraphs.list();
 ```
 
-La consulta de epígrafes requiere un cliente configurado
-en producción. Consulta [Epígrafes IAE](epigraphs.md)
+La consulta de epígrafes está disponible tanto en pruebas
+como en producción. Consulta [Epígrafes IAE](epigraphs.md)
 para más información.
 
 ### Facturas recibidas

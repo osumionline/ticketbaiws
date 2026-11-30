@@ -49,9 +49,11 @@ Los entornos disponibles son:
 
 El consumidor de la librería es responsable de gestionar y proteger las credenciales utilizadas para acceder a TicketBaiWS.
 
-Las operaciones de empresas y licencias requieren un cliente independiente cuando se utilizan también credenciales de empresa: `token` debe contener el token de desarrollador, `issuerNif` el NIF de la cuenta y `environment` debe ser `'production'`. Las validaciones AEAT y VIES, la descarga de FacturaE y la consulta de epígrafes IAE también son exclusivas de producción, pero utilizan credenciales de empresa.
+Las operaciones de empresas y licencias requieren un cliente independiente cuando se utilizan también credenciales de empresa: `token` debe contener el token de desarrollador, `issuerNif` el NIF de la cuenta y `environment` debe ser `'production'`.
 
-El SDK rechaza estas operaciones en test sin enviar ninguna petición ni cambiar de entorno automáticamente. Consulta [Primeros pasos](https://github.com/osumionline/ticketbaiws/blob/main/docs/getting-started.md).
+La descarga de FacturaE también es exclusiva de producción, pero utiliza credenciales de empresa. Las validaciones AEAT y VIES y la consulta de epígrafes IAE están disponibles tanto en pruebas como en producción.
+
+El SDK rechaza las operaciones exclusivas de producción en test sin enviar ninguna petición ni cambiar de entorno automáticamente. Consulta [Primeros pasos](https://github.com/osumionline/ticketbaiws/blob/main/docs/getting-started.md).
 
 ## Recursos disponibles
 
@@ -151,7 +153,7 @@ Gestión del documento de representación:
 
 ### BATUZ / LROE Bizkaia
 
-- Consulta de epígrafes IAE (solo en producción).
+- Consulta de epígrafes IAE.
 - Facturas recibidas.
 - Gastos sin factura.
 - Cobros por criterio de caja.
@@ -172,7 +174,7 @@ TicketBaiWsError
 
 Esto permite distinguir errores de configuración, respuestas del API, errores HTTP, problemas de red y respuestas no válidas.
 
-`TicketBaiWsHttpError.retryAfter` conserva el valor original de la cabecera `Retry-After` (`string | null`). Para activar reintentos automáticos de HTTP 429 en peticiones GET, basta con añadir `retry: { maxRetries: 3 }` a las opciones del cliente. Las operaciones de escritura requieren habilitación explícita. Consulta [Reintentos HTTP](https://github.com/osumionline/ticketbaiws/blob/main/docs/retries.md).
+`TicketBaiWsHttpError.retryAfter` conserva el valor original de la cabecera `Retry-After` (`string | null`). Para activar reintentos automáticos de HTTP 429 basta con añadir `retry: { maxRetries: 3 }` a las opciones del cliente. Desde la versión 1.1.2, todos los métodos HTTP admitidos son elegibles por defecto cuando se activan los reintentos. Es posible restringirlos mediante la propiedad `methods`. Consulta [Reintentos HTTP](https://github.com/osumionline/ticketbaiws/blob/main/docs/retries.md).
 
 ## Documentación
 

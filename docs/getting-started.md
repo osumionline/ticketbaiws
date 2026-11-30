@@ -148,7 +148,13 @@ Si no se proporciona `fetch` y `globalThis.fetch` tampoco está disponible, el c
 
 ### `retry`
 
-Configuración opcional de reintentos automáticos frente a HTTP 429. Por defecto están desactivados. Ejemplo de activación: `retry: { maxRetries: 3 }`.
+Configuración opcional de reintentos automáticos frente a HTTP 429. Por defecto están desactivados.
+
+Ejemplo de activación: `retry: { maxRetries: 3 }`.
+
+Desde la versión 1.1.2, al activar los reintentos sin especificar `methods`, son elegibles todos los métodos HTTP admitidos: GET, POST, PUT y DELETE.
+
+Para conservar la política predeterminada de la versión 1.1.1, limitada a GET, utiliza `retry: { maxRetries: 3, methods: ['GET'] }`.
 
 Consulta [Reintentos HTTP](retries.md) para conocer los valores por defecto, los límites, `Retry-After` y las precauciones en operaciones de escritura.
 
@@ -193,17 +199,19 @@ Las variables de credenciales deben obtenerse de la configuración segura de la 
 
 ### Operaciones protegidas en producción
 
-Desde la versión 1.1.1 el SDK rechaza localmente estas operaciones si el cliente está configurado en `test`:
+El SDK rechaza localmente las siguientes operaciones si el cliente está configurado en `test`:
 
 | Operación                                                      | Credenciales |
 | -------------------------------------------------------------- | ------------ |
 | `companies.create()`, `companies.update()`, `companies.list()` | Cuenta       |
 | `licenses.create()`, `licenses.list()`                         | Cuenta       |
-| `validation.aeat()`, `validation.vies()`                       | Empresa      |
 | `invoices.getFacturaE()`                                       | Empresa      |
-| `bizkaia.epigraphs.list()`                                     | Empresa      |
 
-El error es `TicketBaiWsConfigurationError`. No se llama a `fetch`, no se reintenta y nunca se cambia automáticamente a producción. Esta lista describe las protecciones locales implementadas, no una garantía de disponibilidad de todos los demás endpoints en ambos entornos.
+El error es `TicketBaiWsConfigurationError`. No se llama a `fetch`, no se reintenta y nunca se cambia automáticamente a producción.
+
+Desde la versión 1.1.2, las operaciones `validation.aeat()`, `validation.vies()` y `bizkaia.epigraphs.list()` están disponibles nuevamente en ambos entornos, de acuerdo con la confirmación de Berein.
+
+Esta lista describe las protecciones locales implementadas, no una garantía de disponibilidad de todos los demás endpoints en ambos entornos.
 
 Para más información: [Empresas](companies.md), [Licencias](licenses.md), [Validaciones](validation.md), [Epígrafes IAE](bizkaia/epigraphs.md) y [FacturaE](invoices.md#descargar-facturae).
 
@@ -227,18 +235,12 @@ await client.invoices.list({
   fecha_fin: '31/01/2026',
 });
 
-const productionClient = new TicketBaiWsClient({
-  token: companyProductionToken,
-  issuerNif: companyNif,
-  environment: 'production',
-});
-
-await productionClient.validation.aeat({
+await client.validation.aeat({
   nif: '12345678Z',
   nombre: 'Nombre Apellidos',
 });
 
-await productionClient.bizkaia.epigraphs.list();
+await client.bizkaia.epigraphs.list();
 ```
 
 ## Jerarquía de recursos

@@ -15,15 +15,16 @@ el apartado 6 de este documento.
 
 ## Seguimiento
 
-- SDK publicado: 1.1.0 (29/11/2026)
-- SDK en desarrollo: 1.1.1
+- SDK publicado: 1.1.1
+- SDK en desarrollo: 1.1.2
 - Inicio del registro: 27/11/2026
 - Referencia original: OpenAPI 3.1.0, versión 1.0.8
 - Referencia corregida: OpenAPI 3.1.0, versión 1.0.9
+- Referencia actual: OpenAPI 3.1.0, versión 1.0.10
 - Estado de las 12 discrepancias originales: respondidas y resueltas
 - Respuesta de Berein: correcciones confirmadas y publicadas
 - Adaptación del SDK 1.1.0: completada
-- Revisión posterior a la publicación: consultar el apartado 7
+- Revisiones posteriores a la publicación: consultar los apartados 7 y 8
 
 ### Fuentes principales
 
@@ -537,11 +538,13 @@ Tras la publicación, Berein señaló tres mejoras del SDK. Son observaciones so
 | HTTP 429                           | Política de reintentos configurable y desactivada por defecto; conservación de `Retry-After`. |
 | Empresas y licencias               | Documentación de credenciales de cuenta y protección del entorno de producción.               |
 
-Las tres mejoras se han implementado y sus tests han superado las comprobaciones en el entorno de desarrollo. La publicación de 1.1.1 queda pendiente de la validación final del paquete.
+Las tres mejoras se implementaron y superaron las comprobaciones de desarrollo y empaquetado. La versión 1.1.1 se publicó en npm y fue revisada posteriormente por Berein. El resultado de esa revisión se recoge en el apartado 8.
 
 ### DISC-013 — Entorno de FacturaE
 
-**Estado:** Por verificar con Berein (ejemplos HTML actuales actualizados).
+**Estado:** Resuelta.
+
+Berein ha confirmado expresamente que FacturaE solo está disponible en producción. OpenAPI 1.0.10 mantiene correctamente esta restricción tanto en la descripción de la operación como en su declaración de servidores.
 
 En la revisión de 1.1.1 se detectaron ejemplos antiguos con `api-test` para FacturaE. La [página actual de FacturaE](https://ticketbaiws.eus/es/facturae-get/) muestra peticiones contra producción, aunque su encabezado conserva la URL genérica por entorno. La [guía oficial del SDK PHP](https://ticketbaiws.eus/es/desarrolladores/api-ticketbai-php/) indica que FacturaE solo está disponible en producción.
 
@@ -555,7 +558,7 @@ OpenAPI 1.0.9 y la documentación oficial de TicketBaiWS.
 
 #### Consulta de epígrafes IAE
 
-**Estado:** Resuelta.
+**Estado:** Revisada posteriormente (consultar DISC-015).
 
 La operación `GET /epigrafes/` declara exclusivamente
 el servidor de producción en OpenAPI.
@@ -595,3 +598,117 @@ Fuentes:
 - [Servidor MCP](https://ticketbaiws.eus/es/desarrolladores/mcp/)
 - [Listado de epígrafes](https://ticketbaiws.eus/es/epigrafes-get/)
 - [Subir documento de representación](https://ticketbaiws.eus/es/doc-representante-post/)
+
+## 8. Revisión de Berein posterior a la publicación de 1.1.1
+
+Berein revisó el paquete 1.1.1 publicado en npm,
+comparándolo con la versión 1.1.0 y contrastando
+su comportamiento con la implementación del API.
+
+### Funcionalidades verificadas por Berein
+
+- Verificación HMAC-SHA256 de notificaciones webhook.
+- Compatibilidad con firmas generadas mediante PHP.
+- Rechazo de cuerpos modificados.
+- Reintentos automáticos frente a HTTP 429.
+- Interpretación de Retry-After.
+- Backoff creciente entre intentos.
+- Protección local de operaciones exclusivas de producción.
+
+### DISC-015 — Entornos de validaciones y epígrafes
+
+**Estado:** Corrección parcial de OpenAPI; SDK corregido en 1.1.2.
+
+**Operaciones afectadas:**
+
+- POST `/validar-nif/`
+- POST `/validar-nif-vies/`
+- GET `/epigrafes/`
+
+OpenAPI 1.0.9 identificaba incorrectamente estas
+operaciones como exclusivas de producción.
+
+El SDK 1.1.1 incorporó protecciones locales siguiendo
+esa especificación.
+
+Berein confirmó que las tres operaciones funcionan
+tanto en pruebas como en producción y que dispone
+de aproximadamente 62.000 llamadas correctas desde
+el entorno de pruebas.
+
+#### Situación en OpenAPI 1.0.10
+
+La descripción general `info.description` indica
+correctamente que las validaciones de NIF y la consulta
+de epígrafes funcionan en ambos entornos.
+
+Sin embargo, las siguientes propiedades mantienen
+la declaración de un único servidor de producción:
+
+- `paths["/validar-nif/"].post.servers`
+- `paths["/validar-nif-vies/"].post.servers`
+- `paths["/epigrafes/"].get.servers`
+
+Esto contradice la descripción general y la confirmación
+directa de Berein.
+
+#### Corrección propuesta a Berein
+
+Eliminar las declaraciones específicas de servidores
+de estas tres operaciones para que hereden los servidores
+de pruebas y producción definidos en la raíz del OpenAPI.
+
+#### Adaptación del SDK
+
+La versión 1.1.2 elimina las protecciones locales de:
+
+- `validation.aeat()`
+- `validation.vies()`
+- `bizkaia.epigraphs.list()`
+
+Los tests comprueban expresamente el funcionamiento
+de las tres operaciones en ambos entornos.
+
+Se mantienen las protecciones de empresas, licencias
+y FacturaE.
+
+### Ampliación de la política de reintentos
+
+Berein ha confirmado que las peticiones que reciben
+HTTP 429 son rechazadas antes de ser procesadas.
+
+También ha confirmado la idempotencia del alta de
+facturas mediante POST `/tbai/`.
+
+La versión 1.1.2 amplía los métodos elegibles por
+defecto a GET, POST, PUT y DELETE cuando el consumidor
+activa los reintentos.
+
+La funcionalidad sigue desactivada por defecto y
+permite restringir expresamente los métodos elegibles.
+
+No se amplía la política a otros códigos HTTP
+ni a errores de red.
+
+### OpenAPI 1.0.10 — SII
+
+La nueva especificación incorpora el dominio SII
+(Suministro Inmediato de Información), que contiene
+cuatro operaciones:
+
+- GET `/sii-envios/`
+- POST `/sii-recibidas/`
+- GET `/sii-recibidas/`
+- DELETE `/sii-recibidas/`
+
+La auditoría y adaptación de estas funcionalidades
+se realizarán en la versión 1.2.0 del SDK.
+
+No forman parte del alcance de la versión correctiva
+1.1.2.
+
+### Referencias adicionales
+
+- [OpenAPI oficial](https://api.ticketbaiws.eus/openapi.json)
+- [Organización GitHub de TicketBaiWS](https://github.com/ticketbaiws)
+- [SDK oficial PHP](https://github.com/ticketbaiws/ticketbaiws-php)

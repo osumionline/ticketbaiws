@@ -21,7 +21,11 @@ const client = new TicketBaiWsClient({
 const response = await client.system.status();
 ```
 
-Esta configuración permite hasta tres reintentos adicionales (cuatro peticiones en total) para una petición GET que reciba HTTP 429. Los reintentos se detienen cuando la operación devuelve una respuesta válida o se produce un error no elegible. Cada petición tiene su propio contador y la política se configura por instancia.
+Esta configuración permite hasta tres reintentos adicionales (cuatro peticiones en total) para una petición que reciba HTTP 429.
+
+Desde la versión 1.1.2, todos los métodos HTTP admitidos son elegibles por defecto cuando se activa la política: GET, POST, PUT y DELETE.
+
+Los reintentos se detienen cuando la operación devuelve una respuesta válida o se produce un error no elegible. Cada petición tiene su propio contador y la política se configura por instancia.
 
 ## Configuración completa
 
@@ -31,7 +35,12 @@ import type {
   TicketBaiWsRetryOptions,
 } from '@osumi/ticketbaiws';
 
-const methods: readonly TicketBaiWsHttpMethod[] = ['GET'];
+const methods: readonly TicketBaiWsHttpMethod[] = [
+  'GET',
+  'POST',
+  'PUT',
+  'DELETE',
+];
 
 const retry: TicketBaiWsRetryOptions = {
   maxRetries: 3,
@@ -45,14 +54,14 @@ const retry: TicketBaiWsRetryOptions = {
 
 Todas las propiedades son opcionales. Pueden reutilizarse en la opción `retry` de distintos clientes.
 
-| Propiedad | Por defecto | Significado |
-| --- | --- | --- |
-| `maxRetries` | `0` | Número máximo de reintentos adicionales, entero seguro no negativo. |
-| `initialDelayMs` | `1000` | Espera inicial en ms, entero positivo. |
-| `maxDelayMs` | `30000` | Límite por reintento en ms, entero mayor o igual que la espera inicial. |
-| `backoffFactor` | `2` | Factor exponencial finito, mayor o igual que 1. |
-| `jitter` | `0.2` | Fracción finita entre 0 y 1 de espera aleatoria adicional. |
-| `methods` | `['GET']` | Métodos elegibles: `GET`, `POST`, `PUT` y `DELETE`. Un array vacío desactiva los reintentos de todos los métodos. |
+| Propiedad        | Por defecto                        | Significado                                                                                                           |
+| ---------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `maxRetries`     | `0`                                | Número máximo de reintentos adicionales, entero seguro no negativo.                                                   |
+| `initialDelayMs` | `1000`                             | Espera inicial en ms, entero positivo.                                                                                |
+| `maxDelayMs`     | `30000`                            | Límite por reintento en ms, entero mayor o igual que la espera inicial.                                               |
+| `backoffFactor`  | `2`                                | Factor exponencial finito, mayor o igual que 1.                                                                       |
+| `jitter`         | `0.2`                              | Fracción finita entre 0 y 1 de espera aleatoria adicional.                                                            |
+| `methods`        | `['GET', 'POST', 'PUT', 'DELETE']` | Métodos elegibles para reintentos. Permite restringir los métodos o utilizar un array vacío para desactivarlos todos. |
 
 Las esperas admiten como máximo `2_147_483_647` ms por los límites de los temporizadores. Una configuración inválida provoca `TicketBaiWsConfigurationError` al construir el cliente. El SDK copia la lista de métodos y no modifica las opciones originales.
 
@@ -107,18 +116,71 @@ Una respuesta `PENDING` válida no es un error de transporte y no genera un rein
 
 ## Operaciones de escritura
 
-Por defecto solo se reintenta GET cuando se activa la política. Para permitir otros métodos hay que indicarlo expresamente:
+Berein ha confirmado que las peticiones que reciben HTTP 429
+desde TicketBaiWS son rechazadas antes de ser procesadas.
+
+Por ello, desde la versión 1.1.2, todos los métodos HTTP
+admitidos por el SDK son elegibles por defecto cuando se
+activan los reintentos.
 
 ```ts
 retry: {
-  maxRetries: 2,
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    maxRetries: 3,
 }
 ```
 
-Esto es una opción de configuración, no una recomendación general. Antes de habilitarla verifica las garantías de idempotencia de las operaciones y si un HTTP 429 asegura que la solicitud original no ha producido efectos. La creación de facturas, la contratación de licencias y otras escrituras pueden tener consecuencias fiscales o económicas.
+No es necesario especificar expresamente POST, PUT o DELETE.
 
-El SDK conserva el método, URL, credenciales y cuerpo JSON serializado al repetir la petición. Los cuerpos de tipo `ReadableStream` no se reintentan porque pueden haberse consumido. No se introduce una clave de idempotencia automática ni se garantiza la ejecución exactamente una vez.
+### Idempotencia de la creación de facturas
+
+La especificación OpenAPI 1.0.10 de TicketBaiWS documenta
+que POST `/tbai/` es idempotente por empresa, fecha,
+serie y número.
+
+Si se reenvía una factura existente con los mismos datos,
+TicketBaiWS devuelve la factura original sin duplicarla.
+
+Esta garantía es específica de la operación de alta de
+facturas. No debe interpretarse como una garantía general
+de idempotencia de todas las operaciones del API.
+
+La política de reintentos del SDK continúa limitada
+exclusivamente a HTTP 429. No reintenta automáticamente
+errores de red, timeouts, errores HTTP 5xx ni errores
+funcionales de TicketBaiWS.
+
+### Compatibilidad con la versión 1.1.1
+
+En la versión 1.1.1, al activar los reintentos sin indicar
+los métodos, únicamente se reintentaban peticiones GET.
+
+Para mantener expresamente ese comportamiento:
+
+```ts
+retry: {
+    maxRetries: 3,
+    methods: ['GET'],
+}
+```
+
+También es posible seleccionar cualquier combinación de
+los métodos admitidos.
+
+### Conservación de la petición original
+
+El SDK conserva el método, URL, credenciales y cuerpo
+JSON serializado al repetir la petición.
+
+Los cuerpos de tipo `ReadableStream` no se reintentan
+porque pueden haberse consumido.
+
+El SDK no introduce una clave de idempotencia automática
+ni garantiza la ejecución exactamente una vez.
+
+Las garantías de procesamiento e idempotencia corresponden
+al servicio TicketBaiWS. La aplicación consumidora sigue
+siendo responsable de gestionar correctamente sus
+operaciones fiscales.
 
 ## Desactivar los reintentos
 

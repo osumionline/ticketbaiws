@@ -149,32 +149,30 @@ El SDK no valida que un epígrafe sea aplicable a la actividad concreta del cont
 
 ## Entorno
 
-La consulta de epígrafes IAE está disponible exclusivamente
-en el entorno de producción de TicketBaiWS.
-
-La especificación OpenAPI oficial declara un único servidor
-para esta operación:
+La consulta de epígrafes IAE está disponible tanto en el
+entorno de pruebas como en producción de TicketBaiWS.
 
 ```text
-https://api.ticketbaiws.eus/epigrafes/
+test       → https://api-test.ticketbaiws.eus/epigrafes/
+production → https://api.ticketbaiws.eus/epigrafes/
 ```
 
-El cliente debe configurarse de la siguiente manera:
+Por ejemplo, para utilizar el entorno de pruebas:
 
 ```ts
 const client = new TicketBaiWsClient({
-  token: companyProductionToken,
+  token: companyTestToken,
   issuerNif: companyNif,
-  environment: 'production',
+  environment: 'test',
 });
 ```
 
-Desde la versión 1.1.1, si se invoca
-`client.bizkaia.epigraphs.list()` desde un cliente configurado
-en `test`, el SDK lanza `TicketBaiWsConfigurationError`
-sin realizar ninguna petición HTTP.
+Desde la versión 1.1.2, el SDK permite nuevamente consultar
+los epígrafes en ambos entornos, de acuerdo con la
+confirmación de Berein.
 
-El SDK nunca cambia automáticamente de entorno.
+El SDK utiliza siempre el entorno configurado en el cliente
+y nunca lo cambia automáticamente.
 
 ## Petición GET
 
@@ -202,7 +200,6 @@ TicketBaiWsApiError
 TicketBaiWsHttpError
 TicketBaiWsNetworkError
 TicketBaiWsResponseError
-TicketBaiWsConfigurationError
 ```
 
 Consulta [Primeros pasos](../getting-started.md).
