@@ -23,10 +23,15 @@ describe('TicketBaiWsRetryPolicy', (): void => {
     vi.restoreAllMocks();
   });
 
-  it('disables retries by default', (): void => {
+  it('disables retries for all HTTP methods by default', (): void => {
     const policy = new TicketBaiWsRetryPolicy();
 
-    expect(policy.getDelay('GET', 0, createHttpError())).toBeNull();
+    const error = createHttpError();
+
+    expect(policy.getDelay('GET', 0, error)).toBeNull();
+    expect(policy.getDelay('POST', 0, error)).toBeNull();
+    expect(policy.getDelay('PUT', 0, error)).toBeNull();
+    expect(policy.getDelay('DELETE', 0, error)).toBeNull();
   });
 
   it('disables retries when maxRetries is zero', (): void => {
@@ -236,24 +241,9 @@ describe('TicketBaiWsRetryPolicy', (): void => {
     expect(policy.getDelay('GET', 0, new Error('Failure'))).toBeNull();
   });
 
-  it('only retries GET requests by default', (): void => {
+  it('allows retries for all supported HTTP methods when enabled', (): void => {
     const policy = new TicketBaiWsRetryPolicy({
       maxRetries: 1,
-      jitter: 0,
-    });
-
-    const error = createHttpError();
-
-    expect(policy.getDelay('GET', 0, error)).toBe(1000);
-    expect(policy.getDelay('POST', 0, error)).toBeNull();
-    expect(policy.getDelay('PUT', 0, error)).toBeNull();
-    expect(policy.getDelay('DELETE', 0, error)).toBeNull();
-  });
-
-  it('supports explicitly configured HTTP methods', (): void => {
-    const policy = new TicketBaiWsRetryPolicy({
-      maxRetries: 1,
-      methods: ['GET', 'POST', 'PUT', 'DELETE'],
       jitter: 0,
     });
 
@@ -263,6 +253,21 @@ describe('TicketBaiWsRetryPolicy', (): void => {
     expect(policy.getDelay('POST', 0, error)).toBe(1000);
     expect(policy.getDelay('PUT', 0, error)).toBe(1000);
     expect(policy.getDelay('DELETE', 0, error)).toBe(1000);
+  });
+
+  it('supports explicitly restricted HTTP methods', (): void => {
+    const policy = new TicketBaiWsRetryPolicy({
+      maxRetries: 1,
+      methods: ['GET', 'POST'],
+      jitter: 0,
+    });
+
+    const error = createHttpError();
+
+    expect(policy.getDelay('GET', 0, error)).toBe(1000);
+    expect(policy.getDelay('POST', 0, error)).toBe(1000);
+    expect(policy.getDelay('PUT', 0, error)).toBeNull();
+    expect(policy.getDelay('DELETE', 0, error)).toBeNull();
   });
 
   it('supports an empty list of methods', (): void => {

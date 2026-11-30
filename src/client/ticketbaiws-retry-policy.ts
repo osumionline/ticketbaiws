@@ -43,7 +43,7 @@ class TicketBaiWsRetryPolicy {
       maxDelayMs = 30000,
       backoffFactor = 2,
       jitter = 0.2,
-      methods = ['GET'],
+      methods = HTTP_METHODS,
     } = options;
 
     if (!Number.isSafeInteger(maxRetries) || maxRetries < 0) {

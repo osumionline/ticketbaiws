@@ -91,7 +91,7 @@ describe('TicketBaiWS Retry-After handling', (): void => {
         }
       }
 
-      // The SDK must not automatically retry the request.
+      // Automatic retries are disabled unless explicitly enabled.
       expect(fetchImplementation).toHaveBeenCalledOnce();
     },
   );

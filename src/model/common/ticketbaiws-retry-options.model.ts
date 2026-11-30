@@ -40,7 +40,17 @@ export default interface TicketBaiWsRetryOptions {
 
   /**
    * HTTP methods eligible for automatic retries.
-   * @default ['GET']
+   *
+   * TicketBaiWS rejects HTTP 429 requests before processing them,
+   * so all supported HTTP methods are eligible by default.
+   *
+   * Provide an explicit list to restrict automatic retries to
+   * specific methods, or an empty array to disable them for all
+   * methods.
+   *
+   * Automatic retries still require maxRetries to be greater than zero.
+   *
+   * @default ['GET', 'POST', 'PUT', 'DELETE']
    */
   readonly methods?: readonly TicketBaiWsHttpMethod[];
 }

@@ -289,11 +289,17 @@ const retryClient = new TicketBaiWsClient({
     maxRetries: 1,
     initialDelayMs: 1,
     maxDelayMs: 10,
-    jitter: 0,
-    methods: ['GET']
+    jitter: 0
   },
-  fetch: async () => {
+  fetch: async (input, init) => {
     retryAttempts++;
+
+    if (
+      input !== 'https://api-test.ticketbaiws.eus/validar-nif/' ||
+      init?.method !== 'POST'
+    ) {
+      throw new Error('Unexpected request during retry smoke test.');
+    }
 
     if (retryAttempts === 1) {
       return new Response('Rate limit exceeded', {
@@ -307,8 +313,12 @@ const retryClient = new TicketBaiWsClient({
     return new Response(
       JSON.stringify({
         result: 'OK',
-        return: null,
-        msg: 'Ready'
+        return: {
+          nif: 'B01000012',
+          nombre: 'Example Company',
+          resultado: 'IDENTIFICADO'
+        },
+        msg: null
       }),
       {
         status: 200
@@ -317,11 +327,17 @@ const retryClient = new TicketBaiWsClient({
   }
 });
 
-const retryResponse = await retryClient.system.status();
+const retryResponse = await retryClient.validation.aeat({
+  nif: 'B01000012'
+});
 
-if (retryAttempts !== 2 || retryResponse.result !== 'OK') {
+if (
+  retryAttempts !== 2 ||
+  retryResponse.result !== 'OK' ||
+  retryResponse.return.resultado !== 'IDENTIFICADO'
+) {
   throw new Error(
-    'Automatic HTTP retry failed in the installed package.'
+    'Automatic POST retry failed in the installed package.'
   );
 }
 

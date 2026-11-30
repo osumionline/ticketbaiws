@@ -268,12 +268,16 @@ describe('TicketBaiWS automatic retries', (): void => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('does not retry POST requests by default', async (): Promise<void> => {
+  it('does not retry POST requests when restricted to GET', async (): Promise<void> => {
     const fetchImplementation = vi
       .fn<typeof globalThis.fetch>()
       .mockResolvedValueOnce(createRateLimitResponse());
 
-    const client = createHttpClient(fetchImplementation);
+    const client = createHttpClient(fetchImplementation, {
+      maxRetries: 3,
+      methods: ['GET'],
+      jitter: 0,
+    });
 
     await expect(
       client.request('POST', 'facturas/', {
@@ -283,6 +287,83 @@ describe('TicketBaiWS automatic retries', (): void => {
         },
       }),
     ).rejects.toBeInstanceOf(TicketBaiWsHttpError);
+
+    expect(fetchImplementation).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each(['POST', 'PUT', 'DELETE'] as const)(
+    'retries %s requests without explicitly configuring methods',
+    async (method): Promise<void> => {
+      const fetchImplementation = vi
+        .fn<typeof globalThis.fetch>()
+        .mockResolvedValueOnce(createRateLimitResponse())
+        .mockResolvedValueOnce(createSuccessResponse());
+
+      const client = createHttpClient(fetchImplementation, {
+        maxRetries: 1,
+        initialDelayMs: 1000,
+        jitter: 0,
+      });
+
+      const payload = {
+        serie: 'A',
+        numero: '1',
+      };
+
+      const request = client.request(method, 'facturas/', {
+        json: payload,
+      });
+
+      expect(fetchImplementation).toHaveBeenCalledTimes(1);
+
+      await vi.advanceTimersByTimeAsync(999);
+
+      expect(fetchImplementation).toHaveBeenCalledTimes(1);
+
+      await vi.advanceTimersByTimeAsync(1);
+
+      await expect(request).resolves.toEqual(SUCCESS_RESPONSE);
+
+      expect(fetchImplementation).toHaveBeenCalledTimes(2);
+
+      const [firstUrl, firstInit] = fetchImplementation.mock.calls[0] ?? [];
+
+      const [secondUrl, secondInit] = fetchImplementation.mock.calls[1] ?? [];
+
+      expect(secondUrl).toBe(firstUrl);
+      expect(firstInit?.method).toBe(method);
+      expect(secondInit?.method).toBe(method);
+      expect(firstInit?.body).toBe(JSON.stringify(payload));
+      expect(secondInit?.body).toBe(firstInit?.body);
+
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
+
+  it('does not retry POST requests when retries are not enabled', async (): Promise<void> => {
+    const fetchImplementation = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(createRateLimitResponse('30'));
+
+    const client = new TicketBaiWsHttpClient(
+      'https://api-test.ticketbaiws.eus/',
+      'test-token',
+      '00000014Z',
+      fetchImplementation,
+    );
+
+    await expect(
+      client.request('POST', 'facturas/', {
+        json: {
+          serie: 'A',
+          numero: '1',
+        },
+      }),
+    ).rejects.toMatchObject({
+      status: 429,
+      retryAfter: '30',
+    });
 
     expect(fetchImplementation).toHaveBeenCalledOnce();
     expect(vi.getTimerCount()).toBe(0);
