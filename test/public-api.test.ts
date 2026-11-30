@@ -115,6 +115,14 @@ describe('@osumi/ticketbaiws public API', (): void => {
 
     expect(client.bizkaia.lroe.cashPayments.cancel).toBeTypeOf('function');
 
+    expect(client.sii.issuedInvoices.list).toBeTypeOf('function');
+
+    expect(client.sii.receivedInvoices.list).toBeTypeOf('function');
+
+    expect(client.sii.receivedInvoices.submit).toBeTypeOf('function');
+
+    expect(client.sii.receivedInvoices.cancel).toBeTypeOf('function');
+
     expect(client.spfe.statuses.create).toBeTypeOf('function');
 
     expect(client.spfe.statuses.list).toBeTypeOf('function');

@@ -5,6 +5,7 @@ import TicketBaiWsBizkaiaResource from '../resources/bizkaia.resource.js';
 import TicketBaiWsCompaniesResource from '../resources/companies.resource.js';
 import TicketBaiWsInvoicesResource from '../resources/invoices.resource.js';
 import TicketBaiWsLicensesResource from '../resources/licenses.resource.js';
+import TicketBaiWsSiiResource from '../resources/sii.resource.js';
 import TicketBaiWsSpfeResource from '../resources/spfe.resource.js';
 import TicketBaiWsSystemResource from '../resources/system.resource.js';
 import TicketBaiWsValidationResource from '../resources/validation.resource.js';
@@ -19,6 +20,7 @@ class TicketBaiWsClient {
   readonly companies: TicketBaiWsCompaniesResource;
   readonly invoices: TicketBaiWsInvoicesResource;
   readonly licenses: TicketBaiWsLicensesResource;
+  readonly sii: TicketBaiWsSiiResource;
   readonly spfe: TicketBaiWsSpfeResource;
   readonly system: TicketBaiWsSystemResource;
   readonly validation: TicketBaiWsValidationResource;
@@ -83,6 +85,7 @@ class TicketBaiWsClient {
     this.companies = new TicketBaiWsCompaniesResource(httpClient);
     this.invoices = new TicketBaiWsInvoicesResource(httpClient);
     this.licenses = new TicketBaiWsLicensesResource(httpClient);
+    this.sii = new TicketBaiWsSiiResource(httpClient);
     this.spfe = new TicketBaiWsSpfeResource(httpClient);
     this.system = new TicketBaiWsSystemResource(httpClient);
     this.validation = new TicketBaiWsValidationResource(httpClient);
