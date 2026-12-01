@@ -242,6 +242,12 @@ const methods = [
   client.bizkaia.lroe.cashPayments.list,
   client.bizkaia.lroe.cashPayments.cancel,
 
+  client.sii.issuedInvoices.list,
+
+  client.sii.receivedInvoices.list,
+  client.sii.receivedInvoices.submit,
+  client.sii.receivedInvoices.cancel,
+
   client.spfe.statuses.create,
   client.spfe.statuses.list,
   client.spfe.receivedInvoices.list,
@@ -277,6 +283,181 @@ if (
 	throw new Error(
 		'Public error hierarchy is not available from the installed package.'
 	);
+}
+
+const siiSubmitRequest = {
+  sincrono: false,
+  facturas: [
+    {
+      fecha: '20/11/2026',
+      nombre_social: 'Example Supplier S.L.',
+      nif: 'B01000012',
+      serie: 'A',
+      num_factura: '0001',
+      importe_total: 121,
+      regimen_iva: '01',
+      bases: [
+        {
+          base_imponible: 100,
+          tipo_iva: 21,
+          tipo_req: 0
+        }
+      ]
+    }
+  ]
+};
+
+const siiCancelRequest = {
+  sincrono: true,
+  facturas: [
+    {
+      nif: 'B01000012',
+      serie: 'A',
+      num_factura: '0001',
+      fecha: '20/11/2026'
+    }
+  ]
+};
+
+const siiExpectedRequests = [
+  {
+    method: 'GET',
+    path: 'sii-envios/?estado=CORRECTO',
+    body: undefined,
+    data: [
+      {
+        id: 1,
+        factura: 'A0001',
+        libro: 'emitidas',
+        estado: 'CORRECTO'
+      }
+    ]
+  },
+  {
+    method: 'GET',
+    path: 'sii-recibidas/?nif_emisor=B01000012',
+    body: undefined,
+    data: []
+  },
+  {
+    method: 'POST',
+    path: 'sii-recibidas/',
+    body: siiSubmitRequest,
+    data: [
+      {
+        num_factura: '0001',
+        result: 'OK',
+        id: 2,
+        operacion: 'alta'
+      }
+    ]
+  },
+  {
+    method: 'DELETE',
+    path: 'sii-recibidas/',
+    body: siiCancelRequest,
+    data: [
+      {
+        num_factura: '0001',
+        result: 'OK',
+        id: 2
+      }
+    ]
+  }
+];
+
+let siiRequestIndex = 0;
+
+const siiClient = new TicketBaiWsClient({
+  token: 'test-token',
+  issuerNif: '00000014Z',
+  environment: 'test',
+  fetch: async (input, init) => {
+    const expected = siiExpectedRequests[siiRequestIndex++];
+
+    if (expected === undefined) {
+      throw new Error('Unexpected SII request.');
+    }
+
+    if (
+      input !== 'https://api-test.ticketbaiws.eus/' + expected.path ||
+      init?.method !== expected.method ||
+      init?.body !== JSON.stringify(expected.body)
+    ) {
+      throw new Error('Invalid SII HTTP request.');
+    }
+
+    const headers = new Headers(init?.headers);
+
+    if (
+      headers.get('Token') !== 'test-token' ||
+      headers.get('Nif') !== '00000014Z' ||
+      headers.get('Accept') !== 'application/json'
+    ) {
+      throw new Error('Invalid SII request headers.');
+    }
+
+    if (expected.body === undefined) {
+      if (headers.has('Content-Type')) {
+        throw new Error('Unexpected SII GET Content-Type.');
+      }
+    } else if (
+      headers.get('Content-Type') !== 'application/json'
+    ) {
+      throw new Error('Invalid SII JSON Content-Type.');
+    }
+
+    return new Response(
+      JSON.stringify({
+        result: 'OK',
+        return: expected.data,
+        msg: null
+      }),
+      {
+        status: 200
+      }
+    );
+  }
+});
+
+const siiIssuedResult = await siiClient.sii.issuedInvoices.list({
+  estado: 'CORRECTO'
+});
+
+const siiReceivedResult = await siiClient.sii.receivedInvoices.list({
+  nif_emisor: 'B01000012'
+});
+
+const siiSubmitResult = await siiClient.sii.receivedInvoices.submit(
+  siiSubmitRequest
+);
+
+const siiCancelResult = await siiClient.sii.receivedInvoices.cancel(
+  siiCancelRequest
+);
+
+const siiResponses = [
+  siiIssuedResult,
+  siiReceivedResult,
+  siiSubmitResult,
+  siiCancelResult
+];
+
+if (siiRequestIndex !== siiExpectedRequests.length) {
+  throw new Error('Unexpected number of SII requests.');
+}
+
+for (let index = 0; index < siiResponses.length; index++) {
+  const response = siiResponses[index];
+  const expected = siiExpectedRequests[index];
+
+  if (
+    response.result !== 'OK' ||
+    JSON.stringify(response.return) !== JSON.stringify(expected.data) ||
+    response.msg !== null
+  ) {
+    throw new Error('Invalid SII response from the installed package.');
+  }
 }
 
 let retryAttempts = 0;
@@ -456,7 +637,34 @@ console.log(
   type TicketBaiWsLroeReceivedInvoiceUpdateBase,
   verifyWebhookSignature,
   type TicketBaiWsRetryOptions,
-  type TicketBaiWsHttpMethod
+  type TicketBaiWsHttpMethod,
+type TicketBaiWsSiiBook,
+type TicketBaiWsSiiDocumentType,
+type TicketBaiWsSiiExpenseType,
+type TicketBaiWsSiiMutationResult,
+type TicketBaiWsSiiOperation,
+type TicketBaiWsSiiRectificationType,
+type TicketBaiWsSiiStatus,
+type TicketBaiWsSiiRecord,
+type TicketBaiWsListSiiIssuedInvoicesRequest,
+type TicketBaiWsListSiiIssuedInvoicesResponse,
+type TicketBaiWsSiiIssuedInvoiceRecord,
+type TicketBaiWsCancelSiiReceivedInvoice,
+type TicketBaiWsCancelSiiReceivedInvoicesRequest,
+type TicketBaiWsCancelSiiReceivedInvoicesResponse,
+type TicketBaiWsListSiiReceivedInvoicesRequest,
+type TicketBaiWsListSiiReceivedInvoicesResponse,
+type TicketBaiWsSiiReceivedInvoice,
+type TicketBaiWsSiiReceivedInvoiceBase,
+type TicketBaiWsSiiReceivedInvoiceOperationResult,
+type TicketBaiWsSiiReceivedInvoiceRecord,
+type TicketBaiWsSubmitSiiReceivedInvoicesRequest,
+type TicketBaiWsSubmitSiiReceivedInvoicesResponse,
+type TicketBaiWsSiiSentWebhookNotification,
+type TicketBaiWsSiiWebhookStatus,
+type TicketBaiWsWebhookSiiError,
+type TicketBaiWsWebhookNotification,
+type TicketBaiWsWebhookNotificationHeaders
 } from '${packageName}';
 
 const retryMethods: readonly TicketBaiWsHttpMethod[] = [
@@ -672,9 +880,11 @@ const upload:
 
 const webhookEvents: readonly TicketBaiWsWebhookEvent[] = [
   'cambio_estado',
-  'spfe_recibida'
+  'spfe_envio',
+  'spfe_estado',
+  'spfe_recibida',
+  'sii_envio'
 ];
-
 
 const webhookNotification:
   TicketBaiWsWebhookNotificationByEvent['spfe_recibida'] = {
@@ -791,6 +1001,207 @@ const billingProducts:
     count: 1
   };
 
+const siiBook: TicketBaiWsSiiBook = 'recibidas';
+const siiStatus: TicketBaiWsSiiStatus = 'CORRECTO';
+const siiOperation: TicketBaiWsSiiOperation = 'alta';
+const siiMutationResult: TicketBaiWsSiiMutationResult = 'OK';
+const siiDocumentType: TicketBaiWsSiiDocumentType = '07';
+const siiExpenseType: TicketBaiWsSiiExpenseType = 'gasto';
+const siiRectificationType: TicketBaiWsSiiRectificationType = 'I';
+
+const siiRecord: TicketBaiWsSiiRecord = {
+  id: 1,
+  factura: 'A0001',
+  libro: siiBook,
+  estado: siiStatus,
+  operacion: siiOperation,
+  csv: null,
+  errores: [],
+  avisos: []
+};
+
+const siiIssuedRecord: TicketBaiWsSiiIssuedInvoiceRecord = {
+  ...siiRecord,
+  libro: 'emitidas'
+};
+
+const siiReceivedRecord: TicketBaiWsSiiReceivedInvoiceRecord =
+  siiRecord;
+
+const siiIssuedFilters: TicketBaiWsListSiiIssuedInvoicesRequest = {
+  estado: siiStatus,
+  desde: '01/11/2026',
+  hasta: '30/11/2026',
+  limite: 100
+};
+
+const siiReceivedFilters: TicketBaiWsListSiiReceivedInvoicesRequest = {
+  ...siiIssuedFilters,
+  nif_emisor: 'B01000012'
+};
+
+const siiBase: TicketBaiWsSiiReceivedInvoiceBase = {
+  base_imponible: 100,
+  tipo_iva: 21,
+  tipo_req: 0,
+  cuota_soportada: 21,
+  cuota_deducible: 21,
+  tipo: siiExpenseType
+};
+
+const siiInvoice: TicketBaiWsSiiReceivedInvoice = {
+  fecha: '20/11/2026',
+  fecha_registro_contable: '24/11/2026',
+  nombre_social: 'Example Supplier S.L.',
+  nif: 'B01000012',
+  serie: 'A',
+  num_factura: '0001',
+  importe_total: 121,
+  regimen_iva: '01',
+  bases: [siiBase]
+};
+
+const siiRectifiedInvoice: TicketBaiWsSiiReceivedInvoice = {
+  ...siiInvoice,
+  num_factura: '0002',
+  rectificativa: true,
+  num_factura_rectificada: '0001',
+  fecha_rectificada: '20/11/2026',
+  tipo_rectificativa: siiRectificationType
+};
+
+const siiSubmitRequest: TicketBaiWsSubmitSiiReceivedInvoicesRequest = {
+  sincrono: false,
+  facturas: [siiInvoice]
+};
+
+const siiCancelInvoice: TicketBaiWsCancelSiiReceivedInvoice = {
+  nif: siiInvoice.nif,
+  num_factura: siiInvoice.num_factura,
+  fecha: siiInvoice.fecha
+};
+
+const siiCancelRequest: TicketBaiWsCancelSiiReceivedInvoicesRequest = {
+  sincrono: true,
+  facturas: [siiCancelInvoice]
+};
+
+const siiIndividualResult: TicketBaiWsSiiReceivedInvoiceOperationResult = {
+  result: siiMutationResult,
+  num_factura: '0001',
+  id: 1,
+  operacion: siiOperation,
+  estado: siiStatus,
+  errores: [],
+  avisos: []
+};
+
+const siiIssuedResponse: TicketBaiWsListSiiIssuedInvoicesResponse = {
+  result: 'OK',
+  return: [siiIssuedRecord],
+  msg: null
+};
+
+const siiReceivedResponse: TicketBaiWsListSiiReceivedInvoicesResponse = {
+  result: 'OK',
+  return: [siiReceivedRecord],
+  msg: null
+};
+
+const siiSubmitResponse: TicketBaiWsSubmitSiiReceivedInvoicesResponse = {
+  result: 'OK',
+  return: [siiIndividualResult],
+  msg: null
+};
+
+const siiCancelResponse: TicketBaiWsCancelSiiReceivedInvoicesResponse = {
+  result: 'OK',
+  return: [siiIndividualResult],
+  msg: null
+};
+
+const siiIssuedPromise: Promise<TicketBaiWsListSiiIssuedInvoicesResponse> =
+  client.sii.issuedInvoices.list(siiIssuedFilters);
+
+const siiReceivedPromise: Promise<TicketBaiWsListSiiReceivedInvoicesResponse> =
+  client.sii.receivedInvoices.list(siiReceivedFilters);
+
+const siiSubmitPromise: Promise<TicketBaiWsSubmitSiiReceivedInvoicesResponse> =
+  client.sii.receivedInvoices.submit(siiSubmitRequest);
+
+const siiCancelPromise: Promise<TicketBaiWsCancelSiiReceivedInvoicesResponse> =
+  client.sii.receivedInvoices.cancel(siiCancelRequest);
+
+const siiWebhookStatus: TicketBaiWsSiiWebhookStatus = 'ERROR';
+
+const siiWebhookError: TicketBaiWsWebhookSiiError = {
+  codigo: 'EXAMPLE',
+  descripcion: 'Example error'
+};
+
+const siiWebhookNotification: TicketBaiWsSiiSentWebhookNotification = {
+  codigo_webhook: 'hook-01',
+  nif: 'B01000012',
+  evento: 'sii_envio',
+  serie: 'A',
+  numero: '0001',
+  fecha_emision: '20/11/2026',
+  estado: siiWebhookStatus,
+  libro: 'emitidas',
+  operacion: siiOperation,
+  csv: null,
+  errores: [siiWebhookError]
+};
+
+const siiMappedNotification:
+  TicketBaiWsWebhookNotificationByEvent['sii_envio'] =
+    siiWebhookNotification;
+
+const siiNotificationHeaders: TicketBaiWsWebhookNotificationHeaders = {
+  'X-TbaiWs-Id': 'hook-01',
+  'X-TbaiWs-Environment': 'test',
+  'X-TbaiWs-Topic': 'sii_envio'
+};
+
+function processSiiNotification(
+  notification: TicketBaiWsWebhookNotification
+): void {
+  if (notification.evento === 'sii_envio') {
+    const status: TicketBaiWsSiiWebhookStatus = notification.estado;
+    const csv: string | null | undefined = notification.csv;
+
+    void status;
+    void csv;
+  }
+}
+
+// @ts-expect-error REST SII statuses do not include OK.
+const invalidSiiStatus: TicketBaiWsSiiStatus = 'OK';
+
+// @ts-expect-error SII webhook statuses do not include CORRECTO.
+const invalidSiiWebhookStatus: TicketBaiWsSiiWebhookStatus = 'CORRECTO';
+
+// @ts-expect-error Unsupported SII book.
+const invalidSiiBook: TicketBaiWsSiiBook = 'other';
+
+// @ts-expect-error Unsupported SII operation.
+const invalidSiiOperation: TicketBaiWsSiiOperation = 'delete';
+
+// @ts-expect-error SII VAT regime codes must be strings.
+const invalidSiiInvoiceRegime: TicketBaiWsSiiReceivedInvoice = { ...siiInvoice, regimen_iva: 1 };
+
+// @ts-expect-error Received invoices require tax bases.
+const invalidSiiInvoice: TicketBaiWsSiiReceivedInvoice = { fecha: '20/11/2026', nombre_social: 'Example', nif: 'B01000012', num_factura: '0001', importe_total: 121 };
+
+// @ts-expect-error Cancellation requires the invoice issue date.
+const invalidSiiCancelInvoice: TicketBaiWsCancelSiiReceivedInvoice = { nif: 'B01000012', num_factura: '0001' };
+
+// @ts-expect-error A submission requires the facturas property.
+const invalidSiiSubmitRequest: TicketBaiWsSubmitSiiReceivedInvoicesRequest = { sincrono: true };
+
+// @ts-expect-error The SII notification does not define SPFE locator fields.
+const invalidSiiWebhookLocator = siiWebhookNotification.localizador;
+
 const verifySignatureResult: Promise<boolean> =
   verifyWebhookSignature(
     new Uint8Array([1, 2, 3]),
@@ -833,6 +1244,28 @@ void receivedInvoiceBaseWithoutAmount;
 void updatedReceivedInvoiceBaseWithoutAmount;
 void receivedInvoiceWithoutRectificationDate;
 void updatedReceivedInvoiceWithoutRectificationDate;
+void siiDocumentType;
+void siiRectifiedInvoice;
+void siiIssuedResponse;
+void siiReceivedResponse;
+void siiSubmitResponse;
+void siiCancelResponse;
+void siiIssuedPromise;
+void siiReceivedPromise;
+void siiSubmitPromise;
+void siiCancelPromise;
+void siiMappedNotification;
+void siiNotificationHeaders;
+void processSiiNotification;
+void invalidSiiStatus;
+void invalidSiiWebhookStatus;
+void invalidSiiBook;
+void invalidSiiOperation;
+void invalidSiiInvoiceRegime;
+void invalidSiiInvoice;
+void invalidSiiCancelInvoice;
+void invalidSiiSubmitRequest;
+void invalidSiiWebhookLocator;
 `,
     'utf8',
   );

@@ -302,3 +302,35 @@ export type {
   TicketBaiWsListBillingProductsRequest,
   TicketBaiWsListBillingProductsResponse,
 } from './model/billing/ticketbaiws-billing-product.model.js';
+
+export type {
+  TicketBaiWsSiiBook,
+  TicketBaiWsSiiDocumentType,
+  TicketBaiWsSiiExpenseType,
+  TicketBaiWsSiiMutationResult,
+  TicketBaiWsSiiOperation,
+  TicketBaiWsSiiRectificationType,
+  TicketBaiWsSiiStatus,
+} from './model/sii/ticketbaiws-sii.types.js';
+
+export type { TicketBaiWsSiiRecord } from './model/sii/ticketbaiws-sii-record.model.js';
+
+export type {
+  TicketBaiWsListSiiIssuedInvoicesRequest,
+  TicketBaiWsListSiiIssuedInvoicesResponse,
+  TicketBaiWsSiiIssuedInvoiceRecord,
+} from './model/sii/ticketbaiws-sii-issued-invoice.model.js';
+
+export type {
+  TicketBaiWsCancelSiiReceivedInvoice,
+  TicketBaiWsCancelSiiReceivedInvoicesRequest,
+  TicketBaiWsCancelSiiReceivedInvoicesResponse,
+  TicketBaiWsListSiiReceivedInvoicesRequest,
+  TicketBaiWsListSiiReceivedInvoicesResponse,
+  TicketBaiWsSiiReceivedInvoice,
+  TicketBaiWsSiiReceivedInvoiceBase,
+  TicketBaiWsSiiReceivedInvoiceOperationResult,
+  TicketBaiWsSiiReceivedInvoiceRecord,
+  TicketBaiWsSubmitSiiReceivedInvoicesRequest,
+  TicketBaiWsSubmitSiiReceivedInvoicesResponse,
+} from './model/sii/ticketbaiws-sii-received-invoice.model.js';

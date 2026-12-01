@@ -1,11 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-
-import {
-  TicketBaiWsApiError,
-  TicketBaiWsClient,
-  TicketBaiWsResponseError,
-} from '../../src/index.js';
-
 import type {
   TicketBaiWsCancelSiiReceivedInvoice,
   TicketBaiWsCancelSiiReceivedInvoicesRequest,
@@ -13,7 +6,12 @@ import type {
   TicketBaiWsSiiReceivedInvoice,
   TicketBaiWsSiiReceivedInvoiceRecord,
   TicketBaiWsSubmitSiiReceivedInvoicesRequest,
-} from '../../src/model/sii/ticketbaiws-sii-received-invoice.model.js';
+} from '../../src/index.js';
+import {
+  TicketBaiWsApiError,
+  TicketBaiWsClient,
+  TicketBaiWsResponseError,
+} from '../../src/index.js';
 
 const INVOICE: TicketBaiWsSiiReceivedInvoice = {
   fecha: '20/11/2026',

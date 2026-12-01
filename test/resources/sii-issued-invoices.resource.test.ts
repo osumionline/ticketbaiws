@@ -1,15 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-
+import type {
+  TicketBaiWsListSiiIssuedInvoicesRequest,
+  TicketBaiWsSiiIssuedInvoiceRecord,
+} from '../../src/index.js';
 import {
   TicketBaiWsApiError,
   TicketBaiWsClient,
   TicketBaiWsResponseError,
 } from '../../src/index.js';
-
-import type {
-  TicketBaiWsListSiiIssuedInvoicesRequest,
-  TicketBaiWsSiiIssuedInvoiceRecord,
-} from '../../src/model/sii/ticketbaiws-sii-issued-invoice.model.js';
 
 const RECORD: TicketBaiWsSiiIssuedInvoiceRecord = {
   id: 512,
