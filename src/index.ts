@@ -322,6 +322,12 @@ export type {
 export type { TicketBaiWsSiiRecord } from './model/sii/ticketbaiws-sii-record.model.js';
 
 export type {
+  TicketBaiWsListSiiRecordsRequest,
+  TicketBaiWsListSiiRecordsResponse,
+  TicketBaiWsSiiListFilters,
+} from './model/sii/ticketbaiws-sii-list.model.js';
+
+export type {
   TicketBaiWsListSiiIssuedInvoicesRequest,
   TicketBaiWsListSiiIssuedInvoicesResponse,
   TicketBaiWsSiiIssuedInvoiceRecord,

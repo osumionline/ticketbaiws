@@ -103,7 +103,10 @@ describe.each([
       expect(response.return[0]?.estado).toBe('CORRECTO');
       expect(response.return[0]?.csv).toBe('EXAMPLE-CSV');
 
-      expectGetRequest(fetchImplementation, baseUrl + 'sii-envios/');
+      expectGetRequest(
+        fetchImplementation,
+        baseUrl + 'sii-envios/?libro=emitidas',
+      );
     });
 
     it('serializes all supported query filters', async (): Promise<void> => {
@@ -115,6 +118,7 @@ describe.each([
         desde: '01/11/2026',
         hasta: '30/11/2026',
         limite: 1000,
+        offset: 1000,
       };
 
       const { client, fetchImplementation } = createClient({
@@ -137,7 +141,9 @@ describe.each([
           '&estado=INCORRECTO' +
           '&desde=01%2F11%2F2026' +
           '&hasta=30%2F11%2F2026' +
-          '&limite=1000',
+          '&limite=1000' +
+          '&offset=1000' +
+          '&libro=emitidas',
       );
     });
 
@@ -169,7 +175,7 @@ describe.each([
 
       expectGetRequest(
         fetchImplementation,
-        baseUrl + 'sii-envios/?estado=PENDIENTE',
+        baseUrl + 'sii-envios/?estado=PENDIENTE&libro=emitidas',
       );
     });
 
@@ -186,7 +192,10 @@ describe.each([
         TicketBaiWsApiError,
       );
 
-      expectGetRequest(fetchImplementation, baseUrl + 'sii-envios/');
+      expectGetRequest(
+        fetchImplementation,
+        baseUrl + 'sii-envios/?libro=emitidas',
+      );
     });
 
     it('rejects unexpected general PENDING responses', async (): Promise<void> => {
@@ -200,7 +209,36 @@ describe.each([
         TicketBaiWsResponseError,
       );
 
-      expectGetRequest(fetchImplementation, baseUrl + 'sii-envios/');
+      expectGetRequest(
+        fetchImplementation,
+        baseUrl + 'sii-envios/?libro=emitidas',
+      );
+    });
+
+    it('always queries the issued invoice book', async (): Promise<void> => {
+      const filters = {
+        estado: 'CORRECTO' as const,
+        libro: 'recibidas' as const,
+        offset: 0,
+      };
+
+      const apiResponse = {
+        result: 'OK',
+        return: [RECORD],
+        msg: null,
+      };
+
+      const { client, fetchImplementation } = createClient(apiResponse);
+
+      const response = await client.sii.issuedInvoices.list(filters);
+
+      expect(response).toEqual(apiResponse);
+      expect(response.return[0]?.libro).toBe('emitidas');
+
+      expectGetRequest(
+        fetchImplementation,
+        baseUrl + 'sii-envios/?estado=CORRECTO&offset=0&libro=emitidas',
+      );
     });
   },
 );

@@ -1,8 +1,8 @@
+import type { TicketBaiWsBatchResponse } from '../common/ticketbaiws-response.model.js';
 import type {
-  TicketBaiWsBatchResponse,
-  TicketBaiWsSuccessResponse,
-} from '../common/ticketbaiws-response.model.js';
-import type { TicketBaiWsListSiiIssuedInvoicesRequest } from './ticketbaiws-sii-issued-invoice.model.js';
+  TicketBaiWsListSiiRecordsResponse,
+  TicketBaiWsSiiListFilters,
+} from './ticketbaiws-sii-list.model.js';
 import type { TicketBaiWsSiiRecord } from './ticketbaiws-sii-record.model.js';
 import type {
   TicketBaiWsSiiDocumentType,
@@ -255,7 +255,7 @@ interface TicketBaiWsSubmitSiiReceivedInvoicesRequest {
  * Filters accepted when querying the SII received
  * invoice book.
  */
-interface TicketBaiWsListSiiReceivedInvoicesRequest extends TicketBaiWsListSiiIssuedInvoicesRequest {
+interface TicketBaiWsListSiiReceivedInvoicesRequest extends TicketBaiWsSiiListFilters {
   /**
    * Supplier's tax identifier.
    */
@@ -268,14 +268,15 @@ interface TicketBaiWsListSiiReceivedInvoicesRequest extends TicketBaiWsListSiiIs
  * Uses the shared SiiRegistro schema defined
  * in OpenAPI 1.0.12.
  */
-type TicketBaiWsSiiReceivedInvoiceRecord = TicketBaiWsSiiRecord;
+type TicketBaiWsSiiReceivedInvoiceRecord = TicketBaiWsSiiRecord<'recibidas'>;
 
 /**
  * Successful response from the received invoice book.
+ *
+ * Records are returned from newest to oldest.
  */
-type TicketBaiWsListSiiReceivedInvoicesResponse = TicketBaiWsSuccessResponse<
-  readonly TicketBaiWsSiiReceivedInvoiceRecord[]
->;
+type TicketBaiWsListSiiReceivedInvoicesResponse =
+  TicketBaiWsListSiiRecordsResponse<'recibidas'>;
 
 /**
  * Identification of a received invoice to cancel.

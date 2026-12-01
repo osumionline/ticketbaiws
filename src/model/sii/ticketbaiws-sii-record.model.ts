@@ -13,7 +13,9 @@ import type {
  * Based on the SiiRegistro schema in OpenAPI 1.0.12.
  * Shared by the issued and received invoice books.
  */
-interface TicketBaiWsSiiRecord {
+interface TicketBaiWsSiiRecord<
+  TBook extends TicketBaiWsSiiBook = TicketBaiWsSiiBook,
+> {
   /**
    * Internal TicketBaiWS record identifier.
    */
@@ -47,7 +49,7 @@ interface TicketBaiWsSiiRecord {
   /**
    * SII invoice book.
    */
-  readonly libro: TicketBaiWsSiiBook;
+  readonly libro: TBook;
 
   /**
    * Tax authority receiving the SII declaration.

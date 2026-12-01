@@ -214,6 +214,7 @@ describe.each([
         desde: '01/11/2026',
         hasta: '30/11/2026',
         limite: 100,
+        offset: 200,
         nif_emisor: 'B01000012',
       };
 
@@ -237,7 +238,33 @@ describe.each([
           '&desde=01%2F11%2F2026' +
           '&hasta=30%2F11%2F2026' +
           '&limite=100' +
+          '&offset=200' +
           '&nif_emisor=B01000012',
+      );
+    });
+
+    it('supports pagination starting at offset zero', async (): Promise<void> => {
+      const filters: TicketBaiWsListSiiReceivedInvoicesRequest = {
+        limite: 50,
+        offset: 0,
+      };
+
+      const apiResponse = {
+        result: 'OK',
+        return: [RECORD],
+        msg: null,
+      };
+
+      const { client, fetchImplementation } = createClient(apiResponse);
+
+      const response = await client.sii.receivedInvoices.list(filters);
+
+      expect(response).toEqual(apiResponse);
+
+      expectRequest(
+        fetchImplementation,
+        'GET',
+        baseUrl + 'sii-recibidas/?limite=50&offset=0',
       );
     });
 

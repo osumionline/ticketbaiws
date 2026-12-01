@@ -117,6 +117,8 @@ describe('@osumi/ticketbaiws public API', (): void => {
 
     expect(client.sii.issuedInvoices.list).toBeTypeOf('function');
 
+    expect(client.sii.list).toBeTypeOf('function');
+
     expect(client.sii.receivedInvoices.list).toBeTypeOf('function');
 
     expect(client.sii.receivedInvoices.submit).toBeTypeOf('function');

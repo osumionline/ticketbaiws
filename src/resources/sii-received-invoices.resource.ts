@@ -10,6 +10,7 @@ import type {
   TicketBaiWsSubmitSiiReceivedInvoicesRequest,
   TicketBaiWsSubmitSiiReceivedInvoicesResponse,
 } from '../model/sii/ticketbaiws-sii-received-invoice.model.js';
+import { createSiiListQuery } from './sii-records.query.js';
 
 class TicketBaiWsSiiReceivedInvoicesResource {
   constructor(private readonly httpClient: TicketBaiWsHttpClient) {}
@@ -30,13 +31,7 @@ class TicketBaiWsSiiReceivedInvoicesResource {
       readonly TicketBaiWsSiiReceivedInvoiceRecord[]
     >('GET', 'sii-recibidas/', {
       query: {
-        serie: filters.serie,
-        numero: filters.numero,
-        factura: filters.factura,
-        estado: filters.estado,
-        desde: filters.desde,
-        hasta: filters.hasta,
-        limite: filters.limite,
+        ...createSiiListQuery(filters),
         nif_emisor: filters.nif_emisor,
       },
     });

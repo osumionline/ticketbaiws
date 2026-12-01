@@ -242,6 +242,7 @@ const methods = [
   client.bizkaia.lroe.cashPayments.list,
   client.bizkaia.lroe.cashPayments.cancel,
 
+  client.sii.list,
   client.sii.issuedInvoices.list,
 
   client.sii.receivedInvoices.list,
@@ -322,7 +323,13 @@ const siiCancelRequest = {
 const siiExpectedRequests = [
   {
     method: 'GET',
-    path: 'sii-envios/?estado=CORRECTO',
+    path: 'sii-envios/?limite=100&offset=0',
+    body: undefined,
+    data: []
+  },
+  {
+    method: 'GET',
+    path: 'sii-envios/?estado=CORRECTO&libro=emitidas',
     body: undefined,
     data: [
       {
@@ -347,7 +354,7 @@ const siiExpectedRequests = [
   },
   {
     method: 'GET',
-    path: 'sii-recibidas/?nif_emisor=B01000012',
+    path: 'sii-recibidas/?offset=100&nif_emisor=B01000012',
     body: undefined,
     data: []
   },
@@ -442,11 +449,17 @@ const siiClient = new TicketBaiWsClient({
   }
 });
 
+const siiGeneralResult = await siiClient.sii.list({
+  limite: 100,
+  offset: 0
+});
+
 const siiIssuedResult = await siiClient.sii.issuedInvoices.list({
   estado: 'CORRECTO'
 });
 
 const siiReceivedResult = await siiClient.sii.receivedInvoices.list({
+  offset: 100,
   nif_emisor: 'B01000012'
 });
 
@@ -459,6 +472,7 @@ const siiCancelResult = await siiClient.sii.receivedInvoices.cancel(
 );
 
 const siiResponses = [
+  siiGeneralResult,
   siiIssuedResult,
   siiReceivedResult,
   siiSubmitResult,
@@ -695,6 +709,9 @@ console.log(
   type TicketBaiWsSiiReceivedInvoiceBaseFields,
   type TicketBaiWsSiiReceivedInvoiceFields,
   type TicketBaiWsSiiReceivedInvoiceRectification,
+  type TicketBaiWsListSiiRecordsRequest,
+  type TicketBaiWsListSiiRecordsResponse,
+  type TicketBaiWsSiiListFilters,
 } from '${packageName}';
 
 const retryMethods: readonly TicketBaiWsHttpMethod[] = [
@@ -1076,18 +1093,30 @@ const siiIssuedRecord: TicketBaiWsSiiIssuedInvoiceRecord = {
   libro: 'emitidas'
 };
 
-const siiReceivedRecord: TicketBaiWsSiiReceivedInvoiceRecord =
-  siiRecord;
+const siiReceivedRecord: TicketBaiWsSiiReceivedInvoiceRecord = {
+  ...siiRecord,
+  libro: 'recibidas'
+};
 
-const siiIssuedFilters: TicketBaiWsListSiiIssuedInvoicesRequest = {
+const siiCommonFilters: TicketBaiWsSiiListFilters = {
   estado: siiStatus,
   desde: '01/11/2026',
   hasta: '30/11/2026',
-  limite: 100
+  limite: 100,
+  offset: 0
+};
+
+const siiGeneralFilters: TicketBaiWsListSiiRecordsRequest = {
+  ...siiCommonFilters,
+  libro: 'recibidas'
+};
+
+const siiIssuedFilters: TicketBaiWsListSiiIssuedInvoicesRequest = {
+  ...siiCommonFilters
 };
 
 const siiReceivedFilters: TicketBaiWsListSiiReceivedInvoicesRequest = {
-  ...siiIssuedFilters,
+  ...siiCommonFilters,
   nif_emisor: 'B01000012'
 };
 
@@ -1212,6 +1241,12 @@ const siiFailedResult: TicketBaiWsSiiReceivedInvoiceOperationResult = {
   avisos: []
 };
 
+const siiGeneralResponse: TicketBaiWsListSiiRecordsResponse = {
+  result: 'OK',
+  return: [siiIssuedRecord, siiReceivedRecord],
+  msg: null
+};
+
 const siiIssuedResponse: TicketBaiWsListSiiIssuedInvoicesResponse = {
   result: 'OK',
   return: [siiIssuedRecord],
@@ -1241,6 +1276,12 @@ const siiPartialResponse: TicketBaiWsSubmitSiiReceivedInvoicesResponse = {
   return: [siiIndividualResult, siiFailedResult],
   msg: '1 invoice(s) with errors'
 };
+
+const siiGeneralPromise: Promise<TicketBaiWsListSiiRecordsResponse> =
+  client.sii.list(siiGeneralFilters);
+
+const siiIssuedBook: 'emitidas' = siiIssuedRecord.libro;
+const siiReceivedBook: 'recibidas' = siiReceivedRecord.libro;
 
 const siiIssuedPromise: Promise<TicketBaiWsListSiiIssuedInvoicesResponse> =
   client.sii.issuedInvoices.list(siiIssuedFilters);
@@ -1351,6 +1392,24 @@ const invalidSiiError: TicketBaiWsSiiError = { codigo: 'DATOS' };
 // @ts-expect-error An individual result requires an explicit id.
 const invalidSiiMutationWithoutId: TicketBaiWsSiiReceivedInvoiceOperationResult = { serie: 'A', num_factura: '0001', nif: 'B01000012', result: 'OK', operacion: 'alta', errores: [] };
 
+// @ts-expect-error General SII queries do not support nif_emisor.
+const invalidSiiGeneralFilters: TicketBaiWsListSiiRecordsRequest = { nif_emisor: 'B01000012' };
+
+// @ts-expect-error Issued invoice queries always select emitidas.
+const invalidSiiIssuedFilters: TicketBaiWsListSiiIssuedInvoicesRequest = { libro: 'recibidas' };
+
+// @ts-expect-error Received invoice queries do not accept a book filter.
+const invalidSiiReceivedFilters: TicketBaiWsListSiiReceivedInvoicesRequest = { libro: 'emitidas' };
+
+// @ts-expect-error Pagination offsets must be numeric.
+const invalidSiiOffset: TicketBaiWsSiiListFilters = { offset: '100' };
+
+// @ts-expect-error A received record cannot be assigned to an issued record.
+const invalidSiiIssuedRecord: TicketBaiWsSiiIssuedInvoiceRecord = siiReceivedRecord;
+
+// @ts-expect-error An issued record cannot be assigned to a received record.
+const invalidSiiReceivedRecord: TicketBaiWsSiiReceivedInvoiceRecord = siiIssuedRecord;
+
 const verifySignatureResult: Promise<boolean> =
   verifyWebhookSignature(
     new Uint8Array([1, 2, 3]),
@@ -1427,6 +1486,16 @@ void invalidSiiTerritory;
 void invalidSiiRecordOperation;
 void invalidSiiError;
 void invalidSiiMutationWithoutId;
+void siiGeneralResponse;
+void siiGeneralPromise;
+void siiIssuedBook;
+void siiReceivedBook;
+void invalidSiiGeneralFilters;
+void invalidSiiIssuedFilters;
+void invalidSiiReceivedFilters;
+void invalidSiiOffset;
+void invalidSiiIssuedRecord;
+void invalidSiiReceivedRecord;
 `,
     'utf8',
   );
