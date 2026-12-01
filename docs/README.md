@@ -160,7 +160,7 @@ Los documentos de cada dominio señalan estas diferencias cuando son relevantes.
 
 El SDK realiza únicamente las validaciones básicas necesarias para construir correctamente el cliente y enviar las peticiones.
 
-No duplica las reglas fiscales de TicketBAI, Verifactu, BATUZ o LROE. Si una combinación de datos depende de normativa fiscal, la validación final corresponde a TicketBaiWS y a la administración competente.
+No duplica las reglas fiscales de TicketBAI, Verifactu, BATUZ, LROE o SII. Si una combinación de datos depende de normativa fiscal, la validación final corresponde a TicketBaiWS y a la administración competente.
 
 ## API pública
 

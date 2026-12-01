@@ -537,16 +537,16 @@ entre los campos admitidos por ambas operaciones.
 Sin embargo, desde la versión 1.2.0, sus modelos de
 bases imponibles son equivalentes:
 
-````ts
+```ts
 type TicketBaiWsLroeReceivedInvoiceUpdateBase =
   TicketBaiWsLroeReceivedInvoiceBase;
 ```
 
 Esto permite informar durante la modificación campos
-como cuota_soportada, cuota_deducible,
-bien_afecto_irpf_iva, importe_gasto_irpf,
-concepto_contable, referencia_bien y
-modo_recargo_simplificado.
+como `cuota_soportada`, `cuota_deducible`,
+`bien_afecto_irpf_iva`, `importe_gasto_irpf`,
+`concepto_contable`, `referencia_bien` y
+`modo_recargo_simplificado`.
 
 Las condiciones fiscales y territoriales de cada campo
 siguen siendo responsabilidad de TicketBaiWS.
@@ -559,7 +559,7 @@ El SDK reutiliza:
 
 ```ts
 'compras' | 'inversion' | 'gasto';
-````
+```
 
 para no impedir modificar una factura que el propio endpoint de alta permite crear.
 

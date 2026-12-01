@@ -128,7 +128,7 @@ type TicketBaiWsSiiWebhookStatus = 'OK' | 'ACEPTADO_CON_ERRORES' | 'ERROR';
 /**
  * Error returned by the tax authority for an SII operation.
  *
- * OpenAPI 1.0.10 does not declare required properties
+ * OpenAPI 1.0.11 does not declare required properties
  * within individual error objects.
  */
 interface TicketBaiWsWebhookSiiError {
@@ -140,7 +140,7 @@ interface TicketBaiWsWebhookSiiError {
  * Notification containing the result of submitting
  * an issued invoice to the SII.
  *
- * OpenAPI 1.0.10 contains inconsistencies in its required
+ * OpenAPI 1.0.11 contains inconsistencies in its required
  * properties and notification example.
  *
  * Some properties remain optional until their availability

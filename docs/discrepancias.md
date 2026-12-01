@@ -25,6 +25,7 @@ el apartado 6 de este documento.
 - Respuesta de Berein: correcciones confirmadas y publicadas
 - Adaptación del SDK 1.1.0: completada
 - Revisiones posteriores a la publicación: consultar los apartados 7, 8 y 9
+- Segunda revisión de discrepancias: comunicada a Berein el 01/12/2026 (DISC-016 a DISC-028).
 
 ### Fuentes principales
 
@@ -801,7 +802,7 @@ siendo aplicables a OpenAPI 1.0.11.
 
 ### DISC-016 — Definición del webhook sii_envio
 
-**Estado:** Pendiente de confirmación por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 Ubicación:
 
@@ -824,6 +825,11 @@ se representa mediante `estado`.
 Se solicita un ejemplo real de la notificación SII
 y la confirmación de sus propiedades obligatorias,
 estados y posibles valores nulos.
+
+Las descripciones y ejemplos de la propiedad eventos
+en POST y PUT de webhooks tampoco incluyen el nuevo
+evento sii_envio, aunque sí aparece en la enumeración
+de valores admitidos.
 
 #### Adaptación provisional del SDK 1.2.0
 
@@ -864,7 +870,7 @@ confirme el contrato definitivo de la notificación.
 
 ### DISC-017 — Ejemplo de consulta de recibidas SII
 
-**Estado:** Pendiente de confirmación por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 Operación: GET `/sii-recibidas/`.
 
@@ -874,9 +880,13 @@ GET `/sii-envios/` e indica `libro: "emitidas"`.
 Se solicita un ejemplo representativo del libro de
 facturas recibidas y la confirmación de su estructura.
 
+Además, externalDocs.url apunta a la documentación
+de POST /sii-recibidas/ en lugar de la correspondiente
+a GET.
+
 ### DISC-018 — Ejemplo de baja de recibidas SII
 
-**Estado:** Pendiente de confirmación por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 Operación: DELETE `/sii-recibidas/`.
 
@@ -892,7 +902,7 @@ en modo síncrono y asíncrono.
 
 ### DISC-019 — Campos obligatorios en anulaciones de cobros y pagos LROE
 
-**Estado:** Pendiente de confirmación por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 Operaciones:
 
@@ -912,9 +922,13 @@ Se solicita aplicar las condiciones correspondientes
 a las operaciones DELETE y confirmar los campos
 necesarios para identificar cada registro.
 
+La descripción de DELETE /lroe-critcaja-cobros/
+también hace referencia a la anulación de facturas
+recibidas (compras), en lugar de cobros.
+
 ### DISC-020 — Ejemplo de respuesta GET de pagos LROE
 
-**Estado:** Pendiente de confirmación por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 Operación: GET `/lroe-critcaja-pagos/`.
 
@@ -933,7 +947,7 @@ hasta recibir confirmación.
 
 ### DISC-021 — Tipo de autorenovacion
 
-**Estado:** Pendiente de confirmación por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 Operación: PUT `/empresas/{nif}/`.
 
@@ -949,7 +963,7 @@ y corregir la definición si corresponde.
 
 ### DISC-022 — Tipo del filtro epigrafe en LROE
 
-**Estado:** Pendiente de confirmación por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 OpenAPI declara `epigrafe` como integer en:
 
@@ -968,7 +982,7 @@ unificar la documentación.
 
 ### DISC-023 — Obligatoriedad y tipos de campos en SII
 
-**Estado:** Pendiente de confirmación por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 Operación: POST `/sii-recibidas/`.
 
@@ -1004,7 +1018,7 @@ sus respectivos campos.
 
 ### DISC-024 — Nulabilidad de la respuesta de descarga XML
 
-**Estado:** Pendiente de confirmación por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 Operación: GET `/tbai-xml/`.
 
@@ -1032,7 +1046,7 @@ hasta disponer de una aclaración.
 
 ### DISC-025 — Ejemplo de código postal incorrecto
 
-**Estado:** Pendiente de corrección por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 Operación: POST `/tbai-completar/`.
 
@@ -1050,7 +1064,7 @@ No requiere modificaciones funcionales en el SDK.
 
 ### DISC-026 — Propiedad sii ausente de ejemplos de empresas
 
-**Estado:** Pendiente de aclaración por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 Operaciones:
 
@@ -1072,7 +1086,7 @@ sii como boolean opcional en los modelos de empresa.
 
 ### DISC-027 — Esquemas de respuesta del dominio SII
 
-**Estado:** Pendiente de ampliación y confirmación por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 Operaciones:
 
@@ -1119,7 +1133,7 @@ mediante unknown hasta conocer su estructura.
 
 ### DISC-028 — Ámbito territorial de los recursos SII
 
-**Estado:** Pendiente de aclaración por Berein.
+**Estado:** Comunicada a Berein. Pendiente de respuesta.
 
 Operaciones:
 

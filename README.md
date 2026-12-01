@@ -241,7 +241,7 @@ Es posible proporcionar una implementación personalizada de `fetch` mediante la
 
 Esta librería es un cliente para la API de TicketBaiWS.
 
-No implementa por sí misma TicketBAI, Verifactu, BATUZ, SII ni las reglas fiscales asociadas a estos sistemas.
+No implementa por sí misma TicketBAI, Verifactu, BATUZ, SII ni las reglas fiscales asociadas a estos sistemas. Las validaciones fiscales y las condiciones de aceptación de los datos corresponden al servicio TicketBaiWS y a las administraciones competentes.
 
 Los modelos del SDK están diseñados para representar el contrato del API sin duplicar innecesariamente sus reglas de negocio o fiscales.
 

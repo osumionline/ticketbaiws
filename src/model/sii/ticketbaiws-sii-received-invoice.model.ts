@@ -15,7 +15,7 @@ import type {
 /**
  * Tax base of an SII received invoice.
  *
- * OpenAPI 1.0.10 does not declare any required
+ * OpenAPI 1.0.11 does not declare any required
  * properties for individual tax bases.
  *
  * The actual field requirements remain subject
