@@ -1,13 +1,16 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-
 import type {
   TicketBaiWsInvoiceStatusWebhookNotification,
+  TicketBaiWsSiiSentWebhookNotification,
+  TicketBaiWsSiiWebhookStatus,
   TicketBaiWsSpfeReceivedWebhookNotification,
   TicketBaiWsSpfeSentWebhookNotification,
   TicketBaiWsSpfeStatusWebhookNotification,
+  TicketBaiWsWebhookEvent,
   TicketBaiWsWebhookNotification,
   TicketBaiWsWebhookNotificationByEvent,
   TicketBaiWsWebhookNotificationHeaders,
+  TicketBaiWsWebhookSiiError,
   TicketBaiWsWebhookSpfeError,
 } from '../../src/index.js';
 
@@ -29,6 +32,22 @@ const receivedNotification: TicketBaiWsSpfeReceivedWebhookNotification = {
   estado: 'pendiente',
   localizador: '0000000000000000000000',
   fecha_descarga: '04/11/2026 10:05:12',
+};
+
+// Illustrative fixture based on the declared SII webhook
+// properties. The official example remains inconsistent.
+const siiNotification: TicketBaiWsSiiSentWebhookNotification = {
+  codigo_webhook: 'hook-01',
+  nif: 'B01000012',
+  evento: 'sii_envio',
+  serie: 'A',
+  numero: '2026000245',
+  fecha_emision: '24/11/2026',
+  estado: 'OK',
+  libro: 'emitidas',
+  operacion: 'alta',
+  csv: 'EXAMPLE-CSV',
+  errores: [],
 };
 
 describe('TicketBaiWS webhook notification models', (): void => {
@@ -181,6 +200,108 @@ describe('TicketBaiWS webhook notification models', (): void => {
     expect(notification.fecha_descarga).toBeNull();
   });
 
+  it.each(['OK', 'ACEPTADO_CON_ERRORES', 'ERROR'] as const)(
+    'represents an SII notification with status %s',
+    (estado: TicketBaiWsSiiWebhookStatus): void => {
+      const notification: TicketBaiWsSiiSentWebhookNotification = {
+        ...siiNotification,
+        estado,
+      };
+
+      expect(notification.evento).toBe('sii_envio');
+      expect(notification.estado).toBe(estado);
+      expect(notification.libro).toBe('emitidas');
+
+      expectTypeOf(notification).toExtend<TicketBaiWsWebhookNotification>();
+    },
+  );
+
+  it('represents structured SII submission errors', (): void => {
+    const error: TicketBaiWsWebhookSiiError = {
+      codigo: 'EXAMPLE',
+      descripcion: 'Example invoice error',
+    };
+
+    const notification: TicketBaiWsSiiSentWebhookNotification = {
+      ...siiNotification,
+      estado: 'ERROR',
+      csv: null,
+      errores: [error],
+    };
+
+    expect(notification.estado).toBe('ERROR');
+    expect(notification.csv).toBeNull();
+    expect(notification.errores).toEqual([error]);
+  });
+
+  it('supports all documented SII webhook operations', (): void => {
+    const notifications = [
+      {
+        ...siiNotification,
+        operacion: 'alta',
+      },
+      {
+        ...siiNotification,
+        operacion: 'modificacion',
+      },
+      {
+        ...siiNotification,
+        operacion: 'baja',
+      },
+    ] satisfies readonly TicketBaiWsSiiSentWebhookNotification[];
+
+    expect(notifications.map((notification) => notification.operacion)).toEqual(
+      ['alta', 'modificacion', 'baja'],
+    );
+  });
+
+  it('supports SII notifications without unconfirmed optional fields', (): void => {
+    const notification: TicketBaiWsSiiSentWebhookNotification = {
+      codigo_webhook: 'hook-01',
+      nif: 'B01000012',
+      evento: 'sii_envio',
+      serie: 'A',
+      numero: '2026000245',
+      fecha_emision: '24/11/2026',
+      estado: 'OK',
+    };
+
+    expect(notification.errores).toBeUndefined();
+    expect(notification.libro).toBeUndefined();
+    expect(notification.operacion).toBeUndefined();
+    expect(notification.csv).toBeUndefined();
+  });
+
+  it('narrows SII notifications using the evento discriminant', (): void => {
+    function checkNotification(
+      notification: TicketBaiWsWebhookNotification,
+    ): void {
+      if (notification.evento !== 'sii_envio') {
+        throw new Error('Expected an SII notification.');
+      }
+
+      expectTypeOf(
+        notification,
+      ).toEqualTypeOf<TicketBaiWsSiiSentWebhookNotification>();
+
+      expect(notification.csv).toBe('EXAMPLE-CSV');
+      expect(notification.operacion).toBe('alta');
+    }
+
+    checkNotification(siiNotification);
+  });
+
+  it('supports SII notification headers', (): void => {
+    const headers: TicketBaiWsWebhookNotificationHeaders = {
+      'X-TbaiWs-Id': 'hook-01',
+      'X-TbaiWs-Environment': 'real',
+      'X-TbaiWs-Topic': 'sii_envio',
+      'X-Tbaiws-Hmac-Sha256': 'mock-base64-signature',
+    };
+
+    expect(headers['X-TbaiWs-Topic']).toBe('sii_envio');
+  });
+
   it('models the notification headers', (): void => {
     const headers: TicketBaiWsWebhookNotificationHeaders = {
       'X-TbaiWs-Id': 'hook-01',
@@ -220,6 +341,14 @@ describe('TicketBaiWS webhook notification models', (): void => {
     expectTypeOf<
       TicketBaiWsWebhookNotificationByEvent['spfe_recibida']
     >().toEqualTypeOf<TicketBaiWsSpfeReceivedWebhookNotification>();
+
+    expectTypeOf<
+      TicketBaiWsWebhookNotificationByEvent['sii_envio']
+    >().toEqualTypeOf<TicketBaiWsSiiSentWebhookNotification>();
+
+    expectTypeOf<
+      keyof TicketBaiWsWebhookNotificationByEvent
+    >().toEqualTypeOf<TicketBaiWsWebhookEvent>();
   });
 
   it('uses evento as the TypeScript discriminant', (): void => {

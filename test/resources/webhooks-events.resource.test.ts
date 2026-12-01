@@ -15,6 +15,7 @@ const allEvents: readonly TicketBaiWsWebhookEvent[] = [
   'spfe_envio',
   'spfe_estado',
   'spfe_recibida',
+  'sii_envio',
 ];
 
 const baseRequest: TicketBaiWsWebhookRequest = {
@@ -111,6 +112,7 @@ describe('TicketBaiWS webhook event subscriptions', (): void => {
     const events: readonly TicketBaiWsWebhookEvent[] = [
       'spfe_envio',
       'spfe_estado',
+      'sii_envio',
     ];
 
     const request: TicketBaiWsWebhookRequest = {
@@ -130,6 +132,26 @@ describe('TicketBaiWS webhook event subscriptions', (): void => {
     expectRequest(fetchImplementation, 'PUT', 'webhooks/hook-01/', request);
 
     expect(response.return.eventos).toEqual(events);
+  });
+
+  it('creates a webhook subscribed exclusively to SII notifications', async (): Promise<void> => {
+    const request: TicketBaiWsWebhookRequest = {
+      ...baseRequest,
+      eventos: ['sii_envio'],
+    };
+
+    const siiWebhook: TicketBaiWsWebhook = {
+      ...webhook,
+      eventos: ['sii_envio'],
+    };
+
+    const { resource, fetchImplementation } = createResource(siiWebhook);
+
+    const response = await resource.create(request);
+
+    expectRequest(fetchImplementation, 'POST', 'webhooks/', request);
+
+    expect(response.return.eventos).toEqual(['sii_envio']);
   });
 
   it('does not add default events when creating a webhook', async (): Promise<void> => {

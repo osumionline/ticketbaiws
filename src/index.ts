@@ -139,6 +139,8 @@ export type {
 
 export type {
   TicketBaiWsInvoiceStatusWebhookNotification,
+  TicketBaiWsSiiSentWebhookNotification,
+  TicketBaiWsSiiWebhookStatus,
   TicketBaiWsSpfeReceivedWebhookNotification,
   TicketBaiWsSpfeSentWebhookNotification,
   TicketBaiWsSpfeStatusWebhookNotification,
@@ -146,6 +148,7 @@ export type {
   TicketBaiWsWebhookNotificationByEvent,
   TicketBaiWsWebhookNotificationEnvironment,
   TicketBaiWsWebhookNotificationHeaders,
+  TicketBaiWsWebhookSiiError,
   TicketBaiWsWebhookSpfeError,
 } from './model/webhook/ticketbaiws-webhook-notification.model.js';
 

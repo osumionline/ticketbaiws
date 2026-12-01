@@ -1,3 +1,4 @@
+import type { TicketBaiWsSiiOperation } from '../sii/ticketbaiws-sii.types.js';
 import type { TicketBaiWsWebhookEvent } from './ticketbaiws-webhook.model.js';
 
 type TicketBaiWsWebhookNotificationEnvironment = 'test' | 'real';
@@ -117,6 +118,77 @@ interface TicketBaiWsSpfeReceivedWebhookNotification extends TicketBaiWsWebhookN
 }
 
 /**
+ * Processing status reported by an SII webhook notification.
+ *
+ * These values differ from the statuses returned when
+ * querying the SII invoice books.
+ */
+type TicketBaiWsSiiWebhookStatus = 'OK' | 'ACEPTADO_CON_ERRORES' | 'ERROR';
+
+/**
+ * Error returned by the tax authority for an SII operation.
+ *
+ * OpenAPI 1.0.10 does not declare required properties
+ * within individual error objects.
+ */
+interface TicketBaiWsWebhookSiiError {
+  readonly codigo?: string;
+  readonly descripcion?: string;
+}
+
+/**
+ * Notification containing the result of submitting
+ * an issued invoice to the SII.
+ *
+ * OpenAPI 1.0.10 contains inconsistencies in its required
+ * properties and notification example.
+ *
+ * Some properties remain optional until their availability
+ * and nullability are confirmed by TicketBaiWS.
+ */
+interface TicketBaiWsSiiSentWebhookNotification extends TicketBaiWsWebhookNotificationBase {
+  readonly evento: 'sii_envio';
+  readonly serie: string;
+  readonly numero: string;
+
+  /**
+   * Invoice issue date in dd/mm/yyyy format.
+   */
+  readonly fecha_emision: string;
+
+  /**
+   * Processing status reported by the webhook.
+   */
+  readonly estado: TicketBaiWsSiiWebhookStatus;
+
+  /**
+   * Errors returned by the tax authority.
+   */
+  readonly errores?: readonly TicketBaiWsWebhookSiiError[];
+
+  /**
+   * SII invoice book.
+   *
+   * The current OpenAPI description only documents
+   * notifications for issued invoices.
+   */
+  readonly libro?: 'emitidas';
+
+  /**
+   * Operation performed on the SII invoice record.
+   */
+  readonly operacion?: TicketBaiWsSiiOperation;
+
+  /**
+   * Secure verification code returned by the
+   * tax authority.
+   *
+   * Availability and nullability remain to be confirmed.
+   */
+  readonly csv?: string | null;
+}
+
+/**
  * Associates each webhook topic with its corresponding
  * notification payload.
  */
@@ -125,6 +197,7 @@ interface TicketBaiWsWebhookNotificationByEvent {
   readonly spfe_envio: TicketBaiWsSpfeSentWebhookNotification;
   readonly spfe_estado: TicketBaiWsSpfeStatusWebhookNotification;
   readonly spfe_recibida: TicketBaiWsSpfeReceivedWebhookNotification;
+  readonly sii_envio: TicketBaiWsSiiSentWebhookNotification;
 }
 
 /**
@@ -135,6 +208,8 @@ type TicketBaiWsWebhookNotification =
 
 export type {
   TicketBaiWsInvoiceStatusWebhookNotification,
+  TicketBaiWsSiiSentWebhookNotification,
+  TicketBaiWsSiiWebhookStatus,
   TicketBaiWsSpfeReceivedWebhookNotification,
   TicketBaiWsSpfeSentWebhookNotification,
   TicketBaiWsSpfeStatusWebhookNotification,
@@ -142,5 +217,6 @@ export type {
   TicketBaiWsWebhookNotificationByEvent,
   TicketBaiWsWebhookNotificationEnvironment,
   TicketBaiWsWebhookNotificationHeaders,
+  TicketBaiWsWebhookSiiError,
   TicketBaiWsWebhookSpfeError,
 };

@@ -7,7 +7,8 @@ type TicketBaiWsWebhookEvent =
   | 'cambio_estado'
   | 'spfe_envio'
   | 'spfe_estado'
-  | 'spfe_recibida';
+  | 'spfe_recibida'
+  | 'sii_envio';
 
 interface TicketBaiWsWebhookRequest {
   readonly url: string;

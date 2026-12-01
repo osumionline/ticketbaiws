@@ -825,6 +825,43 @@ Se solicita un ejemplo real de la notificación SII
 y la confirmación de sus propiedades obligatorias,
 estados y posibles valores nulos.
 
+#### Adaptación provisional del SDK 1.2.0
+
+El SDK incorpora el evento `sii_envio` en las
+suscripciones y en la unión discriminada de
+notificaciones webhook.
+
+El modelo utiliza los campos declarados en la
+sección properties del esquema de OpenAPI.
+
+No incorpora `nif_cliente`, `tipo` ni `localizador`,
+puesto que no aparecen definidos como propiedades
+del evento SII.
+
+Los campos `errores`, `libro`, `operacion` y `csv`
+se mantienen provisionalmente como opcionales.
+
+Aunque errores aparece en la lista de propiedades
+obligatorias, su descripción indica que se incluye
+solamente en caso de error.
+
+El campo csv admite provisionalmente null.
+
+Los estados de la notificación son OK,
+ACEPTADO_CON_ERRORES y ERROR, y se representan
+mediante un tipo independiente de los estados
+de los registros REST del SII.
+
+El libro se limita a emitidas, conforme a la
+descripción actual del evento.
+
+Los tests utilizan ejemplos ilustrativos basados
+en las propiedades declaradas, no el ejemplo
+incorrecto de SPFE incluido en OpenAPI.
+
+Estas decisiones se revisarán cuando Berein
+confirme el contrato definitivo de la notificación.
+
 ### DISC-017 — Ejemplo de consulta de recibidas SII
 
 **Estado:** Pendiente de confirmación por Berein.
