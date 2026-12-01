@@ -20,7 +20,7 @@ el apartado 6 de este documento.
 - Inicio del registro: 27/11/2026
 - Referencia original: OpenAPI 3.1.0, versión 1.0.8
 - Referencia corregida: OpenAPI 3.1.0, versión 1.0.9
-- Referencia actual: OpenAPI 3.1.0, versión 1.0.10
+- Referencia actual: OpenAPI 3.1.0, versión 1.0.11
 - Estado de las 12 discrepancias originales: respondidas y resueltas
 - Respuesta de Berein: correcciones confirmadas y publicadas
 - Adaptación del SDK 1.1.0: completada
@@ -570,7 +570,7 @@ Se han actualizado los tests y la documentación.
 
 #### DISC-014 — Entorno de subida del documento de representación
 
-**Estado:** Por verificar con Berein.
+**Estado:** Resuelta en OpenAPI 1.0.11.
 
 Una versión anterior de la documentación del servidor
 MCP identificaba `POST /doc-representante/` como una
@@ -591,6 +591,38 @@ de referencia.
 
 No se han realizado peticiones reales de subida de
 documentos para comprobar esta cuestión.
+
+##### Resolución de Berein — 01/12/2026
+
+Berein confirma que POST, GET y DELETE
+`/doc-representante/` están disponibles tanto
+en pruebas como en producción.
+
+El documento de representación pertenece a la
+empresa y no al entorno.
+
+El documento cargado utilizando el token de
+pruebas es el mismo que se utiliza en producción.
+
+Esta aclaración se ha incorporado a las
+descripciones de las tres operaciones en
+OpenAPI 1.0.11.
+
+Se ha comprobado la corrección mediante la
+comparación de las especificaciones 1.0.10
+y 1.0.11.
+
+La implementación existente del SDK es correcta:
+mantiene el entorno configurado y no restringe
+estas operaciones a producción.
+
+En el SDK 1.2.0 se actualizarán los JSDoc,
+la documentación y los tests para reflejar
+esta confirmación.
+
+Se advertirá expresamente de que modificar o
+revocar el documento desde el entorno de pruebas
+puede afectar a su utilización en producción.
 
 Fuentes:
 
@@ -617,7 +649,7 @@ su comportamiento con la implementación del API.
 
 ### DISC-015 — Entornos de validaciones y epígrafes
 
-**Estado:** Corrección parcial de OpenAPI; SDK corregido en 1.1.2.
+**Estado:** Resuelta. SDK corregido en 1.1.2 y OpenAPI corregido en 1.0.11.
 
 **Operaciones afectadas:**
 
@@ -671,6 +703,29 @@ de las tres operaciones en ambos entornos.
 
 Se mantienen las protecciones de empresas, licencias
 y FacturaE.
+
+#### Resolución de Berein — 01/12/2026
+
+Berein confirma la corrección de las declaraciones
+de servidores en OpenAPI 1.0.11.
+
+Se ha verificado mediante la comparación directa
+de las especificaciones que se han eliminado
+las siguientes propiedades:
+
+- `paths["/validar-nif/"].post.servers`
+- `paths["/validar-nif-vies/"].post.servers`
+- `paths["/epigrafes/"].get.servers`
+
+Las tres operaciones heredan ahora los servidores
+de pruebas y producción definidos en la raíz.
+
+Se mantienen las restricciones exclusivas de
+producción de FacturaE, empresas y licencias.
+
+No se requieren modificaciones funcionales
+adicionales en el SDK, puesto que la corrección
+ya fue publicada en la versión 1.1.2.
 
 ### Ampliación de la política de reintentos
 
@@ -728,8 +783,21 @@ eventos webhook.
 
 Las operaciones REST pendientes corresponden al SII.
 
-Las incidencias DISC-014 y DISC-015 continúan pendientes
+En el momento de realizar esta auditoría, las
+incidencias DISC-014 y DISC-015 estaban pendientes
 de respuesta de Berein.
+
+Ambas fueron resueltas posteriormente mediante
+OpenAPI 1.0.11, el 01/12/2026.
+
+La comparación completa entre OpenAPI 1.0.10
+y 1.0.11 confirma que no existen cambios en
+los esquemas, parámetros, respuestas ni eventos
+del dominio SII.
+
+Por tanto, las conclusiones de esta auditoría
+y las incidencias DISC-016 a DISC-027 continúan
+siendo aplicables a OpenAPI 1.0.11.
 
 ### DISC-016 — Definición del webhook sii_envio
 
