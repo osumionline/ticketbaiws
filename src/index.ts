@@ -18,9 +18,11 @@ export type { default as TicketBaiWsHttpMethod } from './model/common/ticketbaiw
 export type { default as TicketBaiWsEnvironment } from './model/common/ticketbaiws-environment.type.js';
 
 export type {
+  TicketBaiWsBatchResponse,
   TicketBaiWsErrorResponse,
   TicketBaiWsMessage,
   TicketBaiWsNonErrorResponse,
+  TicketBaiWsPartialResponse,
   TicketBaiWsPendingResponse,
   TicketBaiWsResponse,
   TicketBaiWsResult,

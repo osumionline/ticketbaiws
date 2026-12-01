@@ -49,8 +49,14 @@ class TicketBaiWsSiiReceivedInvoicesResource {
    * registered as a new record or sent as a modification.
    *
    * Multiple invoices can be submitted in a single batch.
-   * Individual invoice errors are returned as part of the
-   * batch response when the general API result is OK.
+   * A PARTIAL response contains both successful and failed
+   * individual invoice operations.
+   *
+   * The response is preserved without throwing an exception
+   * when the general result is OK or PARTIAL.
+   *
+   * A general ERROR result throws TicketBaiWsApiError,
+   * preserving the original response and individual results.
    *
    * @param data Received invoices and optional synchronous mode.
    * @returns The individual processing results for the invoices.
@@ -62,6 +68,7 @@ class TicketBaiWsSiiReceivedInvoicesResource {
       readonly TicketBaiWsSiiReceivedInvoiceOperationResult[]
     >('POST', 'sii-recibidas/', {
       json: data,
+      allowPartial: true,
     });
   }
 
@@ -72,8 +79,14 @@ class TicketBaiWsSiiReceivedInvoicesResource {
    * submitted and requests cancellation of invoices already
    * registered by the tax authority.
    *
-   * Individual invoice errors are returned as part of the
-   * batch response when the general API result is OK.
+   * A PARTIAL response contains both successful and failed
+   * individual invoice operations.
+   *
+   * The response is preserved without throwing an exception
+   * when the general result is OK or PARTIAL.
+   *
+   * A general ERROR result throws TicketBaiWsApiError,
+   * preserving the original response and individual results.
    *
    * @param data Invoices to cancel and optional synchronous mode.
    * @returns The individual processing results for the invoices.
@@ -85,6 +98,7 @@ class TicketBaiWsSiiReceivedInvoicesResource {
       readonly TicketBaiWsSiiReceivedInvoiceOperationResult[]
     >('DELETE', 'sii-recibidas/', {
       json: data,
+      allowPartial: true,
     });
   }
 }

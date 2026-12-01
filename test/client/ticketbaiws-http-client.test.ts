@@ -419,6 +419,82 @@ describe('TicketBaiWsHttpClient', (): void => {
     expect(result).toEqual(apiResponse);
   });
 
+  it('accepts a PARTIAL response when explicitly allowed', async (): Promise<void> => {
+    const apiResponse = {
+      result: 'PARTIAL',
+      return: [
+        {
+          result: 'OK',
+          id: 845,
+        },
+        {
+          result: 'ERROR',
+          id: null,
+          errores: [
+            {
+              codigo: 'DATOS',
+              descripcion: 'Invalid invoice data',
+            },
+          ],
+        },
+      ],
+      msg: '1 invoice(s) with errors',
+    };
+
+    const fetchImplementation = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(
+        new Response(JSON.stringify(apiResponse), {
+          status: 200,
+        }),
+      );
+
+    const client = new TicketBaiWsHttpClient(
+      'https://api-test.ticketbaiws.eus/',
+      'test-token',
+      '00000014Z',
+      fetchImplementation,
+    );
+
+    const result = await client.request('POST', 'sii-recibidas/', {
+      allowPartial: true,
+    });
+
+    expect(result).toEqual(apiResponse);
+    expect(result.result).toBe('PARTIAL');
+    expect(fetchImplementation).toHaveBeenCalledOnce();
+  });
+
+  it('throws a response error for PARTIAL when it is not explicitly allowed', async (): Promise<void> => {
+    const apiResponse = {
+      result: 'PARTIAL',
+      return: [],
+      msg: 'Unexpected partial response',
+    };
+
+    const fetchImplementation = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValue(
+        new Response(JSON.stringify(apiResponse), {
+          status: 200,
+        }),
+      );
+
+    const client = new TicketBaiWsHttpClient(
+      'https://api-test.ticketbaiws.eus/',
+      'test-token',
+      '00000014Z',
+      fetchImplementation,
+    );
+
+    await expect(client.request('GET', 'status/')).rejects.toMatchObject({
+      message: 'TicketBaiWS returned an unexpected PARTIAL response.',
+      responseBody: JSON.stringify(apiResponse),
+    });
+
+    expect(fetchImplementation).toHaveBeenCalledOnce();
+  });
+
   it('throws a response error for PENDING when it is not explicitly allowed', async (): Promise<void> => {
     const apiResponse = {
       result: 'PENDING',

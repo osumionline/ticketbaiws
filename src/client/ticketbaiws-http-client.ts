@@ -6,8 +6,10 @@ import TicketBaiWsResponseError from '../errors/ticketbaiws-response-error.js';
 import type TicketBaiWsHttpMethod from '../model/common/ticketbaiws-http-method.type.js';
 import type TicketBaiWsHttpRequestOptions from '../model/common/ticketbaiws-http-request-options.model.js';
 import type {
+  TicketBaiWsBatchResponse,
   TicketBaiWsErrorResponse,
   TicketBaiWsNonErrorResponse,
+  TicketBaiWsPartialResponse,
   TicketBaiWsResponse,
   TicketBaiWsSuccessResponse,
 } from '../model/common/ticketbaiws-response.model.js';
@@ -33,20 +35,33 @@ class TicketBaiWsHttpClient {
     resource: string,
     options: TicketBaiWsHttpRequestOptions & {
       readonly allowPending: true;
+      readonly allowPartial?: false;
     },
   ): Promise<TicketBaiWsNonErrorResponse<T>>;
 
   async request<T = unknown>(
     method: TicketBaiWsHttpMethod,
     resource: string,
-    options?: TicketBaiWsHttpRequestOptions,
+    options: TicketBaiWsHttpRequestOptions & {
+      readonly allowPending?: false;
+      readonly allowPartial: true;
+    },
+  ): Promise<TicketBaiWsBatchResponse<T>>;
+
+  async request<T = unknown>(
+    method: TicketBaiWsHttpMethod,
+    resource: string,
+    options?: TicketBaiWsHttpRequestOptions & {
+      readonly allowPending?: false;
+      readonly allowPartial?: false;
+    },
   ): Promise<TicketBaiWsSuccessResponse<T>>;
 
   async request<T = unknown>(
     method: TicketBaiWsHttpMethod,
     resource: string,
     options: TicketBaiWsHttpRequestOptions = {},
-  ): Promise<TicketBaiWsNonErrorResponse<T>> {
+  ): Promise<TicketBaiWsNonErrorResponse<T> | TicketBaiWsPartialResponse<T>> {
     if (
       options.productionOnly === true &&
       this.baseUrl !== TICKETBAIWS_BASE_URLS.production
@@ -86,6 +101,7 @@ class TicketBaiWsHttpClient {
         return await this.processResponse<T>(
           response,
           options.allowPending === true,
+          options.allowPartial === true,
         );
       } catch (error: unknown) {
         const delay: number | null = this.retryPolicy.getDelay(
@@ -144,7 +160,8 @@ class TicketBaiWsHttpClient {
   private async processResponse<T>(
     response: Response,
     allowPending: boolean,
-  ): Promise<TicketBaiWsNonErrorResponse<T>> {
+    allowPartial: boolean,
+  ): Promise<TicketBaiWsNonErrorResponse<T> | TicketBaiWsPartialResponse<T>> {
     let responseBody: string;
 
     try {
@@ -200,7 +217,16 @@ class TicketBaiWsHttpClient {
       );
     }
 
-    return parsedResponse as TicketBaiWsNonErrorResponse<T>;
+    if (parsedResponse.result === 'PARTIAL' && !allowPartial) {
+      throw new TicketBaiWsResponseError(
+        'TicketBaiWS returned an unexpected PARTIAL response.',
+        responseBody,
+      );
+    }
+
+    return parsedResponse as
+      | TicketBaiWsNonErrorResponse<T>
+      | TicketBaiWsPartialResponse<T>;
   }
 
   private isTicketBaiWsResponse(
@@ -216,6 +242,7 @@ class TicketBaiWsHttpClient {
       !Object.hasOwn(response, 'result') ||
       (response['result'] !== 'OK' &&
         response['result'] !== 'PENDING' &&
+        response['result'] !== 'PARTIAL' &&
         response['result'] !== 'ERROR')
     ) {
       return false;

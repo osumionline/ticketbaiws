@@ -26,6 +26,9 @@ el apartado 6 de este documento.
 - Adaptación del SDK 1.1.0: completada
 - Revisiones posteriores a la publicación: consultar los apartados 7, 8 y 9
 - Segunda revisión de discrepancias: comunicada a Berein el 01/12/2026 (DISC-016 a DISC-028).
+- Segunda respuesta de Berein: recibida el 01/12/2026.
+- OpenAPI 1.0.12: publicado con las correcciones y aclaraciones de DISC-016 a DISC-028.
+- Adaptación del SDK 1.2.0 a OpenAPI 1.0.12: en curso.
 
 ### Fuentes principales
 

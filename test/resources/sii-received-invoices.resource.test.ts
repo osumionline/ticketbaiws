@@ -238,42 +238,46 @@ describe.each([
       },
     );
 
-    it('preserves individual errors in a successful batch response', async (): Promise<void> => {
+    it('preserves individual errors in a PARTIAL batch response', async (): Promise<void> => {
       const secondInvoice: TicketBaiWsSiiReceivedInvoice = {
         ...INVOICE,
         num_factura: '2026-0716',
       };
 
       const request: TicketBaiWsSubmitSiiReceivedInvoicesRequest = {
-        sincrono: true,
         facturas: [INVOICE, secondInvoice],
       };
 
       const apiResponse = {
-        result: 'OK',
+        result: 'PARTIAL',
         return: [
           {
+            serie: 'A',
             num_factura: INVOICE.num_factura,
+            nif: INVOICE.nif,
             result: 'OK',
             id: 845,
             operacion: 'alta',
-            estado: 'CORRECTO',
             errores: [],
             avisos: [],
           },
           {
+            serie: 'A',
             num_factura: secondInvoice.num_factura,
+            nif: secondInvoice.nif,
             result: 'ERROR',
+            id: null,
+            operacion: null,
             errores: [
               {
-                codigo: 'EXAMPLE',
-                descripcion: 'Example invoice error',
+                codigo: 'DATOS',
+                descripcion: 'Invalid invoice data',
               },
             ],
             avisos: [],
           },
         ],
-        msg: null,
+        msg: '1 invoice(s) with errors',
       };
 
       const { client, fetchImplementation } = createClient(apiResponse);
@@ -281,10 +285,12 @@ describe.each([
       const response = await client.sii.receivedInvoices.submit(request);
 
       expect(response).toEqual(apiResponse);
-      expect(response.result).toBe('OK');
+      expect(response.result).toBe('PARTIAL');
       expect(response.return).toHaveLength(2);
       expect(response.return[0]?.result).toBe('OK');
       expect(response.return[1]?.result).toBe('ERROR');
+      expect(response.return[1]?.id).toBeNull();
+      expect(response.return[1]?.operacion).toBeNull();
       expect(response.return[1]?.errores).toHaveLength(1);
 
       expectRequest(
@@ -333,6 +339,113 @@ describe.each([
         );
       },
     );
+
+    it('preserves partial cancellation results', async (): Promise<void> => {
+      const secondInvoice: TicketBaiWsCancelSiiReceivedInvoice = {
+        ...CANCEL_INVOICE,
+        num_factura: '2026-0799',
+      };
+
+      const request: TicketBaiWsCancelSiiReceivedInvoicesRequest = {
+        facturas: [CANCEL_INVOICE, secondInvoice],
+      };
+
+      const apiResponse = {
+        result: 'PARTIAL',
+        return: [
+          {
+            serie: 'A',
+            num_factura: CANCEL_INVOICE.num_factura,
+            nif: CANCEL_INVOICE.nif,
+            result: 'OK',
+            id: 901,
+            operacion: 'baja',
+            errores: [],
+          },
+          {
+            serie: 'A',
+            num_factura: secondInvoice.num_factura,
+            nif: secondInvoice.nif,
+            result: 'ERROR',
+            id: null,
+            operacion: 'baja',
+            errores: [
+              {
+                codigo: 'NO_EXISTE',
+                descripcion: 'Invoice not found',
+              },
+            ],
+          },
+        ],
+        msg: '1 invoice(s) with errors',
+      };
+
+      const { client, fetchImplementation } = createClient(apiResponse);
+
+      const response = await client.sii.receivedInvoices.cancel(request);
+
+      expect(response).toEqual(apiResponse);
+      expect(response.result).toBe('PARTIAL');
+      expect(response.return[0]?.result).toBe('OK');
+      expect(response.return[1]?.result).toBe('ERROR');
+
+      expectRequest(
+        fetchImplementation,
+        'DELETE',
+        baseUrl + 'sii-recibidas/',
+        request,
+      );
+    });
+
+    it('preserves individual invoice errors when the general result is ERROR', async (): Promise<void> => {
+      const request: TicketBaiWsSubmitSiiReceivedInvoicesRequest = {
+        facturas: [INVOICE],
+      };
+
+      const apiResponse = {
+        result: 'ERROR',
+        return: [
+          {
+            serie: 'A',
+            num_factura: INVOICE.num_factura,
+            nif: INVOICE.nif,
+            result: 'ERROR',
+            id: null,
+            operacion: null,
+            errores: [
+              {
+                codigo: 'DATOS',
+                descripcion: 'Invalid invoice data',
+              },
+            ],
+            avisos: [],
+          },
+        ],
+        msg: '1 invoice(s) with errors',
+      };
+
+      const { client, fetchImplementation } = createClient(apiResponse);
+
+      try {
+        await client.sii.receivedInvoices.submit(request);
+
+        expect.unreachable();
+      } catch (error: unknown) {
+        expect(error).toBeInstanceOf(TicketBaiWsApiError);
+
+        if (error instanceof TicketBaiWsApiError) {
+          expect(error.apiResponse).toEqual(apiResponse);
+          expect(error.apiResponse.return).toEqual(apiResponse.return);
+        }
+      }
+
+      expectRequest(
+        fetchImplementation,
+        'POST',
+        baseUrl + 'sii-recibidas/',
+        request,
+      );
+    });
 
     it('throws an API error when the general submission result is ERROR', async (): Promise<void> => {
       const request: TicketBaiWsSubmitSiiReceivedInvoicesRequest = {

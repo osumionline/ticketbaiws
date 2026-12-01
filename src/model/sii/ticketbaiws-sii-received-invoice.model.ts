@@ -1,9 +1,9 @@
-import type { TicketBaiWsSuccessResponse } from '../common/ticketbaiws-response.model.js';
-
+import type {
+  TicketBaiWsBatchResponse,
+  TicketBaiWsSuccessResponse,
+} from '../common/ticketbaiws-response.model.js';
 import type { TicketBaiWsListSiiIssuedInvoicesRequest } from './ticketbaiws-sii-issued-invoice.model.js';
-
 import type { TicketBaiWsSiiRecord } from './ticketbaiws-sii-record.model.js';
-
 import type {
   TicketBaiWsSiiDocumentType,
   TicketBaiWsSiiExpenseType,
@@ -366,21 +366,25 @@ interface TicketBaiWsSiiReceivedInvoiceOperationResult {
 }
 
 /**
- * Successful API response from an SII received
- * invoice submission.
+ * API response from an SII received invoice submission.
+ *
+ * OK indicates that all individual operations succeeded.
+ * PARTIAL indicates that some individual operations failed.
  *
  * The response contains an individual result for
  * each invoice in the batch.
  */
-type TicketBaiWsSubmitSiiReceivedInvoicesResponse = TicketBaiWsSuccessResponse<
+type TicketBaiWsSubmitSiiReceivedInvoicesResponse = TicketBaiWsBatchResponse<
   readonly TicketBaiWsSiiReceivedInvoiceOperationResult[]
 >;
 
 /**
- * Successful API response from an SII received
- * invoice cancellation.
+ * API response from an SII received invoice cancellation.
+ *
+ * Individual operation results are preserved when the
+ * general result is OK or PARTIAL.
  */
-type TicketBaiWsCancelSiiReceivedInvoicesResponse = TicketBaiWsSuccessResponse<
+type TicketBaiWsCancelSiiReceivedInvoicesResponse = TicketBaiWsBatchResponse<
   readonly TicketBaiWsSiiReceivedInvoiceOperationResult[]
 >;
 
