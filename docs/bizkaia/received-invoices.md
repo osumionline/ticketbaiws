@@ -213,10 +213,16 @@ ni introduce ninguno de los dos automáticamente.
 Esta alternativa está disponible tanto en POST
 como en PUT, y funciona con los modelos LROE 140 y 240.
 
-El modelo de modificación,
-`TicketBaiWsLroeReceivedInvoiceUpdateBase`,
-también admite ambos nombres, manteniendo
-el conjunto de campos específico de PUT.
+Desde la versión 1.2.0, el modelo de modificación
+`TicketBaiWsLroeReceivedInvoiceUpdateBase` es un alias de
+`TicketBaiWsLroeReceivedInvoiceBase`.
+
+Las bases imponibles de POST y PUT admiten las mismas
+propiedades y los mismos alias de importe, conforme
+a los esquemas de OpenAPI 1.0.11.
+
+Se conserva el nombre público del tipo de modificación
+por compatibilidad con los consumidores existentes.
 
 Las consultas GET conservan su modelo de lectura,
 en el que `base_imponible` se representa como `string`.
@@ -524,11 +530,26 @@ y sus bases:
 TicketBaiWsLroeReceivedInvoiceUpdateBase;
 ```
 
-Esto es intencionado.
+Los modelos completos de factura para POST y PUT
+siguen siendo independientes porque existen diferencias
+entre los campos admitidos por ambas operaciones.
 
-La tabla oficial PUT no incluye todos los campos disponibles en POST. El SDK no presupone que un campo omitido por la documentación de modificación pueda modificarse libremente.
+Sin embargo, desde la versión 1.2.0, sus modelos de
+bases imponibles son equivalentes:
 
-Por ejemplo, el modelo de actualización actual no expone varios campos específicos del alta.
+````ts
+type TicketBaiWsLroeReceivedInvoiceUpdateBase =
+  TicketBaiWsLroeReceivedInvoiceBase;
+```
+
+Esto permite informar durante la modificación campos
+como cuota_soportada, cuota_deducible,
+bien_afecto_irpf_iva, importe_gasto_irpf,
+concepto_contable, referencia_bien y
+modo_recargo_simplificado.
+
+Las condiciones fiscales y territoriales de cada campo
+siguen siendo responsabilidad de TicketBaiWS.
 
 ## `tipo_factura` en PUT
 
@@ -538,7 +559,7 @@ El SDK reutiliza:
 
 ```ts
 'compras' | 'inversion' | 'gasto';
-```
+````
 
 para no impedir modificar una factura que el propio endpoint de alta permite crear.
 

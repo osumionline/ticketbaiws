@@ -77,6 +77,7 @@ interface TicketBaiWsCreateCompanyRequest {
   readonly diputacion: TicketBaiWsCompanyTaxAuthority;
   readonly epigrafe?: string;
   readonly spfe?: boolean;
+  readonly sii?: boolean;
 }
 ```
 
@@ -168,6 +169,55 @@ la configuración existente.
 
 El SDK no activa SPFE automáticamente.
 
+### `sii`
+
+Permite activar o desactivar el Suministro Inmediato de Información
+para la empresa.
+
+```ts
+sii?: boolean;
+```
+
+Está disponible en las operaciones de creación y modificación
+de empresas.
+
+Por ejemplo:
+
+```ts
+await accountClient.companies.update('B01000012', {
+  sii: true,
+});
+```
+
+`accountClient` representa un cliente configurado con el token
+de desarrollador, el NIF de la cuenta y el entorno de producción.
+
+Si se omite durante la creación, se aplica el comportamiento
+predeterminado de TicketBaiWS.
+
+Si se omite durante la modificación, se conserva la configuración
+existente.
+
+**Importante:** según OpenAPI 1.0.11, para empresas de territorio
+común la activación del SII implica que las facturas expedidas
+desde la fecha de activación dejan de enviarse a Verifactu y
+se declaran mediante SII.
+
+Las empresas del País Vasco sujetas a normativa estatal deben
+solicitar la activación a soporte de TicketBaiWS.
+
+El SDK no determina si una empresa está obligada a utilizar SII
+ni activa automáticamente esta funcionalidad.
+
+La propiedad `sii` también puede aparecer en las respuestas
+de empresas. Se mantiene como opcional hasta que Berein confirme
+su disponibilidad en todas las respuestas (DISC-026).
+
+Para utilizar los recursos SII deben emplearse las credenciales
+de empresa, no las credenciales de administración de la cuenta.
+
+Consulta la [documentación SII](sii/README.md).
+
 ## Respuesta
 
 Las operaciones de empresa utilizan:
@@ -203,6 +253,7 @@ interface TicketBaiWsCompany {
   readonly token_test: string;
   readonly autorenovacion?: boolean;
   readonly spfe?: boolean;
+  readonly sii?: boolean;
 }
 ```
 
@@ -272,6 +323,7 @@ interface TicketBaiWsUpdateCompanyRequest {
   readonly epigrafe?: string;
   readonly autorenovacion?: boolean;
   readonly spfe?: boolean;
+  readonly sii?: boolean;
 }
 ```
 

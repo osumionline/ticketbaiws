@@ -129,7 +129,8 @@ type TicketBaiWsWebhookEvent =
   | 'cambio_estado'
   | 'spfe_envio'
   | 'spfe_estado'
-  | 'spfe_recibida';
+  | 'spfe_recibida'
+  | 'sii_envio';
 ```
 
 | Evento          | Descripción                                                     |
@@ -138,6 +139,7 @@ type TicketBaiWsWebhookEvent =
 | `spfe_envio`    | Resultado del envío de una factura a SPFE                       |
 | `spfe_estado`   | Resultado de comunicar pagos, cobros, rechazos o impagos a SPFE |
 | `spfe_recibida` | Recepción de una factura electrónica a través de SPFE           |
+| `sii_envio`     | Resultado del envío de una factura emitida al SII               |
 
 Ejemplo:
 
@@ -380,7 +382,7 @@ dentro de `return`.
 TicketBaiWS envía notificaciones HTTP POST a la URL configurada
 en cada webhook.
 
-El SDK publica los tipos TypeScript de los cuatro eventos,
+El SDK publica los tipos TypeScript de los cinco eventos,
 pero no implementa un servidor receptor ni interpreta
 automáticamente los mensajes entrantes.
 
@@ -393,11 +395,16 @@ type TicketBaiWsWebhookEvent =
   | 'cambio_estado'
   | 'spfe_envio'
   | 'spfe_estado'
-  | 'spfe_recibida';
+  | 'spfe_recibida'
+  | 'sii_envio';
 ```
 
-Desde OpenAPI 1.0.9, Berein garantiza que los cuatro
-tipos de notificación incluyen la propiedad `evento`.
+Los cuatro eventos anteriores a SII incluyen la propiedad
+`evento` desde OpenAPI 1.0.9.
+
+El esquema del nuevo evento `sii_envio`, incorporado en
+OpenAPI 1.0.10 y mantenido en 1.0.11, también declara
+esta propiedad como obligatoria.
 
 También son obligatorios en todos los eventos:
 
@@ -431,7 +438,7 @@ y minúsculas. En una aplicación web pueden obtenerse mediante
 
 La cabecera de firma es opcional en el contrato documentado. Si la integración requiere notificaciones autenticadas, una firma ausente debe rechazarse; la utilidad del SDK devuelve `false` en ese caso.
 
-### Tipos de los cuatro eventos
+### Tipos de los cinco eventos
 
 | Evento          | Tipo público                                  |
 | --------------- | --------------------------------------------- |
@@ -439,6 +446,7 @@ La cabecera de firma es opcional en el contrato documentado. Si la integración 
 | `spfe_envio`    | `TicketBaiWsSpfeSentWebhookNotification`      |
 | `spfe_estado`   | `TicketBaiWsSpfeStatusWebhookNotification`    |
 | `spfe_recibida` | `TicketBaiWsSpfeReceivedWebhookNotification`  |
+| `sii_envio`     | `TicketBaiWsSiiSentWebhookNotification`       |
 
 También están disponibles:
 
@@ -448,6 +456,8 @@ TicketBaiWsWebhookNotificationByEvent;
 TicketBaiWsWebhookNotificationEnvironment;
 TicketBaiWsWebhookNotificationHeaders;
 TicketBaiWsWebhookSpfeError;
+TicketBaiWsSiiWebhookStatus;
+TicketBaiWsWebhookSiiError;
 ```
 
 `TicketBaiWsWebhookNotificationByEvent` permite relacionar
@@ -475,6 +485,123 @@ declara una lista `required`.
 Estos tipos representan el contrato publicado,
 pero no validan automáticamente el JSON recibido.
 
+### Notificaciones SII
+
+Desde la versión 1.2.0, el SDK permite suscribirse
+al evento `sii_envio`.
+
+```ts
+await client.webhooks.create({
+  url: 'https://example.com/webhook',
+  secret: webhookSecret,
+  eventos: ['sii_envio'],
+});
+```
+
+Según OpenAPI 1.0.11, este evento comunica el resultado
+del envío de una factura al libro de facturas emitidas
+del SII de la AEAT.
+
+No está confirmado que también notifique el resultado
+de las operaciones sobre facturas recibidas.
+
+#### Estados
+
+```ts
+type TicketBaiWsSiiWebhookStatus = 'OK' | 'ACEPTADO_CON_ERRORES' | 'ERROR';
+```
+
+Estos estados son independientes de los estados
+consultados mediante los recursos REST de SII.
+
+#### Modelo de notificación
+
+```ts
+interface TicketBaiWsSiiSentWebhookNotification {
+  readonly codigo_webhook: string;
+  readonly nif: string;
+  readonly evento: 'sii_envio';
+  readonly serie: string;
+  readonly numero: string;
+  readonly fecha_emision: string;
+  readonly estado: TicketBaiWsSiiWebhookStatus;
+  readonly errores?: readonly TicketBaiWsWebhookSiiError[];
+  readonly libro?: 'emitidas';
+  readonly operacion?: TicketBaiWsSiiOperation;
+  readonly csv?: string | null;
+}
+
+interface TicketBaiWsWebhookSiiError {
+  readonly codigo?: string;
+  readonly descripcion?: string;
+}
+```
+
+Ejemplo ilustrativo:
+
+```json
+{
+  "codigo_webhook": "hook-01",
+  "nif": "B01000012",
+  "evento": "sii_envio",
+  "serie": "A",
+  "numero": "2026000245",
+  "fecha_emision": "24/11/2026",
+  "estado": "OK",
+  "libro": "emitidas",
+  "operacion": "alta",
+  "csv": "EXAMPLE-CSV",
+  "errores": []
+}
+```
+
+La especificación contiene inconsistencias en las
+propiedades obligatorias y en el ejemplo del evento.
+
+Por ello, los campos `errores`, `libro`, `operacion`
+y `csv` se mantienen provisionalmente como opcionales.
+El CSV también admite null.
+
+Consulta DISC-016 en el
+[documento de discrepancias](discrepancias.md).
+
+#### Procesamiento tipado
+
+Una vez verificada la firma y validado el contenido
+de la notificación, puede utilizarse la unión
+discriminada del SDK:
+
+```ts
+import type { TicketBaiWsWebhookNotification } from '@osumi/ticketbaiws';
+
+function processNotification(
+  notification: TicketBaiWsWebhookNotification,
+): void {
+  if (notification.evento !== 'sii_envio') {
+    return;
+  }
+
+  console.log(
+    notification.serie,
+    notification.numero,
+    notification.estado,
+    notification.csv,
+  );
+
+  for (const error of notification.errores ?? []) {
+    console.error(error.codigo, error.descripcion);
+  }
+}
+```
+
+No debe confundirse el tipado de una notificación
+con la validación de su contenido en tiempo de ejecución.
+
+La función `verifyWebhookSignature()` se utiliza
+exactamente igual que para el resto de eventos.
+
+Consulta también la [documentación SII](sii/README.md).
+
 ### Seguridad y validación
 
 El receptor debe verificar la firma HMAC, cuando corresponda,
@@ -486,7 +613,7 @@ uno de los modelos públicos del SDK.
 La existencia de un tipo TypeScript no demuestra que una
 notificación sea auténtica ni que sus datos sean válidos.
 
-Los eventos SPFE pueden incluir información fiscal y
+Los eventos SPFE y SII pueden incluir información fiscal y
 personal, por lo que deben procesarse y almacenarse
 con las medidas de seguridad correspondientes.
 
@@ -510,11 +637,11 @@ function verifyWebhookSignature(
 ): Promise<boolean>;
 ```
 
-| Parámetro | Descripción |
-| --- | --- |
-| `rawBody` | Cuerpo original como bytes o texto UTF-8 sin modificaciones. |
-| `signature` | Valor Base64 de la cabecera HTTP de firma. |
-| `secret` | Secreto configurado para ese webhook, sin normalizar ni recortar. |
+| Parámetro   | Descripción                                                       |
+| ----------- | ----------------------------------------------------------------- |
+| `rawBody`   | Cuerpo original como bytes o texto UTF-8 sin modificaciones.      |
+| `signature` | Valor Base64 de la cabecera HTTP de firma.                        |
+| `secret`    | Secreto configurado para ese webhook, sin normalizar ni recortar. |
 
 Devuelve `true` si la firma coincide. Devuelve `false` si está ausente, vacía, malformada, no es Base64 canónico, no coincide o si el secreto es vacío. Si se necesita realizar la comprobación criptográfica y no existe `crypto.subtle`, lanza `TicketBaiWsConfigurationError`. Otros errores inesperados de WebCrypto se propagan.
 
@@ -619,6 +746,9 @@ import type {
   TicketBaiWsWebhookRequest,
   TicketBaiWsWebhookResponse,
   TicketBaiWsWebhookSpfeError,
+  TicketBaiWsSiiSentWebhookNotification,
+  TicketBaiWsSiiWebhookStatus,
+  TicketBaiWsWebhookSiiError,
 } from '@osumi/ticketbaiws';
 ```
 

@@ -26,6 +26,12 @@ El `README.md` de la raíz del proyecto está pensado como una introducción bre
 - [Comunicación y consulta de estados](spfe/statuses.md)
 - [Facturas electrónicas recibidas](spfe/received-invoices.md)
 
+### Suministro Inmediato de Información — SII
+
+- [Índice SII](sii/README.md)
+- [Facturas emitidas](sii/issued-invoices.md)
+- [Facturas recibidas](sii/received-invoices.md)
+
 ### Validaciones
 
 - [Validaciones AEAT y VIES](validation.md)
@@ -59,6 +65,14 @@ El `README.md` de la raíz del proyecto está pensado como una introducción bre
 Esta documentación describe el uso de `@osumi/ticketbaiws` y el contrato que expone el SDK.
 
 No pretende sustituir la documentación fiscal ni funcional de TicketBAI, Verifactu, BATUZ, LROE o FacturaE. Cuando una regla depende de normativa fiscal o del comportamiento del servicio TicketBaiWS, la librería evita reproducirla salvo que sea necesaria para describir correctamente un tipo o una operación.
+
+La versión 1.2.0 del SDK toma como referencia OpenAPI 3.1.0, versión 1.0.11.
+
+La especificación oficial está disponible en:
+
+https://api.ticketbaiws.eus/openapi.json
+
+Las limitaciones y ambigüedades detectadas durante el desarrollo se mantienen en el [documento de discrepancias](discrepancias.md).
 
 La documentación oficial del servicio está disponible en:
 
@@ -163,6 +177,9 @@ client
 ├── billing
 │   ├── customers
 │   └── products
+├── sii
+│   ├── issuedInvoices
+│   └── receivedInvoices
 ├── spfe
 │   ├── statuses
 │   └── receivedInvoices

@@ -109,6 +109,19 @@ No existe un entorno por defecto. Debe indicarse expresamente al crear el client
 
 Esto reduce el riesgo de utilizar producción accidentalmente cuando se esperaba trabajar contra el entorno de pruebas.
 
+Sin embargo, el entorno de pruebas no implica aislamiento
+de todos los datos de la empresa.
+
+Los clientes y productos de la herramienta de facturación
+y el documento de representación se comparten entre test
+y producción.
+
+Las operaciones de escritura y revocación sobre estos
+recursos pueden afectar a datos utilizados en producción,
+aunque el cliente esté configurado con `environment: 'test'`.
+
+Consulta [Documento de representación](verifactu.md#entornos-y-documento-compartido).
+
 ### `fetch`
 
 Implementación opcional de `fetch`.
@@ -225,6 +238,26 @@ const response = await client.system.status();
 console.log(response);
 ```
 
+Desde la versión 1.2.0, el tipo público de respuesta
+refleja que el endpoint de estado devuelve `return: null`.
+
+Ejemplo:
+
+```json
+{
+  "result": "OK",
+  "return": null,
+  "msg": "Ready"
+}
+```
+
+El estado del servicio se comunica mediante `result` y `msg`.
+
+Los consumidores de versiones anteriores que trataban
+`response.return` como un array deben adaptar su código.
+Esta corrección afecta al tipado público de TypeScript,
+no al procesamiento de la respuesta en tiempo de ejecución.
+
 El acceso a los métodos se organiza por recursos.
 
 Por ejemplo:
@@ -255,12 +288,22 @@ client
 ├── companies
 ├── licenses
 ├── webhooks
+├── billing
+│   ├── customers
+│   └── products
+├── sii
+│   ├── issuedInvoices
+│   └── receivedInvoices
+├── spfe
+│   ├── statuses
+│   └── receivedInvoices
 ├── verifactu
 │   └── representation
 └── bizkaia
     ├── epigraphs
     └── lroe
         ├── receivedInvoices
+        ├── expensesWithoutInvoice
         ├── cashCollections
         └── cashPayments
 ```
@@ -323,6 +366,23 @@ se convierten en `TicketBaiWsApiError`.
 Un valor de `result` desconocido, o un `PENDING` recibido en un endpoint que no lo admite, produce `TicketBaiWsResponseError`.
 
 El contenido de `return` depende de cada endpoint.
+
+En las operaciones por lotes, una respuesta general
+con `result: 'OK'` no garantiza que todas las operaciones
+individuales hayan sido correctas.
+
+Por ejemplo, las mutaciones SII pueden devolver elementos
+con `return[n].result` igual a `ERROR`.
+
+El SDK conserva estos resultados individuales sin
+convertirlos en excepciones cuando el resultado general
+de la respuesta es correcto.
+
+Los estados de los registros SII tampoco deben confundirse
+con el resultado general del API: un registro con estado
+`PENDIENTE` puede formar parte de una respuesta `OK`.
+
+Consulta [SII — Facturas recibidas](sii/received-invoices.md).
 
 El SDK no sustituye el sobre por su contenido. Esto permite conservar la respuesta de TicketBaiWS y cualquier información adicional que el servicio incluya en ella.
 
@@ -653,6 +713,11 @@ Consulta la documentación del dominio que quieras utilizar:
 - [Webhooks](webhooks.md)
 - [Documento de representación Verifactu](verifactu.md)
 - [BATUZ / LROE Bizkaia](bizkaia/README.md)
+- [Suministro Inmediato de Información (SII)](sii/README.md)
+- [Estados SPFE](spfe/statuses.md)
+- [Facturas recibidas SPFE](spfe/received-invoices.md)
+- [Clientes de facturación](billing/customers.md)
+- [Productos de facturación](billing/products.md)
 
 Documentación oficial de TicketBaiWS:
 

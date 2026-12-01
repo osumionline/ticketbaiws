@@ -23,6 +23,7 @@ y cubre el ciclo completo del documento de representación necesario para utiliz
 ## Índice
 
 - [Resumen de métodos](#resumen-de-métodos)
+- [Entornos y documento compartido](#entornos-y-documento-compartido)
 - [Flujo completo](#flujo-completo)
 - [Descargar el modelo](#descargar-el-modelo)
   - [Empresas con personalidad jurídica](#empresas-con-personalidad-jurídica)
@@ -63,6 +64,61 @@ Correspondencia con TicketBaiWS:
 Los cuatro métodos utilizan el transporte común de `@osumi/ticketbaiws` y, por tanto, reciben automáticamente las cabeceras de autenticación configuradas en `TicketBaiWsClient`.
 
 ---
+
+## Entornos y documento compartido
+
+Berein ha confirmado expresamente que las operaciones de
+subida, descarga y revocación del documento de representación
+están disponibles tanto en pruebas como en producción.
+
+Esta aclaración está incorporada en OpenAPI 1.0.11.
+
+El documento pertenece a la empresa, no al entorno.
+
+| Operación  | Comportamiento                                        |
+| ---------- | ----------------------------------------------------- |
+| `upload()` | Carga el documento de la empresa.                     |
+| `get()`    | Recupera el documento almacenado de la empresa.       |
+| `revoke()` | Revoca el documento de la empresa, si está permitido. |
+
+Aunque se utilicen tokens diferentes para test y producción,
+ambos clientes acceden al mismo documento de representación.
+
+**Advertencia:** el entorno de pruebas no aísla estas
+operaciones de los datos utilizados en producción.
+
+Una subida desde test puede afectar al documento utilizado
+en producción. Una revocación desde test puede afectar a
+la autorización para realizar envíos reales.
+
+No utilices una empresa real para realizar pruebas
+destructivas sobre su documento de representación.
+
+El SDK mantiene el entorno configurado en el cliente
+y no cambia automáticamente de servidor ni de credenciales.
+
+### Territorios
+
+El recurso conserva el nombre público:
+
+```ts
+client.verifactu.representation;
+```
+
+por compatibilidad con las versiones anteriores del SDK.
+
+Sin embargo, TicketBaiWS documenta estas operaciones
+para Verifactu, Bizkaia y Gipuzkoa.
+
+En Araba se utiliza el registro del certificado de
+dispositivo en lugar del documento de representación.
+
+En Bizkaia y Gipuzkoa los parámetros
+`poblacion_representante` y `direccion_representante`
+no se utilizan al descargar el modelo.
+
+El SDK no determina el territorio de la empresa
+ni valida localmente estas condiciones.
 
 # Flujo completo
 
@@ -141,6 +197,11 @@ TicketBaiWS documenta cuatro datos del representante:
     direccion_representante: 'Calle de ejemplo 1'
 }
 ```
+
+Los cuatro campos no son necesarios en todos los territorios.
+En Bizkaia y Gipuzkoa se utilizan el nombre y NIF del
+representante; la población y dirección del representante
+se ignoran.
 
 Ejemplo completo:
 
@@ -548,9 +609,15 @@ La aplicación no debería depender del texto literal de `msg`.
 
 ## Cuándo puede revocarse
 
-TicketBaiWS indica que la revocación solo está permitida mientras no se hayan realizado envíos en el entorno real utilizando ese documento/certificado.
+TicketBaiWS indica que la revocación solo está permitida
+mientras no se hayan realizado envíos en el entorno real.
 
-Después de realizar envíos reales, el servicio puede rechazar la revocación.
+Después de realizar envíos reales, la revocación no
+está permitida en ninguno de los territorios documentados.
+
+Esta restricción también afecta a las peticiones realizadas
+desde test, puesto que el documento pertenece a la empresa
+y se comparte con producción.
 
 El SDK no intenta determinar localmente si la operación está permitida:
 
@@ -793,24 +860,14 @@ No genera un segundo campo de formulario llamado `filename`.
 
 ## Entorno en POST
 
-Los ejemplos oficiales de subida del documento de
-representación utilizan el entorno de producción:
+La disponibilidad de esta operación en ambos entornos
+ha sido confirmada por Berein e incorporada a
+OpenAPI 1.0.11.
 
-```text
-https://api.ticketbaiws.eus/doc-representante/
-```
+La incidencia DISC-014 se considera resuelta.
 
-Sin embargo, la especificación OpenAPI 1.0.9 no establece
-una restricción específica de servidores para esta operación.
-
-Por ello, el SDK mantiene el entorno configurado en
-`TicketBaiWsClient` y no aplica una restricción local
-exclusiva de producción a este método.
-
-La disponibilidad efectiva de la operación y la validez
-del documento enviado corresponden al servicio TicketBaiWS.
-
-El SDK nunca cambia automáticamente de entorno.
+Consulta [Entornos y documento compartido](#entornos-y-documento-compartido)
+antes de realizar operaciones sobre documentos de empresas reales.
 
 ## DELETE: ejemplo incorrecto
 

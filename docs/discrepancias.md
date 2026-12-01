@@ -1117,6 +1117,43 @@ su disponibilidad no está confirmada.
 Los elementos de errores y avisos se representan
 mediante unknown hasta conocer su estructura.
 
+### DISC-028 — Ámbito territorial de los recursos SII
+
+**Estado:** Pendiente de aclaración por Berein.
+
+Operaciones:
+
+- GET `/sii-envios/`
+- POST `/sii-recibidas/`
+
+La descripción de GET `/sii-envios/` indica que
+en los territorios forales las facturas se declaran
+cuando son aceptadas por TicketBAI.
+
+La descripción de POST `/sii-recibidas/` indica
+que en Araba y Gipuzkoa las facturas emitidas ya
+se declaran mediante TicketBAI y que únicamente
+se envían las facturas recibidas.
+
+Ambas descripciones podrían referirse a empresas
+sujetas a diferentes regímenes o normativas.
+
+Se solicita aclarar:
+
+- En qué casos se generan registros de emitidas
+  SII para empresas de territorios forales.
+- En qué casos solo es necesario utilizar
+  el recurso de facturas recibidas SII.
+- Si GET `/sii-envios/` permite consultar registros
+  correspondientes a todos esos supuestos.
+
+El SDK no selecciona automáticamente el régimen
+fiscal de la empresa ni establece restricciones
+territoriales adicionales.
+
+La documentación de SII advierte de esta
+particularidad hasta recibir una aclaración.
+
 ### Adaptaciones del SDK previstas para 1.2.0
 
 Estas adaptaciones corresponden al SDK y no

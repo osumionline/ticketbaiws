@@ -2,7 +2,7 @@
 
 SDK TypeScript universal para la API REST de TicketBaiWS de Berein.
 
-Permite integrar TicketBAI, Verifactu, FacturaE, la facturación electrónica B2B mediante SPFE, la herramienta de facturación de Berein y las operaciones específicas de BATUZ / LROE Bizkaia mediante una API tipada y orientada a TypeScript.
+Permite integrar TicketBAI, Verifactu, FacturaE, la facturación electrónica B2B mediante SPFE, el Suministro Inmediato de Información (SII), la herramienta de facturación de Berein y las operaciones específicas de BATUZ / LROE Bizkaia mediante una API tipada y orientada a TypeScript.
 
 ## Características
 
@@ -17,6 +17,7 @@ Permite integrar TicketBAI, Verifactu, FacturaE, la facturación electrónica B2
 - Soporte para inyección de `fetch`.
 - Compatible con Node.js moderno y aplicaciones web.
 - Conserva la nomenclatura original de TicketBaiWS en los DTO para facilitar la comparación con su documentación.
+- Cobertura de las 56 operaciones REST y los cinco eventos webhook de OpenAPI 1.0.11.
 
 ## Instalación
 
@@ -75,6 +76,10 @@ client.webhooks
 client.billing
 ├── customers
 └── products
+
+client.sii
+├── issuedInvoices
+└── receivedInvoices
 
 client.spfe
 ├── statuses
@@ -142,6 +147,27 @@ de TicketBaiWS.
 Los estados enviados pueden procesarse de forma
 asíncrona y devolver `result: 'PENDING'`.
 
+### Suministro Inmediato de Información — SII
+
+- Consulta de registros de facturas emitidas.
+- Envío y modificación de facturas recibidas.
+- Consulta de facturas recibidas.
+- Anulación de facturas recibidas.
+- Configuración de SII en empresas.
+- Suscripción al evento webhook `sii_envio`.
+
+```ts
+const response = await client.sii.issuedInvoices.list({
+  estado: 'INCORRECTO',
+  limite: 100,
+});
+
+console.log(response.return);
+```
+
+Las operaciones requieren que la empresa tenga SII activado.
+El SDK no activa automáticamente esta funcionalidad.
+
 ### Verifactu
 
 Gestión del documento de representación:
@@ -150,6 +176,8 @@ Gestión del documento de representación:
 - Subir documento firmado.
 - Recuperar documento almacenado.
 - Revocar documento.
+
+El documento de representación pertenece a la empresa y se comparte entre los entornos de pruebas y producción. Su modificación o revocación desde test puede afectar a los envíos reales.
 
 ### BATUZ / LROE Bizkaia
 
@@ -190,6 +218,7 @@ La documentación completa incluye configuración, respuestas, errores, ejemplos
 - [Productos de la herramienta de facturación](https://github.com/osumionline/ticketbaiws/blob/main/docs/billing/products.md)
 - [Estados SPFE](https://github.com/osumionline/ticketbaiws/blob/main/docs/spfe/statuses.md)
 - [Facturas recibidas SPFE](https://github.com/osumionline/ticketbaiws/blob/main/docs/spfe/received-invoices.md)
+- [Suministro Inmediato de Información (SII)](https://github.com/osumionline/ticketbaiws/blob/main/docs/sii/README.md)
 - [Validaciones AEAT y VIES](https://github.com/osumionline/ticketbaiws/blob/main/docs/validation.md)
 - [Empresas](https://github.com/osumionline/ticketbaiws/blob/main/docs/companies.md)
 - [Licencias](https://github.com/osumionline/ticketbaiws/blob/main/docs/licenses.md)
@@ -212,7 +241,7 @@ Es posible proporcionar una implementación personalizada de `fetch` mediante la
 
 Esta librería es un cliente para la API de TicketBaiWS.
 
-No implementa por sí misma TicketBAI, Verifactu, BATUZ ni las reglas fiscales asociadas a estos sistemas. Las validaciones fiscales y las condiciones de aceptación de los datos corresponden al servicio TicketBaiWS y a las administraciones competentes.
+No implementa por sí misma TicketBAI, Verifactu, BATUZ, SII ni las reglas fiscales asociadas a estos sistemas.
 
 Los modelos del SDK están diseñados para representar el contrato del API sin duplicar innecesariamente sus reglas de negocio o fiscales.
 

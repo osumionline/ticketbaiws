@@ -12,10 +12,14 @@ class TicketBaiWsVerifactuRepresentationResource {
   constructor(private readonly httpClient: TicketBaiWsHttpClient) {}
 
   /**
-   * Gets the representation document template for Verifactu.
+   * Gets the representation document template for Verifactu,
+   * Bizkaia or Gipuzkoa.
    *
    * The generated PDF is returned by TicketBaiWS as a Base64-encoded
    * string.
+   *
+   * Representative details depend on the company's territory
+   * and legal status. This operation is not available in Araba.
    *
    * @param data Optional representative information used to prefill
    * the document.
@@ -35,10 +39,15 @@ class TicketBaiWsVerifactuRepresentationResource {
   }
 
   /**
-   * Uploads a digitally signed Verifactu representation document.
+   * Uploads a digitally signed representation document for
+   * Verifactu, Bizkaia or Gipuzkoa.
    *
    * The document is sent as multipart form data using the provided
-   * `Blob`.
+   * Blob.
+   *
+   * This operation is available in both test and production.
+   * The document belongs to the company and is shared between
+   * environments. Uploading it in test may affect production.
    *
    * @param data Signed PDF and optional filename to upload.
    * @returns The TicketBaiWS document upload response.
@@ -60,9 +69,12 @@ class TicketBaiWsVerifactuRepresentationResource {
   }
 
   /**
-   * Gets the stored Verifactu representation document.
+   * Gets the stored representation document.
    *
    * The document is returned by TicketBaiWS as a Base64-encoded string.
+   *
+   * This operation is available in both test and production.
+   * Both environments access the same company document.
    *
    * @returns The response containing the stored Base64-encoded PDF.
    */
@@ -71,10 +83,14 @@ class TicketBaiWsVerifactuRepresentationResource {
   }
 
   /**
-   * Revokes the stored Verifactu representation document.
+   * Revokes the stored representation document.
    *
-   * TicketBaiWS may reject the operation if the document has already
-   * been used for real submissions.
+   * This operation is available in both test and production.
+   * The document is shared between environments, so revoking it
+   * in test may affect the company's production authorization.
+   *
+   * TicketBaiWS only permits revocation before real submissions
+   * have been made.
    *
    * @returns The TicketBaiWS revocation response.
    */

@@ -7,7 +7,7 @@ Este documento describe el recurso de facturación de `@osumi/ticketbaiws`.
 La API pública se encuentra en:
 
 ```ts
-client.invoices
+client.invoices;
 ```
 
 y permite crear, consultar, listar, completar, anular y reenviar facturas, además de obtener los documentos XML, PDF y FacturaE asociados.
@@ -59,17 +59,17 @@ client.invoices.getFacturaE(...)
 
 Correspondencia con TicketBaiWS:
 
-| Método del SDK | Método HTTP | Recurso TicketBaiWS |
-| --- | --- | --- |
-| `create()` | `POST` | `tbai/` |
-| `completeSimplified()` | `POST` | `tbai-completar/` |
-| `get()` | `GET` | `tbai/` |
-| `list()` | `GET` | `tbai-list/` |
-| `cancel()` | `DELETE` | `tbai/` |
-| `resend()` | `PUT` | `reset-tbai/` |
-| `getXml()` | `GET` | `tbai-xml/` |
-| `getPdf()` | `GET` | `tbai-pdf/` |
-| `getFacturaE()` | `GET` | `facturae/` |
+| Método del SDK         | Método HTTP | Recurso TicketBaiWS |
+| ---------------------- | ----------- | ------------------- |
+| `create()`             | `POST`      | `tbai/`             |
+| `completeSimplified()` | `POST`      | `tbai-completar/`   |
+| `get()`                | `GET`       | `tbai/`             |
+| `list()`               | `GET`       | `tbai-list/`        |
+| `cancel()`             | `DELETE`    | `tbai/`             |
+| `resend()`             | `PUT`       | `reset-tbai/`       |
+| `getXml()`             | `GET`       | `tbai-xml/`         |
+| `getPdf()`             | `GET`       | `tbai-pdf/`         |
+| `getFacturaE()`        | `GET`       | `facturae/`         |
 
 Los métodos GET reciben objetos tipados y el SDK construye los parámetros de la URL. No es necesario construir manualmente query strings.
 
@@ -84,7 +84,7 @@ const response = await client.invoices.create(invoice);
 El argumento es un:
 
 ```ts
-TicketBaiWsCreateInvoiceRequest
+TicketBaiWsCreateInvoiceRequest;
 ```
 
 La operación sirve tanto para TicketBAI como para Verifactu. La administración a la que se dirige el envío depende de la configuración de la empresa y del servicio TicketBaiWS.
@@ -93,44 +93,44 @@ La operación sirve tanto para TicketBAI como para Verifactu. La administración
 
 ```ts
 import {
-    TicketBaiWsClient,
-    type TicketBaiWsCreateInvoiceRequest
+  TicketBaiWsClient,
+  type TicketBaiWsCreateInvoiceRequest,
 } from '@osumi/ticketbaiws';
 
 const client = new TicketBaiWsClient({
-    token: '...',
-    issuerNif: 'B00000011',
-    environment: 'test'
+  token: '...',
+  issuerNif: 'B00000011',
+  environment: 'test',
 });
 
 const invoice: TicketBaiWsCreateInvoiceRequest = {
-    fecha: '17/08/2026',
-    hora: '18:30:00',
+  fecha: '17/08/2026',
+  hora: '18:30:00',
 
-    nif: 'B01000012',
-    simplificada: false,
-    nombre: 'Cliente de ejemplo S.L.',
-    direccion: 'Calle de ejemplo 1',
-    cp: '48001',
+  nif: 'B01000012',
+  simplificada: false,
+  nombre: 'Cliente de ejemplo S.L.',
+  direccion: 'Calle de ejemplo 1',
+  cp: '48001',
 
-    serie: 'A',
-    numero: '2026000123',
+  serie: 'A',
+  numero: '2026000123',
 
-    rectificativa: false,
+  rectificativa: false,
 
-    retencion: 0,
+  retencion: 0,
 
-    lineas: [
-        {
-            descripcion: 'Producto de ejemplo',
-            cantidad: 1,
-            importe_unitario: 100,
-            tipo_iva: 21,
-            tipo_req: 0
-        }
-    ],
+  lineas: [
+    {
+      descripcion: 'Producto de ejemplo',
+      cantidad: 1,
+      importe_unitario: 100,
+      tipo_iva: 21,
+      tipo_req: 0,
+    },
+  ],
 
-    total_factura: 121
+  total_factura: 121,
 };
 
 const response = await client.invoices.create(invoice);
@@ -146,14 +146,14 @@ No recalcula `total_factura`, impuestos, descuentos ni retenciones. La aplicaci�
 
 Campos principales:
 
-| Campo | Tipo SDK | Obligatorio en el tipo | Descripción |
-| --- | --- | --- | --- |
-| `fecha` | `string` | Sí | Fecha de emisión. TicketBaiWS documenta formato `dd/mm/yyyy`. |
-| `hora` | `string` | Sí | Hora de emisión. TicketBaiWS documenta formato `HH:MM:SS`. |
-| `fecha_operacion` | `string` | No | Fecha de la operación cuando proceda. |
-| `simplificada` | `boolean` | Sí | Indica si se trata de una factura simplificada. |
-| `retencion` | `number` | Sí | Importe de retención aplicado. |
-| `total_factura` | `number` | Sí | Importe total de la factura. |
+| Campo             | Tipo SDK  | Obligatorio en el tipo | Descripción                                                   |
+| ----------------- | --------- | ---------------------- | ------------------------------------------------------------- |
+| `fecha`           | `string`  | Sí                     | Fecha de emisión. TicketBaiWS documenta formato `dd/mm/yyyy`. |
+| `hora`            | `string`  | Sí                     | Hora de emisión. TicketBaiWS documenta formato `HH:MM:SS`.    |
+| `fecha_operacion` | `string`  | No                     | Fecha de la operación cuando proceda.                         |
+| `simplificada`    | `boolean` | Sí                     | Indica si se trata de una factura simplificada.               |
+| `retencion`       | `number`  | Sí                     | Importe de retención aplicado.                                |
+| `total_factura`   | `number`  | Sí                     | Importe total de la factura.                                  |
 
 Ejemplo:
 
@@ -176,14 +176,14 @@ El SDK no valida el formato real de fecha/hora ni las reglas fiscales relacionad
 
 Campos:
 
-| Campo | Tipo SDK | Descripción |
-| --- | --- | --- |
-| `nif` | `string` | Identificación fiscal del cliente. |
+| Campo            | Tipo SDK                  | Descripción                                  |
+| ---------------- | ------------------------- | -------------------------------------------- |
+| `nif`            | `string`                  | Identificación fiscal del cliente.           |
 | `tipo_documento` | `TicketBaiWsDocumentType` | Tipo de documento para clientes extranjeros. |
-| `pais_cliente` | `string` | Código ISO-3166 Alpha-2 del país. |
-| `nombre` | `string` | Nombre o razón social. |
-| `direccion` | `string` | Dirección de facturación. |
-| `cp` | `string` | Código postal. |
+| `pais_cliente`   | `string`                  | Código ISO-3166 Alpha-2 del país.            |
+| `nombre`         | `string`                  | Nombre o razón social.                       |
+| `direccion`      | `string`                  | Dirección de facturación.                    |
+| `cp`             | `string`                  | Código postal.                               |
 
 El SDK mantiene estos campos opcionales porque existen casos —especialmente facturas simplificadas— en los que TicketBaiWS no requiere los datos del cliente.
 
@@ -203,12 +203,7 @@ Ejemplo para una factura completa:
 El tipo público:
 
 ```ts
-type TicketBaiWsDocumentType =
-    | '02'
-    | '03'
-    | '04'
-    | '05'
-    | '06';
+type TicketBaiWsDocumentType = '02' | '03' | '04' | '05' | '06';
 ```
 
 representa los códigos publicados por TicketBaiWS.
@@ -254,8 +249,8 @@ El tipo común para estas operaciones es:
 
 ```ts
 interface TicketBaiWsInvoiceReference {
-    readonly serie: string;
-    readonly numero: string;
+  readonly serie: string;
+  readonly numero: string;
 }
 ```
 
@@ -266,63 +261,63 @@ interface TicketBaiWsInvoiceReference {
 La propiedad:
 
 ```ts
-lineas
+lineas;
 ```
 
 es un array de:
 
 ```ts
-TicketBaiWsInvoiceLine
+TicketBaiWsInvoiceLine;
 ```
 
 El modelo público es:
 
 ```ts
 interface TicketBaiWsInvoiceLine {
-    readonly descripcion?: string;
-    readonly cantidad: number;
-    readonly importe_unitario: number;
-    readonly tipo_iva: number;
-    readonly tipo_req: number;
-    readonly descuento?: number;
-    readonly regimen_general?: boolean;
-    readonly epigrafe?: number;
+  readonly descripcion?: string;
+  readonly cantidad: number;
+  readonly importe_unitario: number;
+  readonly tipo_iva: number;
+  readonly tipo_req: number;
+  readonly descuento?: number;
+  readonly regimen_general?: boolean;
+  readonly epigrafe?: number;
 }
 ```
 
 ## Campos de una línea
 
-| Campo | Tipo | Descripción |
-| --- | --- | --- |
-| `descripcion` | `string` | Descripción del concepto. |
-| `cantidad` | `number` | Número de unidades. |
-| `importe_unitario` | `number` | Importe unitario sin IVA. |
-| `tipo_iva` | `number` | Porcentaje de IVA. |
-| `tipo_req` | `number` | Porcentaje de recargo de equivalencia. |
-| `descuento` | `number` | Porcentaje de descuento. |
-| `regimen_general` | `boolean` | Concepto en régimen general cuando se usan determinados modos especiales. |
-| `epigrafe` | `number` | Epígrafe específico de la línea cuando el API lo requiera. |
+| Campo              | Tipo      | Descripción                                                               |
+| ------------------ | --------- | ------------------------------------------------------------------------- |
+| `descripcion`      | `string`  | Descripción del concepto.                                                 |
+| `cantidad`         | `number`  | Número de unidades.                                                       |
+| `importe_unitario` | `number`  | Importe unitario sin IVA.                                                 |
+| `tipo_iva`         | `number`  | Porcentaje de IVA.                                                        |
+| `tipo_req`         | `number`  | Porcentaje de recargo de equivalencia.                                    |
+| `descuento`        | `number`  | Porcentaje de descuento.                                                  |
+| `regimen_general`  | `boolean` | Concepto en régimen general cuando se usan determinados modos especiales. |
+| `epigrafe`         | `number`  | Epígrafe específico de la línea cuando el API lo requiera.                |
 
 Ejemplo:
 
 ```ts
 lineas: [
-    {
-        descripcion: 'Artículo estándar',
-        cantidad: 2,
-        importe_unitario: 50,
-        tipo_iva: 21,
-        tipo_req: 0
-    },
-    {
-        descripcion: 'Artículo con descuento',
-        cantidad: 1,
-        importe_unitario: 40,
-        tipo_iva: 10,
-        tipo_req: 0,
-        descuento: 5
-    }
-]
+  {
+    descripcion: 'Artículo estándar',
+    cantidad: 2,
+    importe_unitario: 50,
+    tipo_iva: 21,
+    tipo_req: 0,
+  },
+  {
+    descripcion: 'Artículo con descuento',
+    cantidad: 1,
+    importe_unitario: 40,
+    tipo_iva: 10,
+    tipo_req: 0,
+    descuento: 5,
+  },
+];
 ```
 
 TicketBaiWS documenta un máximo de 1000 líneas.
@@ -336,36 +331,36 @@ La necesidad y significado fiscal de los campos puede variar por territorio y r�
 Una factura simplificada se indica mediante:
 
 ```ts
-simplificada: true
+simplificada: true;
 ```
 
 En este caso pueden omitirse los datos del cliente en el modelo del SDK:
 
 ```ts
 const response = await client.invoices.create({
-    fecha: '17/08/2026',
-    hora: '18:30:00',
+  fecha: '17/08/2026',
+  hora: '18:30:00',
 
-    simplificada: true,
+  simplificada: true,
 
-    serie: 'S',
-    numero: '2026000456',
+  serie: 'S',
+  numero: '2026000456',
 
-    rectificativa: false,
+  rectificativa: false,
 
-    retencion: 0,
+  retencion: 0,
 
-    lineas: [
-        {
-            descripcion: 'Venta mostrador',
-            cantidad: 1,
-            importe_unitario: 10,
-            tipo_iva: 21,
-            tipo_req: 0
-        }
-    ],
+  lineas: [
+    {
+      descripcion: 'Venta mostrador',
+      cantidad: 1,
+      importe_unitario: 10,
+      tipo_iva: 21,
+      tipo_req: 0,
+    },
+  ],
 
-    total_factura: 12.1
+  total_factura: 12.1,
 });
 ```
 
@@ -378,35 +373,27 @@ No debe interpretarse la opcionalidad del tipo TypeScript como una definición c
 Para crear una rectificativa se utiliza:
 
 ```ts
-rectificativa: true
+rectificativa: true;
 ```
 
 y pueden utilizarse:
 
 ```ts
-clave_rectificativa
-tipo_rectificativa
-rectificadas
+clave_rectificativa;
+tipo_rectificativa;
+rectificadas;
 ```
 
 ## Clave rectificativa
 
 ```ts
-type TicketBaiWsRectificationKey =
-    | 'R1'
-    | 'R2'
-    | 'R3'
-    | 'R4'
-    | 'R5';
+type TicketBaiWsRectificationKey = 'R1' | 'R2' | 'R3' | 'R4' | 'R5';
 ```
 
 ## Tipo rectificativo
 
 ```ts
-type TicketBaiWsRectificationType =
-    | 'S'
-    | 'I'
-    | 'SN';
+type TicketBaiWsRectificationType = 'S' | 'I' | 'SN';
 ```
 
 El SDK conserva los códigos utilizados por TicketBaiWS.
@@ -419,12 +406,12 @@ Cada factura que se rectifica puede representarse mediante:
 
 ```ts
 interface TicketBaiWsRectifiedInvoice {
-    readonly serie: string;
-    readonly numero: string;
-    readonly fecha: string;
-    readonly base?: number;
-    readonly cuota?: number;
-    readonly recargo?: number;
+  readonly serie: string;
+  readonly numero: string;
+  readonly fecha: string;
+  readonly base?: number;
+  readonly cuota?: number;
+  readonly recargo?: number;
 }
 ```
 
@@ -432,41 +419,41 @@ Ejemplo:
 
 ```ts
 const response = await client.invoices.create({
-    fecha: '17/08/2026',
-    hora: '19:00:00',
+  fecha: '17/08/2026',
+  hora: '19:00:00',
 
-    nif: 'B01000012',
-    simplificada: false,
-    nombre: 'Cliente S.L.',
+  nif: 'B01000012',
+  simplificada: false,
+  nombre: 'Cliente S.L.',
 
-    serie: 'R',
-    numero: '2026000010',
+  serie: 'R',
+  numero: '2026000010',
 
-    rectificativa: true,
-    clave_rectificativa: 'R1',
-    tipo_rectificativa: 'I',
+  rectificativa: true,
+  clave_rectificativa: 'R1',
+  tipo_rectificativa: 'I',
 
-    rectificadas: [
-        {
-            serie: 'A',
-            numero: '2026000005',
-            fecha: '10/08/2026'
-        }
-    ],
+  rectificadas: [
+    {
+      serie: 'A',
+      numero: '2026000005',
+      fecha: '10/08/2026',
+    },
+  ],
 
-    retencion: 0,
+  retencion: 0,
 
-    lineas: [
-        {
-            descripcion: 'Regularización',
-            cantidad: 1,
-            importe_unitario: -10,
-            tipo_iva: 21,
-            tipo_req: 0
-        }
-    ],
+  lineas: [
+    {
+      descripcion: 'Regularización',
+      cantidad: 1,
+      importe_unitario: -10,
+      tipo_iva: 21,
+      tipo_req: 0,
+    },
+  ],
 
-    total_factura: -12.1
+  total_factura: -12.1,
 });
 ```
 
@@ -497,9 +484,7 @@ Ejemplo conceptual:
 `tipo_operacion` utiliza:
 
 ```ts
-type TicketBaiWsOperationType =
-    | 'servicios'
-    | 'bienes';
+type TicketBaiWsOperationType = 'servicios' | 'bienes';
 ```
 
 TicketBaiWS documenta `servicios` como comportamiento por defecto si no se especifica.
@@ -527,16 +512,16 @@ readonly sincrono?: boolean;
 
 ```ts
 type TicketBaiWsExemptionCause =
-    | 'E1'
-    | 'E2'
-    | 'E3'
-    | 'E4'
-    | 'E5'
-    | 'E6'
-    | 'RL'
-    | 'OT'
-    | 'IE'
-    | 'VT';
+  | 'E1'
+  | 'E2'
+  | 'E3'
+  | 'E4'
+  | 'E5'
+  | 'E6'
+  | 'RL'
+  | 'OT'
+  | 'IE'
+  | 'VT';
 ```
 
 El SDK conserva únicamente los códigos.
@@ -546,10 +531,7 @@ La elección de una causa concreta depende de las circunstancias fiscales de la 
 ## Emisión por terceros
 
 ```ts
-type TicketBaiWsThirdPartyIssue =
-    | 'N'
-    | 'T'
-    | 'D';
+type TicketBaiWsThirdPartyIssue = 'N' | 'T' | 'D';
 ```
 
 Los códigos siguen directamente el contrato de TicketBaiWS.
@@ -580,33 +562,33 @@ Ejemplo:
 
 ```ts
 await client.invoices.create({
-    fecha: '17/08/2026',
-    hora: '18:30:00',
+  fecha: '17/08/2026',
+  hora: '18:30:00',
 
-    nif: 'B01000012',
-    simplificada: false,
-    nombre: 'Cliente corregido S.L.',
+  nif: 'B01000012',
+  simplificada: false,
+  nombre: 'Cliente corregido S.L.',
 
-    serie: 'A',
-    numero: '2026000123',
+  serie: 'A',
+  numero: '2026000123',
 
-    rectificativa: false,
+  rectificativa: false,
 
-    retencion: 0,
+  retencion: 0,
 
-    lineas: [
-        {
-            descripcion: 'Producto',
-            cantidad: 1,
-            importe_unitario: 100,
-            tipo_iva: 21,
-            tipo_req: 0
-        }
-    ],
+  lineas: [
+    {
+      descripcion: 'Producto',
+      cantidad: 1,
+      importe_unitario: 100,
+      tipo_iva: 21,
+      tipo_req: 0,
+    },
+  ],
 
-    total_factura: 121,
+  total_factura: 121,
 
-    zuzendu: true
+  zuzendu: true,
 });
 ```
 
@@ -623,7 +605,7 @@ TicketBaiWS realiza por defecto los envíos TicketBAI de forma asíncrona.
 Esto significa que `client.invoices.create()` puede devolver una respuesta válida con:
 
 ```ts
-result: 'PENDING'
+result: 'PENDING';
 ```
 
 antes de que la diputación haya terminado de procesar el envío.
@@ -632,32 +614,32 @@ Ejemplo:
 
 ```ts
 const response = await client.invoices.create({
-    fecha: '28/08/2026',
-    hora: '14:30:00',
+  fecha: '28/08/2026',
+  hora: '14:30:00',
 
-    simplificada: true,
+  simplificada: true,
 
-    serie: 'TPV01',
-    numero: '000123',
+  serie: 'TPV01',
+  numero: '000123',
 
-    rectificativa: false,
-    retencion: 0,
+  rectificativa: false,
+  retencion: 0,
 
-    lineas: [
-        {
-            descripcion: 'Venta mostrador',
-            cantidad: 1,
-            importe_unitario: 10,
-            tipo_iva: 21,
-            tipo_req: 0
-        }
-    ],
+  lineas: [
+    {
+      descripcion: 'Venta mostrador',
+      cantidad: 1,
+      importe_unitario: 10,
+      tipo_iva: 21,
+      tipo_req: 0,
+    },
+  ],
 
-    total_factura: 12.1
+  total_factura: 12.1,
 });
 
 if (response.result === 'PENDING') {
-    console.log('Procesamiento remoto pendiente');
+  console.log('Procesamiento remoto pendiente');
 }
 ```
 
@@ -672,6 +654,24 @@ URL de verificación
 ```
 
 Estos datos se generan antes del envío remoto y pueden utilizarse para generar o imprimir el documento fiscal.
+
+## Empresas con SII activado
+
+TicketBaiWS puede gestionar automáticamente la declaración
+en SII de las facturas creadas mediante `client.invoices.create()`,
+según la configuración de la empresa.
+
+Para empresas de territorio común, la activación del SII
+sustituye el envío a Verifactu por la declaración mediante SII,
+para las facturas expedidas desde la fecha de activación.
+
+El seguimiento de los registros correspondientes se realiza
+mediante `client.sii.issuedInvoices.list()`.
+
+El SDK no modifica el proceso de creación de facturas ni
+selecciona automáticamente el régimen fiscal.
+
+Consulta [SII — Facturas emitidas](sii/issued-invoices.md).
 
 ## Evolución posterior del estado
 
@@ -702,13 +702,12 @@ Ejemplo:
 const created = await client.invoices.create(invoice);
 
 if (created.result === 'PENDING') {
-    const current =
-        await client.invoices.get({
-            serie: invoice.serie,
-            numero: invoice.numero
-        });
+  const current = await client.invoices.get({
+    serie: invoice.serie,
+    numero: invoice.numero,
+  });
 
-    console.log(current.return.status);
+  console.log(current.return.status);
 }
 ```
 
@@ -726,8 +725,8 @@ Para solicitar procesamiento síncrono:
 
 ```ts
 await client.invoices.create({
-    // resto de datos de la factura...
-    sincrono: true
+  // resto de datos de la factura...
+  sincrono: true,
 });
 ```
 
@@ -735,8 +734,8 @@ Para solicitar explícitamente el comportamiento contrario:
 
 ```ts
 await client.invoices.create({
-    // resto de datos de la factura...
-    sincrono: false
+  // resto de datos de la factura...
+  sincrono: false,
 });
 ```
 
@@ -744,7 +743,7 @@ Si se omite:
 
 ```ts
 await client.invoices.create({
-    // sin propiedad sincrono
+  // sin propiedad sincrono
 });
 ```
 
@@ -759,13 +758,13 @@ TicketBaiWS recomienda el modo asíncrono para funcionamiento normal porque perm
 `create()` devuelve:
 
 ```ts
-TicketBaiWsCreateInvoiceResponse
+TicketBaiWsCreateInvoiceResponse;
 ```
 
 Su `result` está tipado como:
 
 ```ts
-'OK' | 'PENDING'
+'OK' | 'PENDING';
 ```
 
 Ambos valores representan respuestas válidas del método de creación.
@@ -776,17 +775,17 @@ El `return` es una unión:
 
 ```ts
 type TicketBaiWsCreateInvoiceResult =
-    | TicketBaiWsTicketBaiInvoiceResult
-    | TicketBaiWsVerifactuInvoiceResult;
+  | TicketBaiWsTicketBaiInvoiceResult
+  | TicketBaiWsVerifactuInvoiceResult;
 ```
 
 ## TicketBAI
 
 ```ts
 interface TicketBaiWsTicketBaiInvoiceResult {
-    readonly huella_tbai: string;
-    readonly qr: string;
-    readonly url: string;
+  readonly huella_tbai: string;
+  readonly qr: string;
+  readonly url: string;
 }
 ```
 
@@ -826,9 +825,9 @@ La huella, el QR y la URL pueden utilizarse aunque el procesamiento remoto siga 
 
 ```ts
 interface TicketBaiWsVerifactuInvoiceResult {
-    readonly huella: string;
-    readonly qr: string;
-    readonly url: string;
+  readonly huella: string;
+  readonly qr: string;
+  readonly url: string;
 }
 ```
 
@@ -861,10 +860,9 @@ Si el consumidor necesita distinguirlos puede hacerlo comprobando la propiedad:
 const response = await client.invoices.create(invoice);
 
 if ('huella_tbai' in response.return) {
-    console.log('TicketBAI:', response.return.huella_tbai);
-}
-else {
-    console.log('Verifactu:', response.return.huella);
+  console.log('TicketBAI:', response.return.huella_tbai);
+} else {
+  console.log('Verifactu:', response.return.huella);
 }
 ```
 
@@ -879,7 +877,7 @@ client.invoices.completeSimplified(...)
 utiliza:
 
 ```ts
-TicketBaiWsCompleteInvoiceRequest
+TicketBaiWsCompleteInvoiceRequest;
 ```
 
 y permite agrupar una o varias facturas simplificadas en una factura completa.
@@ -888,62 +886,74 @@ y permite agrupar una o varias facturas simplificadas en una factura completa.
 
 ```ts
 interface TicketBaiWsSimplifiedInvoiceReference {
-    readonly serie: string;
-    readonly numero: string;
-    readonly fecha: string;
+  readonly serie: string;
+  readonly numero: string;
+  readonly fecha: string;
 }
 
 interface TicketBaiWsCompleteInvoiceRequest {
-    readonly fecha: string;
-    readonly hora: string;
+  readonly fecha: string;
+  readonly hora: string;
 
-    readonly nif: string;
-    readonly pais_cliente?: string;
-    readonly nombre: string;
-    readonly direccion: string;
-    readonly cp: string;
+  readonly nif: string;
+  readonly pais_cliente?: string;
+  readonly nombre: string;
+  readonly direccion: string;
+  readonly cp: string;
+  readonly poblacion?: string;
+  readonly provincia?: string;
 
-    readonly serie: string;
-    readonly numero: string;
+  readonly serie: string;
+  readonly numero: string;
 
-    readonly simplificadas:
-        readonly TicketBaiWsSimplifiedInvoiceReference[];
+  readonly simplificadas: readonly TicketBaiWsSimplifiedInvoiceReference[];
 
-    readonly intracomunitaria?: boolean;
-    readonly exportacion?: boolean;
+  readonly intracomunitaria?: boolean;
+  readonly exportacion?: boolean;
 }
 ```
 
 ## Ejemplo
 
 ```ts
-const response =
-    await client.invoices.completeSimplified({
-        fecha: '17/08/2026',
-        hora: '19:30:00',
+const response = await client.invoices.completeSimplified({
+  fecha: '17/08/2026',
+  hora: '19:30:00',
 
-        nif: 'B01000012',
-        nombre: 'Cliente de ejemplo S.L.',
-        direccion: 'Calle de ejemplo 1',
-        cp: '48001',
+  nif: 'B01000012',
+  nombre: 'Cliente de ejemplo S.L.',
+  direccion: 'Calle de ejemplo 1',
+  cp: '48001',
+  poblacion: 'Bilbao',
+  provincia: 'Bizkaia',
 
-        serie: 'A',
-        numero: '2026001000',
+  serie: 'A',
+  numero: '2026001000',
 
-        simplificadas: [
-            {
-                serie: 'S',
-                numero: '2026000010',
-                fecha: '15/08/2026'
-            },
-            {
-                serie: 'S',
-                numero: '2026000011',
-                fecha: '15/08/2026'
-            }
-        ]
-    });
+  simplificadas: [
+    {
+      serie: 'S',
+      numero: '2026000010',
+      fecha: '15/08/2026',
+    },
+    {
+      serie: 'S',
+      numero: '2026000011',
+      fecha: '15/08/2026',
+    },
+  ],
+});
 ```
+
+Desde la versión 1.2.0, el modelo admite también `poblacion`
+y `provincia`.
+
+Ambos campos son opcionales para TicketBAI y Verifactu,
+pero la especificación indica que son obligatorios para
+las facturas B2B de clientes españoles enviadas a SPFE.
+
+El SDK conserva ambos campos como opcionales y delega
+en TicketBaiWS la validación de estas condiciones.
 
 La nueva factura completa tiene su propia serie y número.
 
@@ -954,17 +964,15 @@ TicketBaiWS documenta esta operación como conversión/sustitución de facturas 
 La respuesta utiliza actualmente el formato TicketBAI:
 
 ```ts
-TicketBaiWsSuccessResponse<
-    TicketBaiWsTicketBaiInvoiceResult
->
+TicketBaiWsSuccessResponse<TicketBaiWsTicketBaiInvoiceResult>;
 ```
 
 por tanto:
 
 ```ts
-response.return.huella_tbai
-response.return.qr
-response.return.url
+response.return.huella_tbai;
+response.return.qr;
+response.return.url;
 ```
 
 ---
@@ -973,15 +981,15 @@ response.return.url
 
 ```ts
 const response = await client.invoices.get({
-    serie: 'A',
-    numero: '2026000123'
+  serie: 'A',
+  numero: '2026000123',
 });
 ```
 
 El argumento utiliza:
 
 ```ts
-TicketBaiWsInvoiceReference
+TicketBaiWsInvoiceReference;
 ```
 
 El SDK genera una petición GET con query string:
@@ -997,16 +1005,13 @@ No envía un body JSON en la petición GET.
 La consulta añade:
 
 ```ts
-status
+status;
 ```
 
 con uno de estos valores:
 
 ```ts
-type TicketBaiWsInvoiceStatus =
-    | 'OK'
-    | 'PENDING'
-    | 'ERROR';
+type TicketBaiWsInvoiceStatus = 'OK' | 'PENDING' | 'ERROR';
 ```
 
 La respuesta puede ser TicketBAI:
@@ -1034,11 +1039,11 @@ o Verifactu:
 Tipos públicos:
 
 ```ts
-TicketBaiWsGetInvoiceResponse
-TicketBaiWsGetInvoiceResult
-TicketBaiWsTicketBaiInvoiceStatusResult
-TicketBaiWsVerifactuInvoiceStatusResult
-TicketBaiWsInvoiceStatus
+TicketBaiWsGetInvoiceResponse;
+TicketBaiWsGetInvoiceResult;
+TicketBaiWsTicketBaiInvoiceStatusResult;
+TicketBaiWsVerifactuInvoiceStatusResult;
+TicketBaiWsInvoiceStatus;
 ```
 
 ---
@@ -1047,8 +1052,8 @@ TicketBaiWsInvoiceStatus
 
 ```ts
 const response = await client.invoices.list({
-    fecha_inicio: '01/08/2026',
-    fecha_fin: '31/08/2026'
+  fecha_inicio: '01/08/2026',
+  fecha_fin: '31/08/2026',
 });
 ```
 
@@ -1056,39 +1061,39 @@ El request es:
 
 ```ts
 interface TicketBaiWsListInvoicesRequest {
-    readonly fecha_inicio: string;
-    readonly fecha_fin: string;
-    readonly serie?: string;
-    readonly pagina?: number;
-    readonly json_orig?: boolean;
-    readonly xml_request?: boolean;
-    readonly pedido?: boolean;
+  readonly fecha_inicio: string;
+  readonly fecha_fin: string;
+  readonly serie?: string;
+  readonly pagina?: number;
+  readonly json_orig?: boolean;
+  readonly xml_request?: boolean;
+  readonly pedido?: boolean;
 }
 ```
 
 ## Filtros
 
-| Campo | Tipo | Descripción |
-| --- | --- | --- |
-| `fecha_inicio` | `string` | Fecha inicial del rango. |
-| `fecha_fin` | `string` | Fecha final del rango. |
-| `serie` | `string` | Limita el resultado a una serie. |
-| `pagina` | `number` | Página del listado. |
-| `json_orig` | `boolean` | Solicita incluir el JSON original cuando TicketBaiWS lo proporcione. |
-| `xml_request` | `boolean` | Solicita incluir el XML de envío cuando TicketBaiWS lo proporcione. |
-| `pedido` | `boolean` | Solicita incluir información de pedido cuando proceda. |
+| Campo          | Tipo      | Descripción                                                          |
+| -------------- | --------- | -------------------------------------------------------------------- |
+| `fecha_inicio` | `string`  | Fecha inicial del rango.                                             |
+| `fecha_fin`    | `string`  | Fecha final del rango.                                               |
+| `serie`        | `string`  | Limita el resultado a una serie.                                     |
+| `pagina`       | `number`  | Página del listado.                                                  |
+| `json_orig`    | `boolean` | Solicita incluir el JSON original cuando TicketBaiWS lo proporcione. |
+| `xml_request`  | `boolean` | Solicita incluir el XML de envío cuando TicketBaiWS lo proporcione.  |
+| `pedido`       | `boolean` | Solicita incluir información de pedido cuando proceda.               |
 
 Ejemplo:
 
 ```ts
 const response = await client.invoices.list({
-    fecha_inicio: '01/08/2026',
-    fecha_fin: '31/08/2026',
-    serie: 'A',
-    pagina: 1,
-    json_orig: true,
-    xml_request: false,
-    pedido: false
+  fecha_inicio: '01/08/2026',
+  fecha_fin: '31/08/2026',
+  serie: 'A',
+  pagina: 1,
+  json_orig: true,
+  xml_request: false,
+  pedido: false,
 });
 ```
 
@@ -1101,9 +1106,9 @@ TicketBaiWS limita el listado a 250 resultados por página.
 Además del sobre normal:
 
 ```ts
-result
-return
-msg
+result;
+return;
+msg;
 ```
 
 la respuesta contiene:
@@ -1118,19 +1123,15 @@ Ejemplo:
 
 ```ts
 const response = await client.invoices.list({
-    fecha_inicio: '01/01/2026',
-    fecha_fin: '31/12/2026',
-    pagina: 1
+  fecha_inicio: '01/01/2026',
+  fecha_fin: '31/12/2026',
+  pagina: 1,
 });
 
 console.log(response.count);
 
 for (const invoice of response.return) {
-    console.log(
-        invoice.serie,
-        invoice.numero,
-        invoice.status
-    );
+  console.log(invoice.serie, invoice.numero, invoice.status);
 }
 ```
 
@@ -1140,16 +1141,16 @@ Los campos conocidos son:
 
 ```ts
 interface TicketBaiWsInvoiceListItem {
-    readonly status: 'OK' | 'PENDING' | 'ERROR';
-    readonly serie: string;
-    readonly numero: string;
-    readonly fecha: string;
-    readonly fecha_factura: string;
-    readonly nif: string;
-    readonly importe: number;
-    readonly zuzendu: boolean;
+  readonly status: 'OK' | 'PENDING' | 'ERROR';
+  readonly serie: string;
+  readonly numero: string;
+  readonly fecha: string;
+  readonly fecha_factura: string;
+  readonly nif: string;
+  readonly importe: number;
+  readonly zuzendu: boolean;
 
-    readonly [key: string]: unknown;
+  readonly [key: string]: unknown;
 }
 ```
 
@@ -1169,24 +1170,24 @@ Si se activan opciones como `json_orig`, `xml_request` o `pedido`, TicketBaiWS p
 
 ```ts
 const response = await client.invoices.cancel({
-    serie: 'A',
-    numero: '2026000123'
+  serie: 'A',
+  numero: '2026000123',
 });
 ```
 
 También puede indicarse:
 
 ```ts
-fecha
+fecha;
 ```
 
 cuando sea necesario identificar la emisión concreta:
 
 ```ts
 await client.invoices.cancel({
-    serie: 'A',
-    numero: '2026000123',
-    fecha: '17/08/2026'
+  serie: 'A',
+  numero: '2026000123',
+  fecha: '17/08/2026',
 });
 ```
 
@@ -1194,9 +1195,9 @@ Modelo:
 
 ```ts
 interface TicketBaiWsCancelInvoiceRequest {
-    readonly serie: string;
-    readonly numero: string;
-    readonly fecha?: string;
+  readonly serie: string;
+  readonly numero: string;
+  readonly fecha?: string;
 }
 ```
 
@@ -1215,8 +1216,7 @@ con el objeto como JSON.
 El contenido concreto de `return` no está modelado con campos fiscales específicos:
 
 ```ts
-type TicketBaiWsInvoiceActionResult =
-    Readonly<Record<string, unknown>>;
+type TicketBaiWsInvoiceActionResult = Readonly<Record<string, unknown>>;
 ```
 
 Esto permite conservar la respuesta del servicio sin asumir campos que TicketBaiWS no mantiene como contrato estable para esta acción.
@@ -1227,8 +1227,8 @@ Esto permite conservar la respuesta del servicio sin asumir campos que TicketBai
 
 ```ts
 const response = await client.invoices.resend({
-    serie: 'A',
-    numero: '2026000123'
+  serie: 'A',
+  numero: '2026000123',
 });
 ```
 
@@ -1243,15 +1243,15 @@ y está pensada para volver a poner en proceso un envío que previamente haya qu
 El request utiliza de nuevo:
 
 ```ts
-TicketBaiWsInvoiceReference
+TicketBaiWsInvoiceReference;
 ```
 
 Ejemplo:
 
 ```ts
 await client.invoices.resend({
-    serie: 'A',
-    numero: '2026000123'
+  serie: 'A',
+  numero: '2026000123',
 });
 ```
 
@@ -1260,13 +1260,13 @@ TicketBaiWS muestra como mensaje de éxito un cambio del estado a `PENDING`.
 El SDK conserva el resultado como:
 
 ```ts
-TicketBaiWsResendInvoiceResponse
+TicketBaiWsResendInvoiceResponse;
 ```
 
 cuyo `return` es un:
 
 ```ts
-Readonly<Record<string, unknown>>
+Readonly<Record<string, unknown>>;
 ```
 
 No se debe asumir que `resend()` recrea o modifica los datos de la factura. Su función es solicitar el reenvío del registro ya existente.
@@ -1277,8 +1277,8 @@ No se debe asumir que `resend()` recrea o modifica los datos de la factura. Su f
 
 ```ts
 const response = await client.invoices.getXml({
-    serie: 'A',
-    numero: '2026000123'
+  serie: 'A',
+  numero: '2026000123',
 });
 ```
 
@@ -1294,8 +1294,8 @@ mediante query string.
 
 ```ts
 interface TicketBaiWsInvoiceXmlResult {
-    readonly xml_request: string;
-    readonly xml_response: string;
+  readonly xml_request: string;
+  readonly xml_response: string;
 }
 ```
 
@@ -1303,8 +1303,8 @@ Por tanto:
 
 ```ts
 const response = await client.invoices.getXml({
-    serie: 'A',
-    numero: '2026000123'
+  serie: 'A',
+  numero: '2026000123',
 });
 
 console.log(response.return.xml_request);
@@ -1321,8 +1321,8 @@ El SDK no analiza los XML ni los convierte a objetos JavaScript.
 
 ```ts
 const response = await client.invoices.getPdf({
-    serie: 'A',
-    numero: '2026000123'
+  serie: 'A',
+  numero: '2026000123',
 });
 ```
 
@@ -1335,13 +1335,13 @@ GET /tbai-pdf/
 La respuesta es:
 
 ```ts
-TicketBaiWsSuccessResponse<string>
+TicketBaiWsSuccessResponse<string>;
 ```
 
 donde:
 
 ```ts
-response.return
+response.return;
 ```
 
 contiene el PDF codificado en Base64.
@@ -1350,8 +1350,8 @@ Ejemplo:
 
 ```ts
 const response = await client.invoices.getPdf({
-    serie: 'A',
-    numero: '2026000123'
+  serie: 'A',
+  numero: '2026000123',
 });
 
 const pdfBase64 = response.return;
@@ -1366,17 +1366,11 @@ Esta decisión mantiene la librería universal. Cada consumidor puede realizar l
 ```ts
 const binary = atob(pdfBase64);
 
-const bytes = Uint8Array.from(
-    binary,
-    char => char.charCodeAt(0)
-);
+const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
 
-const blob = new Blob(
-    [bytes],
-    {
-        type: 'application/pdf'
-    }
-);
+const blob = new Blob([bytes], {
+  type: 'application/pdf',
+});
 ```
 
 Este código es solo un ejemplo de consumo. No forma parte del SDK.
@@ -1391,14 +1385,14 @@ Esta operación solo está disponible en producción. Utiliza un cliente configu
 import { TicketBaiWsClient } from '@osumi/ticketbaiws';
 
 const client = new TicketBaiWsClient({
-    token: companyProductionToken,
-    issuerNif: companyNif,
-    environment: 'production',
+  token: companyProductionToken,
+  issuerNif: companyNif,
+  environment: 'production',
 });
 
 const response = await client.invoices.getFacturaE({
-    serie: 'A',
-    numero: '2026000123'
+  serie: 'A',
+  numero: '2026000123',
 });
 ```
 
@@ -1411,13 +1405,13 @@ GET /facturae/
 y devuelve el documento como Base64:
 
 ```ts
-TicketBaiWsFacturaEResponse
+TicketBaiWsFacturaEResponse;
 ```
 
 equivalente a:
 
 ```ts
-TicketBaiWsSuccessResponse<string>
+TicketBaiWsSuccessResponse<string>;
 ```
 
 ## Parámetros opcionales DIR3
@@ -1426,11 +1420,11 @@ El request es:
 
 ```ts
 interface TicketBaiWsFacturaERequest {
-    readonly serie: string;
-    readonly numero: string;
-    readonly cod_organo_gestor?: string;
-    readonly cod_unidad_tramitadora?: string;
-    readonly cod_oficina_contable?: string;
+  readonly serie: string;
+  readonly numero: string;
+  readonly cod_organo_gestor?: string;
+  readonly cod_unidad_tramitadora?: string;
+  readonly cod_oficina_contable?: string;
 }
 ```
 
@@ -1438,12 +1432,12 @@ Ejemplo:
 
 ```ts
 const response = await client.invoices.getFacturaE({
-    serie: 'A',
-    numero: '2026000123',
+  serie: 'A',
+  numero: '2026000123',
 
-    cod_organo_gestor: 'A01021700',
-    cod_unidad_tramitadora: 'A01021700',
-    cod_oficina_contable: 'A01021700'
+  cod_organo_gestor: 'A01021700',
+  cod_unidad_tramitadora: 'A01021700',
+  cod_oficina_contable: 'A01021700',
 });
 
 const facturaEBase64 = response.return;
@@ -1463,41 +1457,41 @@ Los principales tipos de facturación se importan desde el entry point del paque
 
 ```ts
 import type {
-    TicketBaiWsCancelInvoiceRequest,
-    TicketBaiWsCancelInvoiceResponse,
-    TicketBaiWsCompleteInvoiceRequest,
-    TicketBaiWsCompleteInvoiceResponse,
-    TicketBaiWsCreateInvoiceRequest,
-    TicketBaiWsCreateInvoiceResponse,
-    TicketBaiWsCreateInvoiceResult,
-    TicketBaiWsNonErrorResponse,
-    TicketBaiWsPendingResponse,
-    TicketBaiWsDocumentType,
-    TicketBaiWsExemptionCause,
-    TicketBaiWsFacturaERequest,
-    TicketBaiWsFacturaEResponse,
-    TicketBaiWsGetInvoiceResponse,
-    TicketBaiWsGetInvoiceResult,
-    TicketBaiWsInvoiceLine,
-    TicketBaiWsInvoiceListItem,
-    TicketBaiWsInvoicePdfResponse,
-    TicketBaiWsInvoiceReference,
-    TicketBaiWsInvoiceStatus,
-    TicketBaiWsInvoiceXmlResponse,
-    TicketBaiWsInvoiceXmlResult,
-    TicketBaiWsListInvoicesRequest,
-    TicketBaiWsListInvoicesResponse,
-    TicketBaiWsOperationType,
-    TicketBaiWsRectificationKey,
-    TicketBaiWsRectificationType,
-    TicketBaiWsRectifiedInvoice,
-    TicketBaiWsResendInvoiceResponse,
-    TicketBaiWsSimplifiedInvoiceReference,
-    TicketBaiWsThirdPartyIssue,
-    TicketBaiWsTicketBaiInvoiceResult,
-    TicketBaiWsTicketBaiInvoiceStatusResult,
-    TicketBaiWsVerifactuInvoiceResult,
-    TicketBaiWsVerifactuInvoiceStatusResult
+  TicketBaiWsCancelInvoiceRequest,
+  TicketBaiWsCancelInvoiceResponse,
+  TicketBaiWsCompleteInvoiceRequest,
+  TicketBaiWsCompleteInvoiceResponse,
+  TicketBaiWsCreateInvoiceRequest,
+  TicketBaiWsCreateInvoiceResponse,
+  TicketBaiWsCreateInvoiceResult,
+  TicketBaiWsNonErrorResponse,
+  TicketBaiWsPendingResponse,
+  TicketBaiWsDocumentType,
+  TicketBaiWsExemptionCause,
+  TicketBaiWsFacturaERequest,
+  TicketBaiWsFacturaEResponse,
+  TicketBaiWsGetInvoiceResponse,
+  TicketBaiWsGetInvoiceResult,
+  TicketBaiWsInvoiceLine,
+  TicketBaiWsInvoiceListItem,
+  TicketBaiWsInvoicePdfResponse,
+  TicketBaiWsInvoiceReference,
+  TicketBaiWsInvoiceStatus,
+  TicketBaiWsInvoiceXmlResponse,
+  TicketBaiWsInvoiceXmlResult,
+  TicketBaiWsListInvoicesRequest,
+  TicketBaiWsListInvoicesResponse,
+  TicketBaiWsOperationType,
+  TicketBaiWsRectificationKey,
+  TicketBaiWsRectificationType,
+  TicketBaiWsRectifiedInvoice,
+  TicketBaiWsResendInvoiceResponse,
+  TicketBaiWsSimplifiedInvoiceReference,
+  TicketBaiWsThirdPartyIssue,
+  TicketBaiWsTicketBaiInvoiceResult,
+  TicketBaiWsTicketBaiInvoiceStatusResult,
+  TicketBaiWsVerifactuInvoiceResult,
+  TicketBaiWsVerifactuInvoiceStatusResult,
 } from '@osumi/ticketbaiws';
 ```
 
@@ -1528,36 +1522,23 @@ TicketBaiWsResponseError
 Ejemplo:
 
 ```ts
-import {
-    TicketBaiWsApiError,
-    TicketBaiWsHttpError
-} from '@osumi/ticketbaiws';
+import { TicketBaiWsApiError, TicketBaiWsHttpError } from '@osumi/ticketbaiws';
 
 try {
-    const response = await client.invoices.get({
-        serie: 'A',
-        numero: '2026000123'
-    });
+  const response = await client.invoices.get({
+    serie: 'A',
+    numero: '2026000123',
+  });
 
-    console.log(response.return);
-}
-catch (error: unknown) {
-    if (error instanceof TicketBaiWsApiError) {
-        console.error(
-            'TicketBaiWS rechazó la operación:',
-            error.apiResponse
-        );
-    }
-    else if (error instanceof TicketBaiWsHttpError) {
-        console.error(
-            'Error HTTP:',
-            error.status,
-            error.responseBody
-        );
-    }
-    else {
-        throw error;
-    }
+  console.log(response.return);
+} catch (error: unknown) {
+  if (error instanceof TicketBaiWsApiError) {
+    console.error('TicketBaiWS rechazó la operación:', error.apiResponse);
+  } else if (error instanceof TicketBaiWsHttpError) {
+    console.error('Error HTTP:', error.status, error.responseBody);
+  } else {
+    throw error;
+  }
 }
 ```
 
