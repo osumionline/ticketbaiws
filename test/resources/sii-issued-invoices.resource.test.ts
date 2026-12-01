@@ -17,6 +17,7 @@ const RECORD: TicketBaiWsSiiIssuedInvoiceRecord = {
   fecha_emision: '24/11/2026',
   periodo: '2026-11',
   libro: 'emitidas',
+  territorio: 'AEAT',
   operacion: 'alta',
   estado: 'CORRECTO',
   csv: 'EXAMPLE-CSV',
@@ -144,7 +145,7 @@ describe.each([
       const pendingRecord: TicketBaiWsSiiIssuedInvoiceRecord = {
         ...RECORD,
         estado: 'PENDIENTE',
-        csv: null,
+        csv: '',
         fecha_envio: null,
         intentos: 0,
         additional_field: 'example',
@@ -161,7 +162,7 @@ describe.each([
       });
 
       expect(response.return[0]).toEqual(pendingRecord);
-      expect(response.return[0]?.csv).toBeNull();
+      expect(response.return[0]?.csv).toBe('');
       expect(response.return[0]?.fecha_envio).toBeNull();
       expect(response.return[0]?.intentos).toBe(0);
       expect(response.return[0]?.['additional_field']).toBe('example');

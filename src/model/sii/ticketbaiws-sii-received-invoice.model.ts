@@ -6,34 +6,47 @@ import type { TicketBaiWsListSiiIssuedInvoicesRequest } from './ticketbaiws-sii-
 import type { TicketBaiWsSiiRecord } from './ticketbaiws-sii-record.model.js';
 import type {
   TicketBaiWsSiiDocumentType,
+  TicketBaiWsSiiError,
   TicketBaiWsSiiExpenseType,
+  TicketBaiWsSiiMutationOperation,
   TicketBaiWsSiiMutationResult,
   TicketBaiWsSiiRectificationType,
   TicketBaiWsSiiStatus,
+  TicketBaiWsSiiWarning,
 } from './ticketbaiws-sii.types.js';
 
 /**
- * Tax base of an SII received invoice.
+ * Amount fields accepted for an SII received invoice base.
  *
- * OpenAPI 1.0.11 does not declare any required
- * properties for individual tax bases.
+ * At least one of base_imponible or importe is required.
+ * Both may be provided.
  *
- * The actual field requirements remain subject
- * to the applicable tax rules.
+ * TicketBaiWS uses importe when base_imponible is omitted.
+ * The SDK does not transform either field.
  */
-interface TicketBaiWsSiiReceivedInvoiceBase {
-  /**
-   * Taxable amount.
-   */
-  readonly base_imponible?: number;
+type TicketBaiWsSiiReceivedInvoiceBaseAmount =
+  | {
+      readonly base_imponible: number;
+      readonly importe?: number;
+    }
+  | {
+      readonly importe: number;
+      readonly base_imponible?: number;
+    };
 
+/**
+ * Fields shared by the SII tax base variants.
+ */
+interface TicketBaiWsSiiReceivedInvoiceBaseFields {
   /**
    * VAT rate.
    */
-  readonly tipo_iva?: number;
+  readonly tipo_iva: number;
 
   /**
    * Equivalence surcharge rate.
+   *
+   * Unlike LROE received invoices, this field is optional.
    */
   readonly tipo_req?: number;
 
@@ -54,12 +67,19 @@ interface TicketBaiWsSiiReceivedInvoiceBase {
 }
 
 /**
- * Received invoice submitted to the SII.
+ * Tax base of an SII received invoice.
  *
- * The same model is used for new invoices and
- * modifications of existing invoices.
+ * Requires a VAT rate and at least one amount field.
  */
-interface TicketBaiWsSiiReceivedInvoice {
+type TicketBaiWsSiiReceivedInvoiceBase =
+  TicketBaiWsSiiReceivedInvoiceBaseFields &
+    TicketBaiWsSiiReceivedInvoiceBaseAmount;
+
+/**
+ * Fields shared by received invoice submissions
+ * and modifications in the SII.
+ */
+interface TicketBaiWsSiiReceivedInvoiceFields {
   /**
    * Invoice issue date in dd/mm/yyyy format.
    */
@@ -118,7 +138,7 @@ interface TicketBaiWsSiiReceivedInvoice {
   /**
    * Invoice tax bases.
    *
-   * TicketBaiWS documents a maximum of 12 entries.
+   * TicketBaiWS requires between 1 and 12 entries.
    */
   readonly bases: readonly TicketBaiWsSiiReceivedInvoiceBase[];
 
@@ -150,19 +170,9 @@ interface TicketBaiWsSiiReceivedInvoice {
   readonly regimen_iva?: string;
 
   /**
-   * Whether this is a rectifying invoice.
+   * Series of the rectified invoice.
    */
-  readonly rectificativa?: boolean;
-
-  /**
-   * Number of the rectified invoice.
-   */
-  readonly num_factura_rectificada?: string;
-
-  /**
-   * Date of the rectified invoice.
-   */
-  readonly fecha_rectificada?: string;
+  readonly serie_factura_rectificada?: string;
 
   /**
    * Rectification key.
@@ -192,6 +202,33 @@ interface TicketBaiWsSiiReceivedInvoice {
    */
   readonly deducir_en_periodo?: string;
 }
+
+/**
+ * Conditional rectification fields for an SII received invoice.
+ *
+ * Both the original invoice number and issue date are
+ * required when rectificativa is true.
+ */
+type TicketBaiWsSiiReceivedInvoiceRectification =
+  | {
+      readonly rectificativa: true;
+      readonly num_factura_rectificada: string;
+      readonly fecha_rectificada: string;
+    }
+  | {
+      readonly rectificativa?: false;
+      readonly num_factura_rectificada?: string;
+      readonly fecha_rectificada?: string;
+    };
+
+/**
+ * Received invoice submitted to the SII.
+ *
+ * The same model is used for new invoices and
+ * modifications of existing invoices.
+ */
+type TicketBaiWsSiiReceivedInvoice = TicketBaiWsSiiReceivedInvoiceFields &
+  TicketBaiWsSiiReceivedInvoiceRectification;
 
 /**
  * Batch of received invoices submitted to the SII.
@@ -228,9 +265,8 @@ interface TicketBaiWsListSiiReceivedInvoicesRequest extends TicketBaiWsListSiiIs
 /**
  * Record returned by the SII received invoice book.
  *
- * The current OpenAPI example is shared with the
- * issued invoice book. The definitive received
- * invoice record structure remains to be confirmed.
+ * Uses the shared SiiRegistro schema defined
+ * in OpenAPI 1.0.12.
  */
 type TicketBaiWsSiiReceivedInvoiceRecord = TicketBaiWsSiiRecord;
 
@@ -295,24 +331,27 @@ interface TicketBaiWsCancelSiiReceivedInvoicesRequest {
  * Individual invoice result returned by an SII
  * submission or cancellation operation.
  *
- * An individual invoice may fail even when the
- * general TicketBaiWS response result is OK.
+ * Based on the SiiResultado schema in OpenAPI 1.0.12.
+ *
+ * Individual errors are preserved in PARTIAL batch
+ * responses and in the original response attached
+ * to TicketBaiWsApiError.
  */
 interface TicketBaiWsSiiReceivedInvoiceOperationResult {
   /**
    * Invoice series.
    */
-  readonly serie?: string | null;
+  readonly serie: string;
 
   /**
    * Invoice number.
    */
-  readonly num_factura?: string;
+  readonly num_factura: string;
 
   /**
    * Supplier's tax identifier.
    */
-  readonly nif?: string;
+  readonly nif: string;
 
   /**
    * Result of this individual invoice operation.
@@ -320,44 +359,48 @@ interface TicketBaiWsSiiReceivedInvoiceOperationResult {
   readonly result: TicketBaiWsSiiMutationResult;
 
   /**
-   * Internal SII record identifier.
+   * Internal SII submission record identifier.
    *
-   * May be unavailable for rejected operations.
+   * May be null for invalid invoice data or when
+   * discarding an invoice without a queued record.
    */
-  readonly id?: number | null;
+  readonly id: number | null;
 
   /**
    * Operation performed by TicketBaiWS.
    *
-   * The complete set of values returned for
-   * cancellations and discarded records remains
-   * to be confirmed.
+   * Submission: alta or modificacion.
+   * Cancellation: baja or descartada.
+   *
+   * May be null when invoice data is invalid.
    */
-  readonly operacion?: string | null;
+  readonly operacion: TicketBaiWsSiiMutationOperation | null;
 
   /**
    * Errors associated with this invoice.
    */
-  readonly errores?: readonly unknown[];
+  readonly errores: readonly TicketBaiWsSiiError[];
 
   /**
    * Warnings associated with this invoice.
+   *
+   * Only returned by POST submissions.
    */
-  readonly avisos?: readonly unknown[];
+  readonly avisos?: readonly TicketBaiWsSiiWarning[];
 
   /**
    * SII record status.
    *
-   * Documented for synchronous operations.
+   * Returned for synchronous operations.
    */
-  readonly estado?: TicketBaiWsSiiStatus | null;
+  readonly estado?: TicketBaiWsSiiStatus;
 
   /**
    * Secure verification code.
    *
-   * Documented for synchronous operations.
+   * Returned for synchronous operations.
    */
-  readonly csv?: string | null;
+  readonly csv?: string;
 
   /**
    * Additional properties returned by TicketBaiWS.
@@ -396,8 +439,12 @@ export type {
   TicketBaiWsListSiiReceivedInvoicesResponse,
   TicketBaiWsSiiReceivedInvoice,
   TicketBaiWsSiiReceivedInvoiceBase,
+  TicketBaiWsSiiReceivedInvoiceBaseAmount,
+  TicketBaiWsSiiReceivedInvoiceBaseFields,
+  TicketBaiWsSiiReceivedInvoiceFields,
   TicketBaiWsSiiReceivedInvoiceOperationResult,
   TicketBaiWsSiiReceivedInvoiceRecord,
+  TicketBaiWsSiiReceivedInvoiceRectification,
   TicketBaiWsSubmitSiiReceivedInvoicesRequest,
   TicketBaiWsSubmitSiiReceivedInvoicesResponse,
 };

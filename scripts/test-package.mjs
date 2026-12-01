@@ -327,9 +327,21 @@ const siiExpectedRequests = [
     data: [
       {
         id: 1,
+        serie: 'A',
+        numero: '0001',
         factura: 'A0001',
+        fecha_emision: '20/11/2026',
+        periodo: '2026-11',
         libro: 'emitidas',
-        estado: 'CORRECTO'
+        territorio: 'AEAT',
+        operacion: 'alta',
+        estado: 'CORRECTO',
+        csv: 'EXAMPLE-CSV',
+        errores: [],
+        avisos: [],
+        fecha_limite: '30/11/2026',
+        fecha_envio: '24/11/2026 10:12:03',
+        intentos: 1
       }
     ]
   },
@@ -345,10 +357,14 @@ const siiExpectedRequests = [
     body: siiSubmitRequest,
     data: [
       {
+        serie: 'A',
         num_factura: '0001',
+        nif: 'B01000012',
         result: 'OK',
         id: 2,
-        operacion: 'alta'
+        operacion: 'alta',
+        errores: [],
+        avisos: []
       }
     ]
   },
@@ -358,9 +374,15 @@ const siiExpectedRequests = [
     body: siiCancelRequest,
     data: [
       {
+        serie: 'A',
         num_factura: '0001',
+        nif: 'B01000012',
         result: 'OK',
-        id: 2
+        id: 3,
+        operacion: 'baja',
+        errores: [],
+        estado: 'CORRECTO',
+        csv: 'EXAMPLE-CSV'
       }
     ]
   }
@@ -638,33 +660,41 @@ console.log(
   verifyWebhookSignature,
   type TicketBaiWsRetryOptions,
   type TicketBaiWsHttpMethod,
-type TicketBaiWsSiiBook,
-type TicketBaiWsSiiDocumentType,
-type TicketBaiWsSiiExpenseType,
-type TicketBaiWsSiiMutationResult,
-type TicketBaiWsSiiOperation,
-type TicketBaiWsSiiRectificationType,
-type TicketBaiWsSiiStatus,
-type TicketBaiWsSiiRecord,
-type TicketBaiWsListSiiIssuedInvoicesRequest,
-type TicketBaiWsListSiiIssuedInvoicesResponse,
-type TicketBaiWsSiiIssuedInvoiceRecord,
-type TicketBaiWsCancelSiiReceivedInvoice,
-type TicketBaiWsCancelSiiReceivedInvoicesRequest,
-type TicketBaiWsCancelSiiReceivedInvoicesResponse,
-type TicketBaiWsListSiiReceivedInvoicesRequest,
-type TicketBaiWsListSiiReceivedInvoicesResponse,
-type TicketBaiWsSiiReceivedInvoice,
-type TicketBaiWsSiiReceivedInvoiceBase,
-type TicketBaiWsSiiReceivedInvoiceOperationResult,
-type TicketBaiWsSiiReceivedInvoiceRecord,
-type TicketBaiWsSubmitSiiReceivedInvoicesRequest,
-type TicketBaiWsSubmitSiiReceivedInvoicesResponse,
-type TicketBaiWsSiiSentWebhookNotification,
-type TicketBaiWsSiiWebhookStatus,
-type TicketBaiWsWebhookSiiError,
-type TicketBaiWsWebhookNotification,
-type TicketBaiWsWebhookNotificationHeaders
+  type TicketBaiWsSiiBook,
+  type TicketBaiWsSiiDocumentType,
+  type TicketBaiWsSiiExpenseType,
+  type TicketBaiWsSiiMutationResult,
+  type TicketBaiWsSiiOperation,
+  type TicketBaiWsSiiRectificationType,
+  type TicketBaiWsSiiStatus,
+  type TicketBaiWsSiiRecord,
+  type TicketBaiWsListSiiIssuedInvoicesRequest,
+  type TicketBaiWsListSiiIssuedInvoicesResponse,
+  type TicketBaiWsSiiIssuedInvoiceRecord,
+  type TicketBaiWsCancelSiiReceivedInvoice,
+  type TicketBaiWsCancelSiiReceivedInvoicesRequest,
+  type TicketBaiWsCancelSiiReceivedInvoicesResponse,
+  type TicketBaiWsListSiiReceivedInvoicesRequest,
+  type TicketBaiWsListSiiReceivedInvoicesResponse,
+  type TicketBaiWsSiiReceivedInvoice,
+  type TicketBaiWsSiiReceivedInvoiceBase,
+  type TicketBaiWsSiiReceivedInvoiceOperationResult,
+  type TicketBaiWsSiiReceivedInvoiceRecord,
+  type TicketBaiWsSubmitSiiReceivedInvoicesRequest,
+  type TicketBaiWsSubmitSiiReceivedInvoicesResponse,
+  type TicketBaiWsSiiSentWebhookNotification,
+  type TicketBaiWsSiiWebhookStatus,
+  type TicketBaiWsWebhookSiiError,
+  type TicketBaiWsWebhookNotification,
+  type TicketBaiWsWebhookNotificationHeaders,
+  type TicketBaiWsSiiError,
+  type TicketBaiWsSiiMutationOperation,
+  type TicketBaiWsSiiTerritory,
+  type TicketBaiWsSiiWarning,
+  type TicketBaiWsSiiReceivedInvoiceBaseAmount,
+  type TicketBaiWsSiiReceivedInvoiceBaseFields,
+  type TicketBaiWsSiiReceivedInvoiceFields,
+  type TicketBaiWsSiiReceivedInvoiceRectification,
 } from '${packageName}';
 
 const retryMethods: readonly TicketBaiWsHttpMethod[] = [
@@ -1009,15 +1039,36 @@ const siiDocumentType: TicketBaiWsSiiDocumentType = '07';
 const siiExpenseType: TicketBaiWsSiiExpenseType = 'gasto';
 const siiRectificationType: TicketBaiWsSiiRectificationType = 'I';
 
+const siiTerritory: TicketBaiWsSiiTerritory = 'AEAT';
+
+const siiError: TicketBaiWsSiiError = {
+  codigo: 'DATOS',
+  descripcion: 'Invalid invoice data'
+};
+
+const siiWarning: TicketBaiWsSiiWarning = {
+  codigo: 'EXAMPLE',
+  descripcion: 'Example warning',
+  extra: true
+};
+
 const siiRecord: TicketBaiWsSiiRecord = {
   id: 1,
+  serie: 'A',
+  numero: '0001',
   factura: 'A0001',
+  fecha_emision: '20/11/2026',
+  periodo: '2026-11',
   libro: siiBook,
+  territorio: siiTerritory,
   estado: siiStatus,
   operacion: siiOperation,
-  csv: null,
+  csv: 'EXAMPLE-CSV',
   errores: [],
-  avisos: []
+  avisos: [siiWarning],
+  fecha_limite: '30/11/2026',
+  fecha_envio: '24/11/2026 10:12:03',
+  intentos: 1
 };
 
 const siiIssuedRecord: TicketBaiWsSiiIssuedInvoiceRecord = {
@@ -1070,6 +1121,44 @@ const siiRectifiedInvoice: TicketBaiWsSiiReceivedInvoice = {
   tipo_rectificativa: siiRectificationType
 };
 
+const siiAliasAmount: TicketBaiWsSiiReceivedInvoiceBaseAmount = {
+  importe: 100
+};
+
+const siiBaseFields: TicketBaiWsSiiReceivedInvoiceBaseFields = {
+  tipo_iva: 21
+};
+
+const siiAliasBase: TicketBaiWsSiiReceivedInvoiceBase = {
+  ...siiAliasAmount,
+  ...siiBaseFields
+};
+
+const siiInvoiceFields: TicketBaiWsSiiReceivedInvoiceFields = {
+  fecha: '20/11/2026',
+  nombre_social: 'Example Supplier S.L.',
+  nif: 'B01000012',
+  num_factura: '0003',
+  importe_total: 121,
+  bases: [siiAliasBase]
+};
+
+const siiRectification: TicketBaiWsSiiReceivedInvoiceRectification = {
+  rectificativa: true,
+  num_factura_rectificada: '0001',
+  fecha_rectificada: '20/11/2026'
+};
+
+const siiRectifiedInvoiceWithAlias: TicketBaiWsSiiReceivedInvoice = {
+  ...siiInvoiceFields,
+  ...siiRectification,
+  serie_factura_rectificada: 'A'
+};
+
+const siiNonRectifiedInvoice: TicketBaiWsSiiReceivedInvoice = {
+  ...siiInvoiceFields
+};
+
 const siiSubmitRequest: TicketBaiWsSubmitSiiReceivedInvoicesRequest = {
   sincrono: false,
   facturas: [siiInvoice]
@@ -1087,12 +1176,39 @@ const siiCancelRequest: TicketBaiWsCancelSiiReceivedInvoicesRequest = {
 };
 
 const siiIndividualResult: TicketBaiWsSiiReceivedInvoiceOperationResult = {
+  serie: 'A',
   result: siiMutationResult,
   num_factura: '0001',
+  nif: 'B01000012',
   id: 1,
   operacion: siiOperation,
   estado: siiStatus,
+  csv: 'EXAMPLE-CSV',
   errores: [],
+  avisos: []
+};
+
+const siiDiscardOperation: TicketBaiWsSiiMutationOperation =
+  'descartada';
+
+const siiDiscardedResult: TicketBaiWsSiiReceivedInvoiceOperationResult = {
+  serie: 'A',
+  num_factura: '0001',
+  nif: 'B01000012',
+  result: 'OK',
+  id: null,
+  operacion: siiDiscardOperation,
+  errores: []
+};
+
+const siiFailedResult: TicketBaiWsSiiReceivedInvoiceOperationResult = {
+  serie: 'A',
+  num_factura: '0002',
+  nif: 'B01000012',
+  result: 'ERROR',
+  id: null,
+  operacion: null,
+  errores: [siiError],
   avisos: []
 };
 
@@ -1116,8 +1232,14 @@ const siiSubmitResponse: TicketBaiWsSubmitSiiReceivedInvoicesResponse = {
 
 const siiCancelResponse: TicketBaiWsCancelSiiReceivedInvoicesResponse = {
   result: 'OK',
-  return: [siiIndividualResult],
+  return: [siiDiscardedResult],
   msg: null
+};
+
+const siiPartialResponse: TicketBaiWsSubmitSiiReceivedInvoicesResponse = {
+  result: 'PARTIAL',
+  return: [siiIndividualResult, siiFailedResult],
+  msg: '1 invoice(s) with errors'
 };
 
 const siiIssuedPromise: Promise<TicketBaiWsListSiiIssuedInvoicesResponse> =
@@ -1202,6 +1324,33 @@ const invalidSiiSubmitRequest: TicketBaiWsSubmitSiiReceivedInvoicesRequest = { s
 // @ts-expect-error The SII notification does not define SPFE locator fields.
 const invalidSiiWebhookLocator = siiWebhookNotification.localizador;
 
+// @ts-expect-error A tax base requires an amount.
+const invalidSiiBaseWithoutAmount: TicketBaiWsSiiReceivedInvoiceBase = { tipo_iva: 21 };
+
+// @ts-expect-error A tax base requires a VAT rate.
+const invalidSiiBaseWithoutVat: TicketBaiWsSiiReceivedInvoiceBase = { importe: 100 };
+
+// @ts-expect-error A rectifying invoice requires the original invoice date.
+const invalidSiiRectificationWithoutDate: TicketBaiWsSiiReceivedInvoice = { ...siiInvoiceFields, rectificativa: true, num_factura_rectificada: '0001' };
+
+// @ts-expect-error A rectifying invoice requires the original invoice number.
+const invalidSiiRectificationWithoutNumber: TicketBaiWsSiiReceivedInvoice = { ...siiInvoiceFields, rectificativa: true, fecha_rectificada: '20/11/2026' };
+
+// @ts-expect-error SII record CSV values cannot be null.
+const invalidSiiRecordCsv: TicketBaiWsSiiRecord = { ...siiRecord, csv: null };
+
+// @ts-expect-error Bizkaia uses LROE instead of SII.
+const invalidSiiTerritory: TicketBaiWsSiiTerritory = 'BIZKAIA';
+
+// @ts-expect-error Discarding is not a submission queue operation.
+const invalidSiiRecordOperation: TicketBaiWsSiiOperation = 'descartada';
+
+// @ts-expect-error Structured SII errors require a description.
+const invalidSiiError: TicketBaiWsSiiError = { codigo: 'DATOS' };
+
+// @ts-expect-error An individual result requires an explicit id.
+const invalidSiiMutationWithoutId: TicketBaiWsSiiReceivedInvoiceOperationResult = { serie: 'A', num_factura: '0001', nif: 'B01000012', result: 'OK', operacion: 'alta', errores: [] };
+
 const verifySignatureResult: Promise<boolean> =
   verifyWebhookSignature(
     new Uint8Array([1, 2, 3]),
@@ -1266,6 +1415,18 @@ void invalidSiiInvoice;
 void invalidSiiCancelInvoice;
 void invalidSiiSubmitRequest;
 void invalidSiiWebhookLocator;
+void siiRectifiedInvoiceWithAlias;
+void siiNonRectifiedInvoice;
+void siiPartialResponse;
+void invalidSiiBaseWithoutAmount;
+void invalidSiiBaseWithoutVat;
+void invalidSiiRectificationWithoutDate;
+void invalidSiiRectificationWithoutNumber;
+void invalidSiiRecordCsv;
+void invalidSiiTerritory;
+void invalidSiiRecordOperation;
+void invalidSiiError;
+void invalidSiiMutationWithoutId;
 `,
     'utf8',
   );

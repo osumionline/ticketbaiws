@@ -308,11 +308,15 @@ export type {
 export type {
   TicketBaiWsSiiBook,
   TicketBaiWsSiiDocumentType,
+  TicketBaiWsSiiError,
   TicketBaiWsSiiExpenseType,
+  TicketBaiWsSiiMutationOperation,
   TicketBaiWsSiiMutationResult,
   TicketBaiWsSiiOperation,
   TicketBaiWsSiiRectificationType,
   TicketBaiWsSiiStatus,
+  TicketBaiWsSiiTerritory,
+  TicketBaiWsSiiWarning,
 } from './model/sii/ticketbaiws-sii.types.js';
 
 export type { TicketBaiWsSiiRecord } from './model/sii/ticketbaiws-sii-record.model.js';
@@ -331,8 +335,12 @@ export type {
   TicketBaiWsListSiiReceivedInvoicesResponse,
   TicketBaiWsSiiReceivedInvoice,
   TicketBaiWsSiiReceivedInvoiceBase,
+  TicketBaiWsSiiReceivedInvoiceBaseAmount,
+  TicketBaiWsSiiReceivedInvoiceBaseFields,
+  TicketBaiWsSiiReceivedInvoiceFields,
   TicketBaiWsSiiReceivedInvoiceOperationResult,
   TicketBaiWsSiiReceivedInvoiceRecord,
+  TicketBaiWsSiiReceivedInvoiceRectification,
   TicketBaiWsSubmitSiiReceivedInvoicesRequest,
   TicketBaiWsSubmitSiiReceivedInvoicesResponse,
 } from './model/sii/ticketbaiws-sii-received-invoice.model.js';

@@ -1,16 +1,17 @@
 import type {
   TicketBaiWsSiiBook,
+  TicketBaiWsSiiError,
+  TicketBaiWsSiiOperation,
   TicketBaiWsSiiStatus,
+  TicketBaiWsSiiTerritory,
+  TicketBaiWsSiiWarning,
 } from './ticketbaiws-sii.types.js';
 
 /**
- * Record returned when querying an SII invoice book.
+ * Record returned when querying the SII submission queue.
  *
- * The current OpenAPI specification provides response
- * examples but does not define a complete record schema.
- *
- * Some properties are therefore optional until their
- * availability and nullability are confirmed.
+ * Based on the SiiRegistro schema in OpenAPI 1.0.12.
+ * Shared by the issued and received invoice books.
  */
 interface TicketBaiWsSiiRecord {
   /**
@@ -21,12 +22,12 @@ interface TicketBaiWsSiiRecord {
   /**
    * Invoice series.
    */
-  readonly serie?: string | null;
+  readonly serie: string;
 
   /**
    * Invoice number.
    */
-  readonly numero?: string | null;
+  readonly numero: string;
 
   /**
    * Complete invoice identifier as declared to the SII.
@@ -36,26 +37,27 @@ interface TicketBaiWsSiiRecord {
   /**
    * Invoice issue date in dd/mm/yyyy format.
    */
-  readonly fecha_emision?: string | null;
+  readonly fecha_emision: string;
 
   /**
-   * Tax period, usually represented as yyyy-mm.
+   * Declared tax period in yyyy-mm format.
    */
-  readonly periodo?: string | null;
+  readonly periodo: string;
 
   /**
    * SII invoice book.
    */
-  readonly libro?: TicketBaiWsSiiBook;
+  readonly libro: TicketBaiWsSiiBook;
 
   /**
-   * Operation associated with the record.
-   *
-   * Known values include alta, modificacion and baja.
-   * Additional values may be returned for discarded
-   * or replaced records.
+   * Tax authority receiving the SII declaration.
    */
-  readonly operacion?: string | null;
+  readonly territorio: TicketBaiWsSiiTerritory;
+
+  /**
+   * Operation associated with the submission record.
+   */
+  readonly operacion: TicketBaiWsSiiOperation;
 
   /**
    * Current SII record status.
@@ -63,41 +65,53 @@ interface TicketBaiWsSiiRecord {
   readonly estado: TicketBaiWsSiiStatus;
 
   /**
-   * Secure verification code returned by the
-   * tax authority.
+   * Secure verification code returned by the tax authority.
+   *
+   * An empty string is returned when no CSV is available.
+   * This property is never null.
    */
-  readonly csv?: string | null;
+  readonly csv: string;
 
   /**
    * Errors associated with the record.
-   *
-   * The structure of individual errors is not
-   * currently defined by OpenAPI.
    */
-  readonly errores?: readonly unknown[];
+  readonly errores: readonly TicketBaiWsSiiError[];
 
   /**
-   * Warnings associated with the record.
-   *
-   * The structure of individual warnings is not
-   * currently defined by OpenAPI.
+   * Warnings generated while building the record.
    */
-  readonly avisos?: readonly unknown[];
+  readonly avisos: readonly TicketBaiWsSiiWarning[];
 
   /**
    * Submission deadline in dd/mm/yyyy format.
    */
-  readonly fecha_limite?: string | null;
+  readonly fecha_limite: string | null;
 
   /**
-   * Submission date and time.
+   * Submission date and time in dd/mm/yyyy hh:mm:ss format.
+   *
+   * Null when the record has not yet been submitted.
    */
-  readonly fecha_envio?: string | null;
+  readonly fecha_envio: string | null;
 
   /**
    * Number of submission attempts.
    */
-  readonly intentos?: number;
+  readonly intentos: number;
+
+  /**
+   * Supplier's tax identifier.
+   *
+   * Only returned for received invoice records.
+   */
+  readonly nif_emisor?: string;
+
+  /**
+   * Supplier's legal name.
+   *
+   * Only returned for received invoice records.
+   */
+  readonly nombre_emisor?: string;
 
   /**
    * Additional properties returned by TicketBaiWS.
