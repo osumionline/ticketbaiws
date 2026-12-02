@@ -1,7 +1,11 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type {
   TicketBaiWsInvoiceStatusWebhookNotification,
+  TicketBaiWsSiiBook,
+  TicketBaiWsSiiError,
+  TicketBaiWsSiiOperation,
   TicketBaiWsSiiSentWebhookNotification,
+  TicketBaiWsSiiTerritory,
   TicketBaiWsSiiWebhookStatus,
   TicketBaiWsSpfeReceivedWebhookNotification,
   TicketBaiWsSpfeSentWebhookNotification,
@@ -34,8 +38,6 @@ const receivedNotification: TicketBaiWsSpfeReceivedWebhookNotification = {
   fecha_descarga: '04/11/2026 10:05:12',
 };
 
-// Illustrative fixture based on the declared SII webhook
-// properties. The official example remains inconsistent.
 const siiNotification: TicketBaiWsSiiSentWebhookNotification = {
   codigo_webhook: 'hook-01',
   nif: 'B01000012',
@@ -43,11 +45,34 @@ const siiNotification: TicketBaiWsSiiSentWebhookNotification = {
   serie: 'A',
   numero: '2026000245',
   fecha_emision: '24/11/2026',
-  estado: 'OK',
   libro: 'emitidas',
+  territorio: 'AEAT',
+  nif_emisor: '',
   operacion: 'alta',
+  estado: 'OK',
   csv: 'EXAMPLE-CSV',
   errores: [],
+};
+
+const siiReceivedNotification: TicketBaiWsSiiSentWebhookNotification = {
+  codigo_webhook: 'hook-01',
+  nif: 'B01000012',
+  evento: 'sii_envio',
+  serie: 'A',
+  numero: '2026-0717',
+  fecha_emision: '20/11/2026',
+  libro: 'recibidas',
+  territorio: 'GIPUZKOA',
+  nif_emisor: 'B01000017',
+  operacion: 'alta',
+  estado: 'ERROR',
+  csv: '',
+  errores: [
+    {
+      codigo: '1104',
+      descripcion: 'Valor del campo NumSerieFacturaEmisor no es válido',
+    },
+  ],
 };
 
 describe('TicketBaiWS webhook notification models', (): void => {
@@ -200,17 +225,49 @@ describe('TicketBaiWS webhook notification models', (): void => {
     expect(notification.fecha_descarga).toBeNull();
   });
 
-  it.each(['OK', 'ACEPTADO_CON_ERRORES', 'ERROR'] as const)(
-    'represents an SII notification with status %s',
-    (estado: TicketBaiWsSiiWebhookStatus): void => {
+  it.each([
+    {
+      estado: 'OK' as const,
+      csv: 'EXAMPLE-CSV',
+      errores: [],
+    },
+    {
+      estado: 'ACEPTADO_CON_ERRORES' as const,
+      csv: 'EXAMPLE-CSV',
+      errores: [
+        {
+          codigo: 'EXAMPLE-WARNING',
+          descripcion: 'Example tax authority warning',
+        },
+      ],
+    },
+    {
+      estado: 'ERROR' as const,
+      csv: '',
+      errores: [
+        {
+          codigo: '1104',
+          descripcion: 'Invalid invoice identifier',
+        },
+      ],
+    },
+  ])(
+    'represents an SII notification with status $estado',
+    ({ estado, csv, errores }): void => {
       const notification: TicketBaiWsSiiSentWebhookNotification = {
         ...siiNotification,
         estado,
+        csv,
+        errores,
       };
 
       expect(notification.evento).toBe('sii_envio');
       expect(notification.estado).toBe(estado);
       expect(notification.libro).toBe('emitidas');
+      expect(notification.territorio).toBe('AEAT');
+      expect(notification.nif_emisor).toBe('');
+      expect(notification.csv).toBe(csv);
+      expect(notification.errores).toEqual(errores);
 
       expectTypeOf(notification).toExtend<TicketBaiWsWebhookNotification>();
     },
@@ -218,20 +275,22 @@ describe('TicketBaiWS webhook notification models', (): void => {
 
   it('represents structured SII submission errors', (): void => {
     const error: TicketBaiWsWebhookSiiError = {
-      codigo: 'EXAMPLE',
-      descripcion: 'Example invoice error',
+      codigo: '1104',
+      descripcion: 'Invalid invoice identifier',
     };
 
     const notification: TicketBaiWsSiiSentWebhookNotification = {
       ...siiNotification,
       estado: 'ERROR',
-      csv: null,
+      csv: '',
       errores: [error],
     };
 
     expect(notification.estado).toBe('ERROR');
-    expect(notification.csv).toBeNull();
+    expect(notification.csv).toBe('');
     expect(notification.errores).toEqual([error]);
+
+    expectTypeOf<TicketBaiWsWebhookSiiError>().toEqualTypeOf<TicketBaiWsSiiError>();
   });
 
   it('supports all documented SII webhook operations', (): void => {
@@ -255,22 +314,35 @@ describe('TicketBaiWS webhook notification models', (): void => {
     );
   });
 
-  it('supports SII notifications without unconfirmed optional fields', (): void => {
-    const notification: TicketBaiWsSiiSentWebhookNotification = {
-      codigo_webhook: 'hook-01',
-      nif: 'B01000012',
-      evento: 'sii_envio',
-      serie: 'A',
-      numero: '2026000245',
-      fecha_emision: '24/11/2026',
-      estado: 'OK',
-    };
+  it('represents SII received invoice notifications', (): void => {
+    expect(siiReceivedNotification.evento).toBe('sii_envio');
+    expect(siiReceivedNotification.libro).toBe('recibidas');
+    expect(siiReceivedNotification.territorio).toBe('GIPUZKOA');
+    expect(siiReceivedNotification.nif_emisor).toBe('B01000017');
+    expect(siiReceivedNotification.estado).toBe('ERROR');
+    expect(siiReceivedNotification.csv).toBe('');
 
-    expect(notification.errores).toBeUndefined();
-    expect(notification.libro).toBeUndefined();
-    expect(notification.operacion).toBeUndefined();
-    expect(notification.csv).toBeUndefined();
+    expect(siiReceivedNotification.errores).toHaveLength(1);
+    expect(siiReceivedNotification.errores[0]?.codigo).toBe('1104');
+
+    expectTypeOf(
+      siiReceivedNotification,
+    ).toExtend<TicketBaiWsWebhookNotification>();
   });
+
+  it.each(['AEAT', 'ARABA', 'GIPUZKOA'] as const)(
+    'supports SII received invoice notifications for %s',
+    (territorio: TicketBaiWsSiiTerritory): void => {
+      const notification: TicketBaiWsSiiSentWebhookNotification = {
+        ...siiReceivedNotification,
+        territorio,
+      };
+
+      expect(notification.libro).toBe('recibidas');
+      expect(notification.territorio).toBe(territorio);
+      expect(notification.nif_emisor).toBe('B01000017');
+    },
+  );
 
   it('narrows SII notifications using the evento discriminant', (): void => {
     function checkNotification(
@@ -284,11 +356,41 @@ describe('TicketBaiWS webhook notification models', (): void => {
         notification,
       ).toEqualTypeOf<TicketBaiWsSiiSentWebhookNotification>();
 
-      expect(notification.csv).toBe('EXAMPLE-CSV');
+      expectTypeOf(
+        notification.estado,
+      ).toEqualTypeOf<TicketBaiWsSiiWebhookStatus>();
+
+      expectTypeOf(notification.libro).toEqualTypeOf<TicketBaiWsSiiBook>();
+
+      expectTypeOf(
+        notification.territorio,
+      ).toEqualTypeOf<TicketBaiWsSiiTerritory>();
+
+      expectTypeOf(
+        notification.operacion,
+      ).toEqualTypeOf<TicketBaiWsSiiOperation>();
+
+      expectTypeOf(notification.nif_emisor).toEqualTypeOf<string>();
+
+      expectTypeOf(notification.csv).toEqualTypeOf<string>();
+
+      expectTypeOf(notification.errores).toEqualTypeOf<
+        readonly TicketBaiWsSiiError[]
+      >();
+
       expect(notification.operacion).toBe('alta');
+
+      if (notification.libro === 'emitidas') {
+        expect(notification.nif_emisor).toBe('');
+        expect(notification.csv).toBe('EXAMPLE-CSV');
+      } else {
+        expect(notification.nif_emisor).toBe('B01000017');
+        expect(notification.csv).toBe('');
+      }
     }
 
     checkNotification(siiNotification);
+    checkNotification(siiReceivedNotification);
   });
 
   it('supports SII notification headers', (): void => {

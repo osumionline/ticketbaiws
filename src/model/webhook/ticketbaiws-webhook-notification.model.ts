@@ -1,4 +1,9 @@
-import type { TicketBaiWsSiiOperation } from '../sii/ticketbaiws-sii.types.js';
+import type {
+  TicketBaiWsSiiBook,
+  TicketBaiWsSiiError,
+  TicketBaiWsSiiOperation,
+  TicketBaiWsSiiTerritory,
+} from '../sii/ticketbaiws-sii.types.js';
 import type { TicketBaiWsWebhookEvent } from './ticketbaiws-webhook.model.js';
 
 type TicketBaiWsWebhookNotificationEnvironment = 'test' | 'real';
@@ -126,29 +131,46 @@ interface TicketBaiWsSpfeReceivedWebhookNotification extends TicketBaiWsWebhookN
 type TicketBaiWsSiiWebhookStatus = 'OK' | 'ACEPTADO_CON_ERRORES' | 'ERROR';
 
 /**
- * Error returned by the tax authority for an SII operation.
+ * Error or warning reported by the tax authority
+ * in an SII webhook notification.
  *
- * OpenAPI 1.0.11 does not declare required properties
- * within individual error objects.
+ * Uses the shared SiiError schema defined
+ * in OpenAPI 1.0.12.
  */
-interface TicketBaiWsWebhookSiiError {
-  readonly codigo?: string;
-  readonly descripcion?: string;
-}
+type TicketBaiWsWebhookSiiError = TicketBaiWsSiiError;
 
 /**
- * Notification containing the result of submitting
- * an issued invoice to the SII.
+ * Notification containing the definitive result of
+ * submitting an invoice record to the SII.
  *
- * OpenAPI 1.0.11 contains inconsistencies in its required
- * properties and notification example.
+ * Supports both issued and received invoice books.
  *
- * Some properties remain optional until their availability
- * and nullability are confirmed by TicketBaiWS.
+ * TicketBaiWS sends this notification when the tax
+ * authority accepts, accepts with errors or rejects
+ * the submitted record.
+ *
+ * Intermediate states and retry attempts do not
+ * generate notifications.
+ *
+ * When solo_errores is enabled, only ERROR and
+ * ACEPTADO_CON_ERRORES notifications are delivered.
+ *
+ * All properties are required by OpenAPI 1.0.12.
  */
 interface TicketBaiWsSiiSentWebhookNotification extends TicketBaiWsWebhookNotificationBase {
+  /**
+   * Webhook event identifier.
+   */
   readonly evento: 'sii_envio';
+
+  /**
+   * Invoice series.
+   */
   readonly serie: string;
+
+  /**
+   * Invoice number.
+   */
   readonly numero: string;
 
   /**
@@ -157,35 +179,47 @@ interface TicketBaiWsSiiSentWebhookNotification extends TicketBaiWsWebhookNotifi
   readonly fecha_emision: string;
 
   /**
-   * Processing status reported by the webhook.
+   * SII invoice book associated with the notification.
    */
-  readonly estado: TicketBaiWsSiiWebhookStatus;
+  readonly libro: TicketBaiWsSiiBook;
 
   /**
-   * Errors returned by the tax authority.
+   * Tax authority receiving the SII declaration.
    */
-  readonly errores?: readonly TicketBaiWsWebhookSiiError[];
+  readonly territorio: TicketBaiWsSiiTerritory;
 
   /**
-   * SII invoice book.
+   * Supplier's tax identifier.
    *
-   * The current OpenAPI description only documents
-   * notifications for issued invoices.
+   * Contains the supplier's NIF for received invoices.
+   * An empty string is returned for issued invoices.
    */
-  readonly libro?: 'emitidas';
+  readonly nif_emisor: string;
 
   /**
    * Operation performed on the SII invoice record.
    */
-  readonly operacion?: TicketBaiWsSiiOperation;
+  readonly operacion: TicketBaiWsSiiOperation;
 
   /**
-   * Secure verification code returned by the
-   * tax authority.
-   *
-   * Availability and nullability remain to be confirmed.
+   * Definitive processing status reported by the webhook.
    */
-  readonly csv?: string | null;
+  readonly estado: TicketBaiWsSiiWebhookStatus;
+
+  /**
+   * Secure verification code returned by the tax authority.
+   *
+   * An empty string is returned when no CSV is available.
+   * This property is never null.
+   */
+  readonly csv: string;
+
+  /**
+   * Errors or warnings returned by the tax authority.
+   *
+   * An empty array is returned when estado is OK.
+   */
+  readonly errores: readonly TicketBaiWsWebhookSiiError[];
 }
 
 /**

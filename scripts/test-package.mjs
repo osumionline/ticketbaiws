@@ -1311,9 +1311,18 @@ const siiWebhookNotification: TicketBaiWsSiiSentWebhookNotification = {
   fecha_emision: '20/11/2026',
   estado: siiWebhookStatus,
   libro: 'emitidas',
+  territorio: 'AEAT',
+  nif_emisor: '',
   operacion: siiOperation,
-  csv: null,
+  csv: '',
   errores: [siiWebhookError]
+};
+
+const siiReceivedWebhookNotification: TicketBaiWsSiiSentWebhookNotification = {
+  ...siiWebhookNotification,
+  libro: 'recibidas',
+  territorio: 'GIPUZKOA',
+  nif_emisor: 'B01000017'
 };
 
 const siiMappedNotification:
@@ -1331,10 +1340,20 @@ function processSiiNotification(
 ): void {
   if (notification.evento === 'sii_envio') {
     const status: TicketBaiWsSiiWebhookStatus = notification.estado;
-    const csv: string | null | undefined = notification.csv;
+    const libro: TicketBaiWsSiiBook = notification.libro;
+    const territory: TicketBaiWsSiiTerritory = notification.territorio;
+    const operation: TicketBaiWsSiiOperation = notification.operacion;
+    const issuerNif: string = notification.nif_emisor;
+    const csv: string = notification.csv;
+    const errors: readonly TicketBaiWsSiiError[] = notification.errores;
 
     void status;
+    void libro;
+    void territory;
+    void operation;
+    void issuerNif;
     void csv;
+    void errors;
   }
 }
 
@@ -1364,6 +1383,36 @@ const invalidSiiSubmitRequest: TicketBaiWsSubmitSiiReceivedInvoicesRequest = { s
 
 // @ts-expect-error The SII notification does not define SPFE locator fields.
 const invalidSiiWebhookLocator = siiWebhookNotification.localizador;
+
+// @ts-expect-error SII webhook CSV values cannot be null.
+const invalidSiiWebhookCsv: TicketBaiWsSiiSentWebhookNotification = { ...siiWebhookNotification, csv: null };
+
+// @ts-expect-error SII webhook errors cannot be undefined.
+const invalidSiiWebhookErrors: TicketBaiWsSiiSentWebhookNotification = { ...siiWebhookNotification, errores: undefined };
+
+// @ts-expect-error The SII webhook territory is required.
+const invalidSiiWebhookTerritory: TicketBaiWsSiiSentWebhookNotification = { ...siiWebhookNotification, territorio: undefined };
+
+// @ts-expect-error The invoice book is required.
+const invalidSiiWebhookBook: TicketBaiWsSiiSentWebhookNotification = { ...siiWebhookNotification, libro: undefined };
+
+// @ts-expect-error The supplier NIF is required, even for issued invoices.
+const invalidSiiWebhookIssuer: TicketBaiWsSiiSentWebhookNotification = { ...siiWebhookNotification, nif_emisor: undefined };
+
+// @ts-expect-error The SII webhook operation is required.
+const invalidSiiWebhookWithoutOperation: TicketBaiWsSiiSentWebhookNotification = { ...siiWebhookNotification, operacion: undefined };
+
+// @ts-expect-error Discarding does not generate an SII submission notification.
+const invalidSiiWebhookOperation: TicketBaiWsSiiSentWebhookNotification = { ...siiWebhookNotification, operacion: 'descartada' };
+
+// @ts-expect-error Temporary states are not reported by SII webhooks.
+const invalidSiiWebhookTemporaryStatus: TicketBaiWsSiiSentWebhookNotification = { ...siiWebhookNotification, estado: 'ERROR_TEMPORAL' };
+
+// @ts-expect-error SII webhook errors require a description.
+const invalidSiiWebhookErrorDescription: TicketBaiWsWebhookSiiError = { codigo: '1104' };
+
+// @ts-expect-error SII webhook errors require an error code.
+const invalidSiiWebhookErrorCode: TicketBaiWsWebhookSiiError = { descripcion: 'Invalid invoice identifier' };
 
 // @ts-expect-error A tax base requires an amount.
 const invalidSiiBaseWithoutAmount: TicketBaiWsSiiReceivedInvoiceBase = { tipo_iva: 21 };
@@ -1496,6 +1545,17 @@ void invalidSiiReceivedFilters;
 void invalidSiiOffset;
 void invalidSiiIssuedRecord;
 void invalidSiiReceivedRecord;
+void siiReceivedWebhookNotification;
+void invalidSiiWebhookCsv;
+void invalidSiiWebhookErrors;
+void invalidSiiWebhookTerritory;
+void invalidSiiWebhookBook;
+void invalidSiiWebhookIssuer;
+void invalidSiiWebhookWithoutOperation;
+void invalidSiiWebhookOperation;
+void invalidSiiWebhookTemporaryStatus;
+void invalidSiiWebhookErrorDescription;
+void invalidSiiWebhookErrorCode;
 `,
     'utf8',
   );
