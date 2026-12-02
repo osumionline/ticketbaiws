@@ -15,8 +15,8 @@ el apartado 6 para las doce incidencias originales y en los apartados 7 a 9 para
 
 ## Seguimiento
 
-- SDK publicado: 1.1.2
-- SDK preparado para publicación: 2.0.0
+- SDK publicado: 2.0.0
+- Fecha de publicación: 02/12/2026
 - Inicio del registro: 27/11/2026
 - Referencia original: OpenAPI 3.1.0, versión 1.0.8
 - Referencia corregida: OpenAPI 3.1.0, versión 1.0.9
@@ -28,13 +28,17 @@ el apartado 6 para las doce incidencias originales y en los apartados 7 a 9 para
 - Segunda revisión de discrepancias: comunicada a Berein el 01/12/2026 (DISC-016 a DISC-028).
 - Segunda respuesta de Berein: recibida el 01/12/2026.
 - OpenAPI 1.0.12: publicado con las correcciones y aclaraciones de DISC-016 a DISC-028.
-- Adaptación del SDK a OpenAPI 1.0.12: completada (bloques 9.2A a 9.2F); pendiente de validación final y publicación.
+- Adaptación del SDK a OpenAPI 1.0.12: completada, validada y publicada.
+- Publicación en npm: completada el 02/12/2026.
+- Release de GitHub v2.0.0: publicada el 02/12/2026.
+- Guía de migración de 1.1.2 a 2.0.0: publicada.
 - Estado del registro: DISC-001 a DISC-028 resueltas o aclaradas por Berein; ninguna pendiente de respuesta.
 - La versión inicialmente planificada como 1.2.0 se
-  publicará como 2.0.0 debido a las incompatibilidades
+  ha publicado como 2.0.0 debido a las incompatibilidades
   introducidas en determinados tipos públicos de TypeScript.
 - Esta decisión sigue los criterios de Semantic Versioning
   y no implica una reescritura de la arquitectura del SDK.
+- Publicación de la versión 2.0.0 comunicada a Berein el 02/12/2026.
 
 ### Fuentes principales
 
