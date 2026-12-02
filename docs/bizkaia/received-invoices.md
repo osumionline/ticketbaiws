@@ -213,7 +213,7 @@ ni introduce ninguno de los dos automáticamente.
 Esta alternativa está disponible tanto en POST
 como en PUT, y funciona con los modelos LROE 140 y 240.
 
-Desde la versión 1.2.0, el modelo de modificación
+Desde la versión 2.0.0, el modelo de modificación
 `TicketBaiWsLroeReceivedInvoiceUpdateBase` es un alias de
 `TicketBaiWsLroeReceivedInvoiceBase`.
 
@@ -534,7 +534,7 @@ Los modelos completos de factura para POST y PUT
 siguen siendo independientes porque existen diferencias
 entre los campos admitidos por ambas operaciones.
 
-Sin embargo, desde la versión 1.2.0, sus modelos de
+Sin embargo, desde la versión 2.0.0, sus modelos de
 bases imponibles son equivalentes:
 
 ```ts

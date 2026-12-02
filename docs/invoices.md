@@ -939,7 +939,7 @@ const response = await client.invoices.completeSimplified({
 });
 ```
 
-Desde la versión 1.2.0, el modelo admite también `poblacion`
+Desde la versión 2.0.0, el modelo admite también `poblacion`
 y `provincia`.
 
 Ambos campos son opcionales para TicketBAI y Verifactu,

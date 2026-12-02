@@ -238,7 +238,7 @@ const response = await client.system.status();
 console.log(response);
 ```
 
-Desde la versión 1.2.0, el tipo público de respuesta
+Desde la versión 2.0.0, el tipo público de respuesta
 refleja que el endpoint de estado devuelve `return: null`.
 
 Ejemplo:
