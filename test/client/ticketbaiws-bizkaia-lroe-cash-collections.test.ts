@@ -20,6 +20,7 @@ describe('TicketBaiWsClient Bizkaia LROE cash collections', (): void => {
           epigrafe: '197210',
           fecha_cobro: '30/12/2023',
           tipo_operacion: 'sin_factura' as const,
+          fecha_operacion: '20/12/2023',
           tipo_ingreso: '2' as const,
           linea: 1,
           importe_cobrado: 250,
@@ -207,11 +208,11 @@ describe('TicketBaiWsClient Bizkaia LROE cash collections', (): void => {
       ejercicio: 2023,
       cobros: [
         {
+          tipo_operacion: 'con_factura' as const,
           fecha_factura: '29/11/2023',
           fecha_cobro: '04/12/2023',
           serie: 'A',
           num_factura: '2023000699',
-          importe_cobrado: 100,
         },
       ],
     };

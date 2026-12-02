@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import {
   TicketBaiWsClient,
+  type TicketBaiWsCompany,
   type TicketBaiWsCreateCompanyRequest,
   type TicketBaiWsUpdateCompanyRequest,
 } from '../../src/index.js';
@@ -14,6 +15,27 @@ const COMPANY_REQUEST: TicketBaiWsCreateCompanyRequest = {
   provincia: 'Madrid',
   cp: '28001',
   diputacion: 4,
+};
+
+const COMPANY_RESPONSE: TicketBaiWsCompany = {
+  id: '100',
+  id_licencia: '200',
+  epigrafe: '',
+  nombre_social: COMPANY_REQUEST.nombre_social,
+  nombre_comercial: 'Example Company',
+  nif: COMPANY_REQUEST.nif,
+  direccion: COMPANY_REQUEST.direccion,
+  poblacion: COMPANY_REQUEST.poblacion,
+  provincia: COMPANY_REQUEST.provincia,
+  cp: COMPANY_REQUEST.cp,
+  email: 'example@example.com',
+  web: 'https://example.com',
+  diputacion: 4,
+  token: 'mock-production-token',
+  token_test: 'mock-test-token',
+  autorenovacion: false,
+  spfe: false,
+  sii: false,
 };
 
 function createClient(returnData: unknown): {
@@ -60,20 +82,20 @@ describe('TicketBaiWS companies SII', (): void => {
       };
 
       const { client, fetchImplementation } = createClient({
-        ...COMPANY_REQUEST,
+        ...COMPANY_RESPONSE,
         sii,
       });
 
       const response = await client.companies.create(request);
 
       expect(response.return.sii).toBe(sii);
+      expect(response.return.spfe).toBe(false);
 
       expect(fetchImplementation).toHaveBeenCalledOnce();
 
       const [input, init] = fetchImplementation.mock.calls[0] ?? [];
 
       expect(input).toBe('https://api.ticketbaiws.eus/empresas/');
-
       expect(init?.method).toBe('POST');
       expect(init?.body).toBe(JSON.stringify(request));
     },
@@ -87,13 +109,14 @@ describe('TicketBaiWS companies SII', (): void => {
       };
 
       const { client, fetchImplementation } = createClient({
-        ...COMPANY_REQUEST,
+        ...COMPANY_RESPONSE,
         sii,
       });
 
       const response = await client.companies.update('B01000012', request);
 
       expect(response.return.sii).toBe(sii);
+      expect(response.return.spfe).toBe(false);
 
       expect(fetchImplementation).toHaveBeenCalledOnce();
 
@@ -106,79 +129,115 @@ describe('TicketBaiWS companies SII', (): void => {
     },
   );
 
-  it('does not add sii when creating a company without it', async (): Promise<void> => {
-    const { client, fetchImplementation } = createClient(COMPANY_REQUEST);
+  it('does not add SII or SPFE when creating a company without them', async (): Promise<void> => {
+    const { client, fetchImplementation } = createClient(COMPANY_RESPONSE);
 
-    await client.companies.create(COMPANY_REQUEST);
+    const response = await client.companies.create(COMPANY_REQUEST);
+
+    expect(response.return.sii).toBe(false);
+    expect(response.return.spfe).toBe(false);
 
     const [, init] = fetchImplementation.mock.calls[0] ?? [];
 
     expect(init?.body).toBe(JSON.stringify(COMPANY_REQUEST));
   });
 
-  it('does not add sii when updating unrelated fields', async (): Promise<void> => {
+  it('does not add SII or SPFE when updating unrelated fields', async (): Promise<void> => {
     const request: TicketBaiWsUpdateCompanyRequest = {
       nombre_comercial: 'Updated Company',
     };
 
     const { client, fetchImplementation } = createClient({
-      ...COMPANY_REQUEST,
+      ...COMPANY_RESPONSE,
       ...request,
-    });
-
-    await client.companies.update('B01000012', request);
-
-    const [, init] = fetchImplementation.mock.calls[0] ?? [];
-
-    expect(init?.body).toBe(JSON.stringify(request));
-  });
-
-  it('exposes the SII setting when listing companies', async (): Promise<void> => {
-    const { client, fetchImplementation } = createClient([
-      {
-        ...COMPANY_REQUEST,
-        sii: true,
-      },
-      {
-        ...COMPANY_REQUEST,
-        sii: false,
-      },
-      COMPANY_REQUEST,
-    ]);
-
-    const response = await client.companies.list();
-
-    expect(response.return).toHaveLength(3);
-
-    expect(response.return[0]?.sii).toBe(true);
-    expect(response.return[1]?.sii).toBe(false);
-    expect(response.return[2]?.sii).toBeUndefined();
-
-    const [input, init] = fetchImplementation.mock.calls[0] ?? [];
-
-    expect(input).toBe('https://api.ticketbaiws.eus/empresas/');
-
-    expect(init?.method).toBe('GET');
-  });
-
-  it('preserves independent SPFE and SII settings', async (): Promise<void> => {
-    const request: TicketBaiWsUpdateCompanyRequest = {
-      spfe: true,
-      sii: false,
-    };
-
-    const { client, fetchImplementation } = createClient({
-      ...COMPANY_REQUEST,
-      ...request,
+      sii: true,
+      spfe: false,
     });
 
     const response = await client.companies.update('B01000012', request);
 
-    expect(response.return.spfe).toBe(true);
-    expect(response.return.sii).toBe(false);
+    expect(response.return.sii).toBe(true);
+    expect(response.return.spfe).toBe(false);
 
     const [, init] = fetchImplementation.mock.calls[0] ?? [];
 
     expect(init?.body).toBe(JSON.stringify(request));
   });
+
+  it('exposes SII and SPFE settings when listing companies', async (): Promise<void> => {
+    const companies: readonly TicketBaiWsCompany[] = [
+      {
+        ...COMPANY_RESPONSE,
+        id: '100',
+        sii: false,
+        spfe: false,
+      },
+      {
+        ...COMPANY_RESPONSE,
+        id: '101',
+        sii: true,
+        spfe: false,
+      },
+      {
+        ...COMPANY_RESPONSE,
+        id: '102',
+        sii: false,
+        spfe: true,
+      },
+      {
+        ...COMPANY_RESPONSE,
+        id: '103',
+        sii: true,
+        spfe: true,
+      },
+    ];
+
+    const { client, fetchImplementation } = createClient(companies);
+
+    const response = await client.companies.list();
+
+    expect(response.return).toEqual(companies);
+    expect(response.return).toHaveLength(4);
+
+    expect(response.return.map(({ sii, spfe }) => ({ sii, spfe }))).toEqual([
+      { sii: false, spfe: false },
+      { sii: true, spfe: false },
+      { sii: false, spfe: true },
+      { sii: true, spfe: true },
+    ]);
+
+    const [input, init] = fetchImplementation.mock.calls[0] ?? [];
+
+    expect(input).toBe('https://api.ticketbaiws.eus/empresas/');
+    expect(init?.method).toBe('GET');
+  });
+
+  it.each([
+    { sii: false, spfe: false },
+    { sii: true, spfe: false },
+    { sii: false, spfe: true },
+    { sii: true, spfe: true },
+  ])(
+    'preserves SII=$sii and SPFE=$spfe settings',
+    async ({ sii, spfe }): Promise<void> => {
+      const request: TicketBaiWsUpdateCompanyRequest = {
+        sii,
+        spfe,
+      };
+
+      const { client, fetchImplementation } = createClient({
+        ...COMPANY_RESPONSE,
+        ...request,
+      });
+
+      const response = await client.companies.update('B01000012', request);
+
+      expect(response.return.sii).toBe(sii);
+      expect(response.return.spfe).toBe(spfe);
+
+      const [, init] = fetchImplementation.mock.calls[0] ?? [];
+
+      expect(init?.body).toBe(JSON.stringify(request));
+    },
+  );
 });

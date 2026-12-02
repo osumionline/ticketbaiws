@@ -36,6 +36,8 @@ describe('TicketBaiWsClient companies', (): void => {
         diputacion: 1,
         token: 'production-token',
         token_test: 'test-token',
+        spfe: false,
+        sii: false,
       },
       msg: null,
     };
@@ -93,6 +95,8 @@ describe('TicketBaiWsClient companies', (): void => {
         token: 'production-token',
         token_test: 'test-token',
         autorenovacion: true,
+        spfe: false,
+        sii: true,
       },
       msg: null,
     };
@@ -145,6 +149,8 @@ describe('TicketBaiWsClient companies', (): void => {
           diputacion: 1,
           token: 'production-token',
           token_test: 'test-token',
+          spfe: true,
+          sii: false,
         },
       ],
       msg: null,

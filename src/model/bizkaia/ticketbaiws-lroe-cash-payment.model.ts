@@ -161,24 +161,82 @@ interface TicketBaiWsListLroeCashPaymentsResult {
 type TicketBaiWsListLroeCashPaymentsResponse =
   TicketBaiWsSuccessResponse<TicketBaiWsListLroeCashPaymentsResult>;
 
+/**
+ * Common fields used when cancelling a cash payment.
+ */
 interface TicketBaiWsCancelLroeCashPaymentBase {
+  /**
+   * IAE activity code when different from the company's
+   * default activity.
+   */
   readonly epigrafe?: string;
+
+  /**
+   * Payment date in dd/mm/yyyy format.
+   */
   readonly fecha_pago: string;
-  readonly nif: string;
+
+  /**
+   * Supplier's tax identifier.
+   *
+   * Required only for payments associated with an invoice.
+   */
+  readonly nif?: string;
+
+  /**
+   * Supplier country ISO code.
+   */
   readonly pais?: string;
-  readonly nombre_social: string;
+
+  /**
+   * Supplier's legal name.
+   *
+   * Optional and not used by TicketBaiWS to identify
+   * the payment being cancelled.
+   */
+  readonly nombre_social?: string;
+
+  /**
+   * Legacy optional payment amount.
+   *
+   * Not documented as a cancellation parameter
+   * in OpenAPI 1.0.12.
+   *
+   * @deprecated Retained for compatibility with existing consumers.
+   */
   readonly importe_pagado?: number;
 }
 
+/**
+ * Identifies a cash payment associated with an invoice.
+ *
+ * Requires the supplier's tax identifier and the
+ * original invoice reference.
+ */
 interface TicketBaiWsCancelLroeCashPaymentWithInvoice extends TicketBaiWsCancelLroeCashPaymentBase {
-  readonly tipo_operacion?: 'con_factura';
+  readonly tipo_operacion: 'con_factura';
+  readonly nif: string;
   readonly serie?: string;
   readonly num_factura: string;
   readonly fecha_factura: string;
 }
 
+/**
+ * Identifies a cash payment without an associated invoice.
+ *
+ * The operation date, expense concept and line number
+ * identify the original record.
+ *
+ * Supplier identification is not required.
+ */
 interface TicketBaiWsCancelLroeCashPaymentWithoutInvoice extends TicketBaiWsCancelLroeCashPaymentBase {
   readonly tipo_operacion: 'sin_factura';
+
+  /**
+   * Date of the original operation in dd/mm/yyyy format.
+   */
+  readonly fecha_operacion: string;
+
   readonly concepto: TicketBaiWsLroeCashPaymentConcept;
   readonly linea: number;
 }

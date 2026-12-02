@@ -22,6 +22,7 @@ describe('TicketBaiWsClient Bizkaia LROE cash payments', (): void => {
         {
           epigrafe: '197210',
           fecha_pago: '30/12/2023',
+          fecha_operacion: '20/12/2023',
           nombre_social: 'Proveedor S.L.',
           nif: 'B01000012',
           tipo_operacion: 'sin_factura' as const,
@@ -212,13 +213,12 @@ describe('TicketBaiWsClient Bizkaia LROE cash payments', (): void => {
       ejercicio: 2023,
       pagos: [
         {
-          nombre_social: 'Berein Internet S.L.',
-          nif: 'B01489350',
+          tipo_operacion: 'con_factura' as const,
+          nif: 'B01000012',
           fecha_factura: '29/11/2023',
           fecha_pago: '30/12/2023',
           serie: 'A',
           num_factura: '2023000699',
-          importe_pagado: 100,
         },
       ],
     };

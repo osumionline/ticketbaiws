@@ -88,6 +88,17 @@ class TicketBaiWsBizkaiaLroeCashPaymentsResource {
   /**
    * Cancels cash-payment records in the Bizkaia LROE.
    *
+   * The operation type must be explicitly specified.
+   *
+   * Invoice-related payments require the supplier's tax
+   * identifier, invoice number and issue date.
+   *
+   * Payments without an invoice require the original
+   * operation date, expense concept and line number.
+   *
+   * The supplier's legal name is not required to identify
+   * the payment being cancelled.
+   *
    * @param data Fiscal year and cash payments to cancel.
    * @returns The batch processing response for the cancelled payments.
    */

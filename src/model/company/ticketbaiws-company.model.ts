@@ -22,12 +22,19 @@ interface TicketBaiWsCompany {
   /**
    * Whether SPFE B2B electronic invoicing is enabled
    * for this company.
+   *
+   * Always returned by company creation, update and
+   * listing operations, as confirmed in OpenAPI 1.0.12.
    */
-  readonly spfe?: boolean;
+  readonly spfe: boolean;
+
   /**
    * Whether the company has SII reporting enabled.
+   *
+   * Always returned by company creation, update and
+   * listing operations, as confirmed in OpenAPI 1.0.12.
    */
-  readonly sii?: boolean;
+  readonly sii: boolean;
 }
 
 interface TicketBaiWsCreateCompanyRequest {

@@ -26,6 +26,7 @@ const company: TicketBaiWsCompany = {
   token_test: 'mock-test-token',
   autorenovacion: false,
   spfe: true,
+  sii: false,
 };
 
 const baseRequest: TicketBaiWsCreateCompanyRequest = {
@@ -81,9 +82,15 @@ describe('TicketBaiWS companies SPFE', (): void => {
         spfe,
       };
 
-      const { resource, fetchImplementation } = createResource(company);
+      const { resource, fetchImplementation } = createResource({
+        ...company,
+        spfe,
+      });
 
-      await resource.create(request);
+      const response = await resource.create(request);
+
+      expect(response.return.spfe).toBe(spfe);
+      expect(response.return.sii).toBe(false);
 
       expect(fetchImplementation).toHaveBeenCalledOnce();
 
@@ -102,9 +109,15 @@ describe('TicketBaiWS companies SPFE', (): void => {
         spfe,
       };
 
-      const { resource, fetchImplementation } = createResource(company);
+      const { resource, fetchImplementation } = createResource({
+        ...company,
+        spfe,
+      });
 
-      await resource.update('B01000012', request);
+      const response = await resource.update('B01000012', request);
+
+      expect(response.return.spfe).toBe(spfe);
+      expect(response.return.sii).toBe(false);
 
       expect(fetchImplementation).toHaveBeenCalledOnce();
 

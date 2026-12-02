@@ -712,6 +712,17 @@ console.log(
   type TicketBaiWsListSiiRecordsRequest,
   type TicketBaiWsListSiiRecordsResponse,
   type TicketBaiWsSiiListFilters,
+  type TicketBaiWsCompany,
+  type TicketBaiWsCompanyResponse,
+  type TicketBaiWsListCompaniesResponse,
+  type TicketBaiWsCancelLroeCashCollection,
+  type TicketBaiWsCancelLroeCashCollectionsRequest,
+  type TicketBaiWsCancelLroeCashCollectionWithInvoice,
+  type TicketBaiWsCancelLroeCashCollectionWithoutInvoice,
+  type TicketBaiWsCancelLroeCashPayment,
+  type TicketBaiWsCancelLroeCashPaymentsRequest,
+  type TicketBaiWsCancelLroeCashPaymentWithInvoice,
+  type TicketBaiWsCancelLroeCashPaymentWithoutInvoice,
 } from '${packageName}';
 
 const retryMethods: readonly TicketBaiWsHttpMethod[] = [
@@ -789,6 +800,182 @@ const company:
 const companySiiUpdate: TicketBaiWsUpdateCompanyRequest = {
   sii: true
 };
+
+const companyWithoutSettings: TicketBaiWsCreateCompanyRequest = {
+  nombre_social: 'Empresa S.L.',
+  nif: 'B01000012',
+  direccion: 'Calle 1',
+  poblacion: 'Bilbao',
+  provincia: 'Bizkaia',
+  cp: '48001',
+  diputacion: 2
+};
+
+const companyUpdateWithoutSettings: TicketBaiWsUpdateCompanyRequest = {
+  nombre_comercial: 'Updated Company'
+};
+
+const companyRecord: TicketBaiWsCompany = {
+  id: '100',
+  id_licencia: '200',
+  epigrafe: '',
+  nombre_social: 'Empresa S.L.',
+  nombre_comercial: 'Empresa',
+  nif: 'B01000012',
+  direccion: 'Calle 1',
+  poblacion: 'Bilbao',
+  provincia: 'Bizkaia',
+  cp: '48001',
+  email: 'example@example.com',
+  web: 'https://example.com',
+  diputacion: 2,
+  token: 'mock-production-token',
+  token_test: 'mock-test-token',
+  autorenovacion: true,
+  sii: false,
+  spfe: true
+};
+
+const companyResponse: TicketBaiWsCompanyResponse = {
+  result: 'OK',
+  return: companyRecord,
+  msg: null
+};
+
+const companiesResponse: TicketBaiWsListCompaniesResponse = {
+  result: 'OK',
+  return: [companyRecord],
+  msg: null
+};
+
+const companySii: boolean = companyResponse.return.sii;
+const companySpfe: boolean = companyResponse.return.spfe;
+
+const companyCreatePromise: Promise<TicketBaiWsCompanyResponse> =
+  client.companies.create(companyWithoutSettings);
+
+const companyUpdatePromise: Promise<TicketBaiWsCompanyResponse> =
+  client.companies.update(
+    'B01000012',
+    companyUpdateWithoutSettings
+  );
+
+const companiesPromise: Promise<TicketBaiWsListCompaniesResponse> =
+  client.companies.list();
+
+const { sii: omittedSii, ...companyWithoutSii } = companyRecord;
+const { spfe: omittedSpfe, ...companyWithoutSpfe } = companyRecord;
+
+// @ts-expect-error Company responses require sii.
+const invalidCompanyWithoutSii: TicketBaiWsCompany = companyWithoutSii;
+
+// @ts-expect-error Company responses require spfe.
+const invalidCompanyWithoutSpfe: TicketBaiWsCompany = companyWithoutSpfe;
+
+const cancelCollectionWithInvoice:
+  TicketBaiWsCancelLroeCashCollectionWithInvoice = {
+    tipo_operacion: 'con_factura',
+    fecha_cobro: '26/11/2026',
+    num_factura: '123',
+    fecha_factura: '20/11/2026'
+  };
+
+const cancelCollectionWithoutInvoice:
+  TicketBaiWsCancelLroeCashCollectionWithoutInvoice = {
+    tipo_operacion: 'sin_factura',
+    fecha_cobro: '26/11/2026',
+    fecha_operacion: '20/11/2026',
+    tipo_ingreso: '2',
+    linea: 1
+  };
+
+const cancelCollectionsRequest:
+  TicketBaiWsCancelLroeCashCollectionsRequest = {
+    ejercicio: 2026,
+    cobros: [
+      cancelCollectionWithInvoice,
+      cancelCollectionWithoutInvoice
+    ]
+  };
+
+const cancelPaymentWithInvoice:
+  TicketBaiWsCancelLroeCashPaymentWithInvoice = {
+    tipo_operacion: 'con_factura',
+    fecha_pago: '26/11/2026',
+    nif: 'B01000012',
+    num_factura: '456',
+    fecha_factura: '20/11/2026'
+  };
+
+const cancelPaymentWithoutInvoice:
+  TicketBaiWsCancelLroeCashPaymentWithoutInvoice = {
+    tipo_operacion: 'sin_factura',
+    fecha_pago: '26/11/2026',
+    fecha_operacion: '20/11/2026',
+    concepto: '626',
+    linea: 1
+  };
+
+const cancelPaymentsRequest:
+  TicketBaiWsCancelLroeCashPaymentsRequest = {
+    ejercicio: 2026,
+    pagos: [
+      cancelPaymentWithInvoice,
+      cancelPaymentWithoutInvoice
+    ]
+  };
+
+const cancelCollectionsPromise =
+  client.bizkaia.lroe.cashCollections.cancel(
+    cancelCollectionsRequest
+  );
+
+const cancelPaymentsPromise =
+  client.bizkaia.lroe.cashPayments.cancel(
+    cancelPaymentsRequest
+  );
+
+// @ts-expect-error Cancellation requires an explicit operation type.
+const invalidCancelCollectionWithoutType: TicketBaiWsCancelLroeCashCollection = { fecha_cobro: '26/11/2026', num_factura: '123', fecha_factura: '20/11/2026' };
+
+// @ts-expect-error Invoice-related collections require the invoice number.
+const invalidCancelCollectionWithoutNumber: TicketBaiWsCancelLroeCashCollection = { tipo_operacion: 'con_factura', fecha_cobro: '26/11/2026', fecha_factura: '20/11/2026' };
+
+// @ts-expect-error Invoice-related collections require the invoice date.
+const invalidCancelCollectionWithoutInvoiceDate: TicketBaiWsCancelLroeCashCollection = { tipo_operacion: 'con_factura', fecha_cobro: '26/11/2026', num_factura: '123' };
+
+// @ts-expect-error Collections without an invoice require the operation date.
+const invalidCancelCollectionWithoutOperationDate: TicketBaiWsCancelLroeCashCollection = { tipo_operacion: 'sin_factura', fecha_cobro: '26/11/2026', tipo_ingreso: '2', linea: 1 };
+
+// @ts-expect-error Collections without an invoice require an income type.
+const invalidCancelCollectionWithoutIncomeType: TicketBaiWsCancelLroeCashCollection = { tipo_operacion: 'sin_factura', fecha_cobro: '26/11/2026', fecha_operacion: '20/11/2026', linea: 1 };
+
+// @ts-expect-error Collections without an invoice require a line number.
+const invalidCancelCollectionWithoutLine: TicketBaiWsCancelLroeCashCollection = { tipo_operacion: 'sin_factura', fecha_cobro: '26/11/2026', fecha_operacion: '20/11/2026', tipo_ingreso: '2' };
+
+// @ts-expect-error Cancellation requires an explicit operation type.
+const invalidCancelPaymentWithoutType: TicketBaiWsCancelLroeCashPayment = { fecha_pago: '26/11/2026', nif: 'B01000012', num_factura: '456', fecha_factura: '20/11/2026' };
+
+// @ts-expect-error Invoice-related payments require the supplier NIF.
+const invalidCancelPaymentWithoutNif: TicketBaiWsCancelLroeCashPayment = { tipo_operacion: 'con_factura', fecha_pago: '26/11/2026', num_factura: '456', fecha_factura: '20/11/2026' };
+
+// @ts-expect-error Invoice-related payments require the invoice number.
+const invalidCancelPaymentWithoutNumber: TicketBaiWsCancelLroeCashPayment = { tipo_operacion: 'con_factura', fecha_pago: '26/11/2026', nif: 'B01000012', fecha_factura: '20/11/2026' };
+
+// @ts-expect-error Invoice-related payments require the invoice date.
+const invalidCancelPaymentWithoutInvoiceDate: TicketBaiWsCancelLroeCashPayment = { tipo_operacion: 'con_factura', fecha_pago: '26/11/2026', nif: 'B01000012', num_factura: '456' };
+
+// @ts-expect-error Payments without an invoice require the operation date.
+const invalidCancelPaymentWithoutOperationDate: TicketBaiWsCancelLroeCashPayment = { tipo_operacion: 'sin_factura', fecha_pago: '26/11/2026', concepto: '626', linea: 1 };
+
+// @ts-expect-error Payments without an invoice require an expense concept.
+const invalidCancelPaymentWithoutConcept: TicketBaiWsCancelLroeCashPayment = { tipo_operacion: 'sin_factura', fecha_pago: '26/11/2026', fecha_operacion: '20/11/2026', linea: 1 };
+
+// @ts-expect-error Payments without an invoice require a line number.
+const invalidCancelPaymentWithoutLine: TicketBaiWsCancelLroeCashPayment = { tipo_operacion: 'sin_factura', fecha_pago: '26/11/2026', fecha_operacion: '20/11/2026', concepto: '626' };
+
+// @ts-expect-error Cash payments use concepto instead of tipo_ingreso.
+const invalidCancelPaymentIncomeType: TicketBaiWsCancelLroeCashPayment = { ...cancelPaymentWithoutInvoice, tipo_ingreso: '2' };
 
 const completeInvoice: TicketBaiWsCompleteInvoiceRequest = {
   fecha: '30/11/2026',
@@ -1556,6 +1743,32 @@ void invalidSiiWebhookOperation;
 void invalidSiiWebhookTemporaryStatus;
 void invalidSiiWebhookErrorDescription;
 void invalidSiiWebhookErrorCode;
+void companiesResponse;
+void companySii;
+void companySpfe;
+void companyCreatePromise;
+void companyUpdatePromise;
+void companiesPromise;
+void omittedSii;
+void omittedSpfe;
+void invalidCompanyWithoutSii;
+void invalidCompanyWithoutSpfe;
+void cancelCollectionsPromise;
+void cancelPaymentsPromise;
+void invalidCancelCollectionWithoutType;
+void invalidCancelCollectionWithoutNumber;
+void invalidCancelCollectionWithoutInvoiceDate;
+void invalidCancelCollectionWithoutOperationDate;
+void invalidCancelCollectionWithoutIncomeType;
+void invalidCancelCollectionWithoutLine;
+void invalidCancelPaymentWithoutType;
+void invalidCancelPaymentWithoutNif;
+void invalidCancelPaymentWithoutNumber;
+void invalidCancelPaymentWithoutInvoiceDate;
+void invalidCancelPaymentWithoutOperationDate;
+void invalidCancelPaymentWithoutConcept;
+void invalidCancelPaymentWithoutLine;
+void invalidCancelPaymentIncomeType;
 `,
     'utf8',
   );

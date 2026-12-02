@@ -88,6 +88,14 @@ class TicketBaiWsBizkaiaLroeCashCollectionsResource {
   /**
    * Cancels cash-collection records in the Bizkaia LROE.
    *
+   * The operation type must be explicitly specified.
+   *
+   * Invoice-related collections require the invoice number
+   * and issue date.
+   *
+   * Collections without an invoice require the income type,
+   * original operation date and line number.
+   *
    * @param data Fiscal year and cash collections to cancel.
    * @returns The batch processing response for the cancelled collections.
    */

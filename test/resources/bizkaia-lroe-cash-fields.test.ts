@@ -192,13 +192,50 @@ describe('TicketBaiWS LROE cash collection fields', (): void => {
     expect(body.cobros[0]).not.toHaveProperty('fecha_operacion');
   });
 
-  it('preserves the existing cancellation request', async (): Promise<void> => {
+  it('cancels collections with and without an invoice', async (): Promise<void> => {
+    const request: TicketBaiWsCancelLroeCashCollectionsRequest = {
+      ejercicio: 2026,
+      cobros: [
+        {
+          tipo_operacion: 'con_factura',
+          fecha_cobro: '26/11/2026',
+          serie: 'A',
+          num_factura: '123',
+          fecha_factura: '20/11/2026',
+        },
+        {
+          tipo_operacion: 'sin_factura',
+          fecha_cobro: '26/11/2026',
+          fecha_operacion: '20/11/2026',
+          tipo_ingreso: '2',
+          linea: 1,
+        },
+      ],
+    };
+
+    const { collections, fetchImplementation } = createResources();
+
+    const response = await collections.cancel(request);
+
+    expect(response.result).toBe('OK');
+
+    expectRequest(
+      fetchImplementation,
+      'DELETE',
+      'lroe-critcaja-cobros/',
+      request,
+    );
+  });
+
+  it('preserves optional cash collection cancellation fields', async (): Promise<void> => {
     const request: TicketBaiWsCancelLroeCashCollectionsRequest = {
       ejercicio: 2026,
       cobros: [
         {
           tipo_operacion: 'sin_factura',
+          epigrafe: '197210',
           fecha_cobro: '26/11/2026',
+          fecha_operacion: '20/11/2026',
           tipo_ingreso: '2',
           linea: 1,
         },
@@ -297,13 +334,61 @@ describe('TicketBaiWS LROE cash payment fields', (): void => {
     expect(body.pagos[0]).not.toHaveProperty('fecha_operacion');
   });
 
-  it('preserves the existing cancellation request', async (): Promise<void> => {
+  it('cancels payments with and without an invoice', async (): Promise<void> => {
     const request: TicketBaiWsCancelLroeCashPaymentsRequest = {
       ejercicio: 2026,
       pagos: [
         {
+          tipo_operacion: 'con_factura',
+          fecha_pago: '26/11/2026',
+          nif: 'B01000012',
+          serie: 'B',
+          num_factura: '456',
+          fecha_factura: '20/11/2026',
+        },
+        {
           tipo_operacion: 'sin_factura',
           fecha_pago: '26/11/2026',
+          fecha_operacion: '20/11/2026',
+          concepto: '626',
+          linea: 1,
+        },
+      ],
+    };
+
+    const { payments, fetchImplementation } = createResources();
+
+    const response = await payments.cancel(request);
+
+    expect(response.result).toBe('OK');
+
+    expectRequest(
+      fetchImplementation,
+      'DELETE',
+      'lroe-critcaja-pagos/',
+      request,
+    );
+  });
+
+  it('preserves optional supplier details when cancelling payments', async (): Promise<void> => {
+    const request: TicketBaiWsCancelLroeCashPaymentsRequest = {
+      ejercicio: 2026,
+      pagos: [
+        {
+          tipo_operacion: 'con_factura',
+          epigrafe: '197210',
+          fecha_pago: '26/11/2026',
+          nif: 'FR123456789',
+          pais: 'FR',
+          nombre_social: 'Example Supplier',
+          serie: 'B',
+          num_factura: '456',
+          fecha_factura: '20/11/2026',
+        },
+        {
+          tipo_operacion: 'sin_factura',
+          fecha_pago: '26/11/2026',
+          fecha_operacion: '20/11/2026',
           nif: 'B01000012',
           nombre_social: 'Example Bank',
           concepto: '626',
