@@ -1,6 +1,6 @@
 {
   "name": "@osumi/ticketbaiws",
-  "version": "1.1.2",
+  "version": "2.0.0",
   "description": "Universal TypeScript SDK for the TicketBaiWS API.",
   "type": "module",
   "main": "./lib/index.js",
@@ -37,6 +37,9 @@
     "ticketbai",
     "ticketbaiws",
     "verifactu",
+    "sii",
+    "spfe",
+    "batuz",
     "berein",
     "typescript",
     "sdk",

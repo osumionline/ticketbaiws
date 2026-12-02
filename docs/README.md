@@ -11,6 +11,7 @@ El `README.md` de la raíz del proyecto está pensado como una introducción bre
 - [Primeros pasos](getting-started.md)
 - [Credenciales y entornos](getting-started.md#credenciales)
 - [Reintentos HTTP y tratamiento de HTTP 429](retries.md)
+- [Migración de 1.1.2 a 2.0.0](migration-2.0.0.md)
 
 ### Facturación TicketBAI / Verifactu
 
@@ -66,7 +67,7 @@ Esta documentación describe el uso de `@osumi/ticketbaiws` y el contrato que ex
 
 No pretende sustituir la documentación fiscal ni funcional de TicketBAI, Verifactu, BATUZ, LROE o FacturaE. Cuando una regla depende de normativa fiscal o del comportamiento del servicio TicketBaiWS, la librería evita reproducirla salvo que sea necesaria para describir correctamente un tipo o una operación.
 
-La versión 1.2.0 del SDK toma como referencia OpenAPI 3.1.0, versión 1.0.12.
+La versión 2.0.0 del SDK toma como referencia OpenAPI 3.1.0, versión 1.0.12.
 
 La especificación oficial está disponible en:
 

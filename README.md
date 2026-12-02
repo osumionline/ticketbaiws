@@ -230,6 +230,7 @@ La documentación completa incluye configuración, respuestas, errores, ejemplos
 - [Documento de representación Verifactu](https://github.com/osumionline/ticketbaiws/blob/main/docs/verifactu.md)
 - [BATUZ / LROE Bizkaia](https://github.com/osumionline/ticketbaiws/blob/main/docs/bizkaia/README.md)
 - [Gastos sin factura LROE](https://github.com/osumionline/ticketbaiws/blob/main/docs/bizkaia/expenses-without-invoice.md)
+- [Migración de 1.1.2 a 2.0.0](https://github.com/osumionline/ticketbaiws/blob/main/docs/migration-2.0.0.md)
 
 La carpeta `docs/` se mantiene en el repositorio y no forma parte del paquete publicado en npm.
 
