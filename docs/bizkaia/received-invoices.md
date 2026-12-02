@@ -219,7 +219,7 @@ Desde la versión 1.2.0, el modelo de modificación
 
 Las bases imponibles de POST y PUT admiten las mismas
 propiedades y los mismos alias de importe, conforme
-a los esquemas de OpenAPI 1.0.11.
+a los esquemas de OpenAPI 1.0.12.
 
 Se conserva el nombre público del tipo de modificación
 por compatibilidad con los consumidores existentes.

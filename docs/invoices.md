@@ -657,19 +657,13 @@ Estos datos se generan antes del envío remoto y pueden utilizarse para generar 
 
 ## Empresas con SII activado
 
-TicketBaiWS puede gestionar automáticamente la declaración
-en SII de las facturas creadas mediante `client.invoices.create()`,
-según la configuración de la empresa.
+TicketBaiWS declara automáticamente las emitidas creadas mediante `client.invoices.create()` cuando corresponde al SII de la AEAT. Las correcciones Zuzendu y las anulaciones se tramitan como modificación y baja, respectivamente.
 
-Para empresas de territorio común, la activación del SII
-sustituye el envío a Verifactu por la declaración mediante SII,
-para las facturas expedidas desde la fecha de activación.
+Para empresas de territorio común, la activación del SII sustituye Verifactu para las facturas expedidas desde la fecha de activación. En empresas del País Vasco sujetas a normativa estatal, la activación se solicita a soporte y el envío SII se realiza después de que Hacienda foral acepte la factura en TicketBAI (`ESPERANDO_HACIENDA` mientras tanto).
 
-El seguimiento de los registros correspondientes se realiza
-mediante `client.sii.issuedInvoices.list()`.
+Araba y Gipuzkoa con normativa foral solo utilizan el SII de recibidas: sus emitidas se declaran por TicketBAI. Bizkaia utiliza LROE en lugar de SII.
 
-El SDK no modifica el proceso de creación de facturas ni
-selecciona automáticamente el régimen fiscal.
+Consulta el seguimiento mediante `client.sii.issuedInvoices.list()` o la consulta general `client.sii.list()`. El SDK no selecciona automáticamente el régimen fiscal ni activa SII.
 
 Consulta [SII — Facturas emitidas](sii/issued-invoices.md).
 
@@ -1294,24 +1288,49 @@ mediante query string.
 
 ```ts
 interface TicketBaiWsInvoiceXmlResult {
+  readonly serie?: string;
+  readonly numero?: string;
   readonly xml_request: string;
-  readonly xml_response: string;
+  readonly xml_response: string | null;
+  readonly zuzendu?: number;
 }
+
+type TicketBaiWsInvoiceXmlData =
+  | TicketBaiWsInvoiceXmlResult
+  | readonly TicketBaiWsInvoiceXmlResult[];
+
+type TicketBaiWsInvoiceXmlResponse =
+  TicketBaiWsSuccessResponse<TicketBaiWsInvoiceXmlData>;
 ```
 
-Por tanto:
+Una respuesta `OK` contiene un objeto o una lista de objetos cuando existen correcciones Zuzendu. `return` solo puede ser `null` en una respuesta `ERROR` (DISC-024 resuelta).
 
 ```ts
+import type { TicketBaiWsInvoiceXmlResult } from '@osumi/ticketbaiws';
+
 const response = await client.invoices.getXml({
   serie: 'A',
   numero: '2026000123',
 });
 
-console.log(response.return.xml_request);
-console.log(response.return.xml_response);
+// Array.isArray no siempre estrecha correctamente una unión con readonly arrays.
+function isXmlList(
+  value: typeof response.return,
+): value is readonly TicketBaiWsInvoiceXmlResult[] {
+  return Array.isArray(value);
+}
+
+const documents = isXmlList(response.return)
+  ? response.return
+  : [response.return];
+
+for (const document of documents) {
+  console.log(document.xml_request);
+  console.log(document.xml_response ?? 'Sin respuesta XML de Hacienda');
+}
 ```
 
-`xml_request` representa el XML generado/enviado y `xml_response` la respuesta XML recibida, de acuerdo con los datos proporcionados por TicketBaiWS.
+`xml_request` contiene el XML generado/enviado. `xml_response` contiene la respuesta XML de Hacienda y puede ser `null` si todavía no está guardada. Son cadenas XML, no documentos codificados en Base64.
 
 El SDK no analiza los XML ni los convierte a objetos JavaScript.
 

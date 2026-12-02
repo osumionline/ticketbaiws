@@ -8,13 +8,11 @@
 client.sii.issuedInvoices.list(filters?)
 ```
 
-El recurso utiliza `GET /sii-envios/`. Consulta los registros de facturas emitidas del SII, del más reciente al más antiguo.
+El recurso utiliza `GET /sii-envios/` con `libro=emitidas`, del registro más reciente al más antiguo. El filtro se aplica automáticamente incluso si se proporciona un objeto más amplio. Para consultar ambos libros utiliza `client.sii.list()`.
 
-No existe un método independiente de alta, modificación o baja de emitidas en este recurso. TicketBaiWS gestiona los envíos asociados a las operaciones de facturación existentes: el alta mediante `POST /tbai/`, las correcciones mediante `zuzendu` y las anulaciones mediante la operación correspondiente de facturación, cuando proceda según la configuración de la empresa. Consulta [Facturación](../invoices.md) y las consideraciones territoriales del [índice SII](README.md).
+TicketBaiWS gestiona automáticamente los envíos de emitidas al SII de AEAT cuando corresponde: alta mediante POST `/tbai/`, modificación mediante `zuzendu` y baja mediante la anulación de factura. No existe un método independiente de escritura de emitidas SII. En empresas vascas sujetas a normativa estatal, se espera la aceptación TicketBAI. Las empresas de Araba o Gipuzkoa con normativa foral solo utilizan SII de recibidas; Bizkaia con normativa foral utiliza LROE. Consulta [Facturación](../invoices.md) y el [ámbito territorial](README.md#activación-y-ámbito-territorial).
 
 ## Consultar registros
-
-Sin filtros:
 
 ```ts
 const response = await client.sii.issuedInvoices.list();
@@ -30,6 +28,7 @@ const filters: TicketBaiWsListSiiIssuedInvoicesRequest = {
   hasta: '30/11/2026',
   estado: 'INCORRECTO',
   limite: 100,
+  offset: 0,
 };
 
 const response = await client.sii.issuedInvoices.list(filters);
@@ -38,7 +37,7 @@ const response = await client.sii.issuedInvoices.list(filters);
 ## Filtros
 
 ```ts
-interface TicketBaiWsListSiiIssuedInvoicesRequest {
+interface TicketBaiWsSiiListFilters {
   readonly serie?: string;
   readonly numero?: string;
   readonly factura?: string;
@@ -46,69 +45,84 @@ interface TicketBaiWsListSiiIssuedInvoicesRequest {
   readonly desde?: string;
   readonly hasta?: string;
   readonly limite?: number;
+  readonly offset?: number;
 }
+
+type TicketBaiWsListSiiIssuedInvoicesRequest = TicketBaiWsSiiListFilters;
 ```
 
 | Campo | Descripción |
 | --- | --- |
 | `serie` | Serie de la factura |
-| `numero` | Número de la factura |
-| `factura` | Serie y número tal como se declaran en SII |
+| `numero` | Número de factura |
+| `factura` | Serie y número tal como se declaran al SII |
 | `estado` | Estado del registro SII |
 | `desde` | Fecha inicial de expedición, `dd/mm/yyyy` |
 | `hasta` | Fecha final de expedición, `dd/mm/yyyy` |
 | `limite` | Número de registros (100 por defecto; máximo 1000) |
+| `offset` | Registros que se saltan, entero no negativo |
 
-Todos son opcionales y pueden combinarse. El SDK los envía mediante query string, conserva los ceros iniciales de los identificadores y omite los campos no proporcionados. Si se omite `limite`, el servidor aplica su valor predeterminado.
-
-No se documenta un parámetro de paginación para este endpoint. El SDK no recorre páginas automáticamente ni garantiza que una sola consulta devuelva todos los registros de un periodo. Utiliza filtros adecuados y evita las consultas en bucle sin espera.
+Todos son opcionales y combinables. El SDK envía query string, conserva ceros iniciales y omite propiedades no proporcionadas. No recorre páginas automáticamente. Consulta [Paginación](README.md#paginación).
 
 ## Modelo de respuesta
 
 ```ts
-type TicketBaiWsSiiIssuedInvoiceRecord = TicketBaiWsSiiRecord;
+type TicketBaiWsSiiIssuedInvoiceRecord = TicketBaiWsSiiRecord<'emitidas'>;
 
 type TicketBaiWsListSiiIssuedInvoicesResponse =
-  TicketBaiWsSuccessResponse<readonly TicketBaiWsSiiIssuedInvoiceRecord[]>;
+  TicketBaiWsListSiiRecordsResponse<'emitidas'>;
 ```
 
-El registro común del SDK tiene la siguiente estructura:
+El esquema común `SiiRegistro` de OpenAPI 1.0.12 se representa mediante:
 
 ```ts
-interface TicketBaiWsSiiRecord {
+interface TicketBaiWsSiiRecord<
+  TBook extends TicketBaiWsSiiBook = TicketBaiWsSiiBook,
+> {
   readonly id: number;
-  readonly serie?: string | null;
-  readonly numero?: string | null;
+  readonly serie: string;
+  readonly numero: string;
   readonly factura: string;
-  readonly fecha_emision?: string | null;
-  readonly periodo?: string | null;
-  readonly libro?: TicketBaiWsSiiBook;
-  readonly operacion?: string | null;
+  readonly fecha_emision: string;
+  readonly periodo: string;
+  readonly libro: TBook;
+  readonly territorio: TicketBaiWsSiiTerritory;
+  readonly operacion: TicketBaiWsSiiOperation;
   readonly estado: TicketBaiWsSiiStatus;
-  readonly csv?: string | null;
-  readonly errores?: readonly unknown[];
-  readonly avisos?: readonly unknown[];
-  readonly fecha_limite?: string | null;
-  readonly fecha_envio?: string | null;
-  readonly intentos?: number;
+  readonly csv: string;
+  readonly errores: readonly TicketBaiWsSiiError[];
+  readonly avisos: readonly TicketBaiWsSiiWarning[];
+  readonly fecha_limite: string | null;
+  readonly fecha_envio: string | null;
+  readonly intentos: number;
+  readonly nif_emisor?: string;
+  readonly nombre_emisor?: string;
   readonly [key: string]: unknown;
 }
 ```
 
-| Campo | Significado |
-| --- | --- |
-| `id` | Identificador interno del registro |
-| `serie`, `numero`, `factura` | Identificación de la factura |
-| `fecha_emision`, `periodo` | Fecha de emisión y periodo fiscal |
-| `libro` | `emitidas` o `recibidas` en el modelo común |
-| `operacion` | Operación asociada al registro; valores conocidos: alta, modificacion y baja |
-| `estado` | Estado SII del registro |
-| `csv` | Código seguro de verificación |
-| `errores`, `avisos` | Incidencias del registro |
-| `fecha_limite`, `fecha_envio` | Plazo y fecha de envío |
-| `intentos` | Número de intentos |
+Los dieciséis campos comunes son obligatorios. Los dos campos del proveedor son opcionales y corresponden a recibidas. `fecha_limite` y `fecha_envio` pueden ser null; el CSV es una cadena vacía cuando no está disponible. `fecha_envio` es null si todavía no se ha enviado. El periodo fiscal utiliza `yyyy-mm` y las fechas `dd/mm/yyyy` (la de envío incluye hora).
 
-Ejemplo ilustrativo de respuesta:
+```ts
+type TicketBaiWsSiiBook = 'emitidas' | 'recibidas';
+type TicketBaiWsSiiTerritory = 'AEAT' | 'ARABA' | 'GIPUZKOA';
+type TicketBaiWsSiiOperation = 'alta' | 'modificacion' | 'baja';
+
+interface TicketBaiWsSiiError {
+  readonly codigo: string;
+  readonly descripcion: string;
+}
+
+interface TicketBaiWsSiiWarning {
+  readonly codigo?: string;
+  readonly descripcion?: string;
+  readonly [key: string]: unknown;
+}
+```
+
+Los códigos de error pueden proceder de Hacienda o TicketBaiWS. Los avisos de construcción del registro no impiden el envío y pueden contener propiedades adicionales. Consulta los [nueve estados SII](README.md#estados-de-los-registros).
+
+Ejemplo ilustrativo:
 
 ```json
 {
@@ -122,6 +136,7 @@ Ejemplo ilustrativo de respuesta:
       "fecha_emision": "24/11/2026",
       "periodo": "2026-11",
       "libro": "emitidas",
+      "territorio": "AEAT",
       "operacion": "alta",
       "estado": "CORRECTO",
       "csv": "EXAMPLE-CSV",
@@ -145,25 +160,16 @@ const response = await client.sii.issuedInvoices.list({
 });
 
 for (const record of response.return) {
-  console.log(record.factura, record.estado);
-
+  console.log(record.id, record.estado);
   if (record.estado === 'CORRECTO') {
-    console.log(record.csv ?? 'CSV no disponible');
+    console.log(record.csv || 'CSV no disponible');
   } else {
-    console.log(record.errores ?? [], record.avisos ?? []);
+    // Inspect record.errores and record.avisos in the application.
   }
 }
 ```
 
-Una respuesta general `OK` no garantiza que los registros hayan sido aceptados por Hacienda. Examina `estado` individualmente. Un registro con `estado: 'PENDIENTE'` puede formar parte de una respuesta correcta.
-
-Para las notificaciones de resultado existe el evento `sii_envio`; consulta [Webhooks](../webhooks.md).
-
-## Limitaciones del contrato
-
-La especificación proporciona ejemplos y no un esquema completo del contenido de `return`. Las propiedades opcionales y la nulabilidad del modelo son decisiones provisionales. Incluso la obligatoriedad de `id`, `factura` y `estado` deberá confirmarse con Berein. La propiedad `operacion` utiliza `string | null` en los registros, en lugar de limitarla a los valores conocidos del webhook. Los elementos de `errores` y `avisos` utilizan `unknown`; comprueba su estructura antes de acceder a sus propiedades.
-
-Consulta DISC-027 en [Discrepancias](../discrepancias.md). El SDK no valida automáticamente la estructura fiscal de los elementos de la respuesta.
+`OK` general no significa aceptación fiscal: examina el `estado` de cada registro. Las notificaciones definitivas se reciben mediante [`sii_envio`](../webhooks.md#notificaciones-sii).
 
 ## Tipos públicos
 
@@ -173,14 +179,18 @@ import type {
   TicketBaiWsListSiiIssuedInvoicesResponse,
   TicketBaiWsSiiIssuedInvoiceRecord,
   TicketBaiWsSiiRecord,
+  TicketBaiWsSiiListFilters,
   TicketBaiWsSiiStatus,
   TicketBaiWsSiiBook,
+  TicketBaiWsSiiTerritory,
   TicketBaiWsSiiOperation,
+  TicketBaiWsSiiError,
+  TicketBaiWsSiiWarning,
 } from '@osumi/ticketbaiws';
 ```
 
 ## Errores y referencia
 
-Si la empresa no tiene el SII activado, la especificación documenta `result: 'ERROR'` con el mensaje `SII is not enabled for this company`. El SDK lo convierte en `TicketBaiWsApiError` cuando se recibe una respuesta válida del API con ese resultado. Consulta [Primeros pasos](../getting-started.md#errores) para el tratamiento de errores.
+Si SII no está activado, el API documenta `ERROR` con mensaje `SII is not enabled for this company`. El SDK lanza `TicketBaiWsApiError` y conserva la respuesta original. `PENDING` y `PARTIAL` generales no se admiten en consultas. Consulta [Primeros pasos](../getting-started.md#errores).
 
-Referencia: [OpenAPI oficial](https://api.ticketbaiws.eus/openapi.json), versión 1.0.11.
+El contrato de referencia es [OpenAPI 1.0.12](https://api.ticketbaiws.eus/openapi.json). El SDK no valida automáticamente la estructura fiscal de cada elemento de `return`.

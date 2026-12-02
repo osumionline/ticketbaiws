@@ -372,7 +372,7 @@ Ejemplo:
 
 Esto es coherente con el listado oficial de epígrafes y con los JSON publicados por TicketBaiWS.
 
-En algunas tablas de endpoints LROE, `epigrafe` aparece descrito como `integer`. El SDK mantiene `string` para preservar el carácter de código identificativo y la representación observada en los ejemplos.
+OpenAPI 1.0.12 unifica el filtro `epigrafe` como `string` en las cuatro consultas LROE (DISC-022 resuelta). El SDK ya utilizaba ese tipo para preservar el carácter identificativo del código.
 
 ## Códigos como strings
 

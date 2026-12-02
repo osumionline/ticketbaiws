@@ -158,8 +158,7 @@ await client.companies.update('B01000012', {
 });
 ```
 
-La propiedad también puede aparecer en las respuestas
-de consulta de empresas.
+Desde OpenAPI 1.0.12, `spfe` se devuelve siempre como booleano en las respuestas de creación, modificación y listado de empresas.
 
 Si se omite durante la creación, Berein aplica su
 comportamiento predeterminado.
@@ -198,7 +197,7 @@ predeterminado de TicketBaiWS.
 Si se omite durante la modificación, se conserva la configuración
 existente.
 
-**Importante:** según OpenAPI 1.0.11, para empresas de territorio
+**Importante:** según OpenAPI 1.0.12, para empresas de territorio
 común la activación del SII implica que las facturas expedidas
 desde la fecha de activación dejan de enviarse a Verifactu y
 se declaran mediante SII.
@@ -209,9 +208,7 @@ solicitar la activación a soporte de TicketBaiWS.
 El SDK no determina si una empresa está obligada a utilizar SII
 ni activa automáticamente esta funcionalidad.
 
-La propiedad `sii` también puede aparecer en las respuestas
-de empresas. Se mantiene como opcional hasta que Berein confirme
-su disponibilidad en todas las respuestas (DISC-026).
+Berein ha confirmado que `sii` y `spfe` se devuelven siempre como booleanos en POST, PUT y GET de empresas (DISC-026, resuelta en OpenAPI 1.0.12). Ambas propiedades siguen siendo opcionales en las peticiones; el SDK no añade valores por defecto ni acopla su configuración.
 
 Para utilizar los recursos SII deben emplearse las credenciales
 de empresa, no las credenciales de administración de la cuenta.
@@ -252,8 +249,8 @@ interface TicketBaiWsCompany {
   readonly token: string;
   readonly token_test: string;
   readonly autorenovacion?: boolean;
-  readonly spfe?: boolean;
-  readonly sii?: boolean;
+  readonly spfe: boolean;
+  readonly sii: boolean;
 }
 ```
 
@@ -353,9 +350,7 @@ await client.companies.update('B01000012', {
 });
 ```
 
-La tabla oficial describe actualmente `autorenovacion` como `string`, pero sus ejemplos JSON y respuestas lo utilizan como booleano.
-
-El SDK sigue el JSON efectivo y utiliza `boolean`.
+OpenAPI 1.0.12 confirma `autorenovacion` como booleano. El API también admite `"true"`/`"false"` y 1/0, pero el SDK conserva `boolean` como único tipo de escritura. No se requiere ningún cambio en las peticiones existentes.
 
 ## Listar empresas
 
@@ -468,7 +463,8 @@ Consulta [Primeros pasos](getting-started.md) para más detalles.
 Hay varias diferencias relevantes entre tablas y ejemplos:
 
 - `id_licencia` se documenta como `integer`, pero algunos ejemplos JSON lo muestran como string.
-- `autorenovacion` figura como `string` en la tabla de edición, pero los JSON lo utilizan como booleano.
+- `autorenovacion` es booleano conforme a OpenAPI 1.0.12 (DISC-021 resuelta).
+- `sii` y `spfe` son obligatorios en las respuestas y opcionales en las peticiones (DISC-026 resuelta).
 - la disponibilidad exclusiva en producción y el uso de credenciales de cuenta han sido aclarados por Berein y se reflejan en el SDK desde la versión 1.1.1.
 - algunos ejemplos GET envían un body JSON, mientras el SDK utiliza query string.
 

@@ -541,39 +541,40 @@ El SDK no convierte automáticamente los strings recibidos.
 
 ```ts
 await client.bizkaia.lroe.cashPayments.cancel({
-    ejercicio: 2026,
-    pagos: [
-        {
-            nombre_social:
-                'Proveedor S.L.',
-            nif: 'B01000012',
-
-            fecha_factura:
-                '15/08/2026',
-            fecha_pago:
-                '17/08/2026',
-            serie: 'A',
-            num_factura:
-                'P-2026-100',
-
-            importe_pagado: 121
-        }
-    ]
+  ejercicio: 2026,
+  pagos: [
+    {
+      tipo_operacion: 'con_factura',
+      nif: 'B01000012',
+      fecha_factura: '15/08/2026',
+      fecha_pago: '17/08/2026',
+      serie: 'A',
+      num_factura: 'P-2026-100',
+    },
+    {
+      tipo_operacion: 'sin_factura',
+      fecha_pago: '17/08/2026',
+      fecha_operacion: '15/08/2026',
+      concepto: '626',
+      linea: 1,
+    },
+  ],
 });
 ```
+
+OpenAPI 1.0.12 confirma las condiciones de DELETE (DISC-019). `tipo_operacion` es obligatorio. Con factura se requiere el NIF del proveedor; sin factura se requieren `fecha_operacion`, `concepto` y `linea`. El nombre social no se utiliza para identificar el pago y es opcional en ambas variantes.
 
 ## Base de cancelación
 
 ```ts
 interface TicketBaiWsCancelLroeCashPaymentBase {
-    readonly epigrafe?: string;
-    readonly fecha_pago: string;
-
-    readonly nif: string;
-    readonly pais?: string;
-    readonly nombre_social: string;
-
-    readonly importe_pagado?: number;
+  readonly epigrafe?: string;
+  readonly fecha_pago: string;
+  readonly nif?: string;
+  readonly pais?: string;
+  readonly nombre_social?: string;
+  /** @deprecated */
+  readonly importe_pagado?: number;
 }
 ```
 
@@ -581,11 +582,12 @@ interface TicketBaiWsCancelLroeCashPaymentBase {
 
 ```ts
 interface TicketBaiWsCancelLroeCashPaymentWithInvoice
-    extends TicketBaiWsCancelLroeCashPaymentBase {
-    readonly tipo_operacion?: 'con_factura';
-    readonly serie?: string;
-    readonly num_factura: string;
-    readonly fecha_factura: string;
+  extends TicketBaiWsCancelLroeCashPaymentBase {
+  readonly tipo_operacion: 'con_factura';
+  readonly nif: string;
+  readonly serie?: string;
+  readonly num_factura: string;
+  readonly fecha_factura: string;
 }
 ```
 
@@ -593,25 +595,30 @@ interface TicketBaiWsCancelLroeCashPaymentWithInvoice
 
 ```ts
 interface TicketBaiWsCancelLroeCashPaymentWithoutInvoice
-    extends TicketBaiWsCancelLroeCashPaymentBase {
-    readonly tipo_operacion: 'sin_factura';
-    readonly concepto:
-        TicketBaiWsLroeCashPaymentConcept;
-    readonly linea: number;
+  extends TicketBaiWsCancelLroeCashPaymentBase {
+  readonly tipo_operacion: 'sin_factura';
+  readonly fecha_operacion: string;
+  readonly concepto: TicketBaiWsLroeCashPaymentConcept;
+  readonly linea: number;
+}
+```
+
+```ts
+type TicketBaiWsCancelLroeCashPayment =
+  | TicketBaiWsCancelLroeCashPaymentWithInvoice
+  | TicketBaiWsCancelLroeCashPaymentWithoutInvoice;
+
+interface TicketBaiWsCancelLroeCashPaymentsRequest {
+  readonly ejercicio: number;
+  readonly pagos: readonly TicketBaiWsCancelLroeCashPayment[];
 }
 ```
 
 ## `importe_pagado` opcional
 
-La tabla oficial DELETE no documenta `importe_pagado` como campo de identificación, pero los ejemplos JSON de anulación con factura sí lo incluyen.
+El esquema DELETE no documenta `importe_pagado`. Se conserva como propiedad opcional obsoleta por compatibilidad con consumidores anteriores. No se recomienda incluirla en nuevas peticiones. El SDK no elimina ni transforma campos de la petición.
 
-Por ello:
-
-```ts
-importe_pagado?: number;
-```
-
-es opcional.
+Estas condiciones corresponden a DELETE. Los modelos POST/PUT mantienen su contrato independiente.
 
 # Tipos públicos
 
@@ -650,11 +657,11 @@ Entre las diferencias detectadas:
 - `nombre_social` se describe como si fuese el cliente, cuando aquí identifica al proveedor/emisor;
 - `tipo_operacion` figura obligatorio, pero los ejemplos con factura lo omiten;
 - los ejemplos GET envían filtros mediante body JSON;
-- `epigrafe` aparece como integer en GET aunque el resto del API lo trata como string;
+- OpenAPI 1.0.12 unifica `epigrafe` como string (DISC-022);
 - la condición de “al menos un filtro” además de `ejercicio` no está suficientemente clara;
-- el ejemplo de respuesta GET aparece en algunas versiones de la documentación dentro de un envoltorio adicional de framework/HTTP en vez del sobre estándar;
-- la tabla DELETE llama `tipo_ingreso` a lo que POST/PUT/GET denominan `concepto`;
-- DELETE no lista `importe_pagado`, pero los ejemplos sí lo incluyen;
+- el ejemplo GET ya utiliza el sobre estándar en OpenAPI 1.0.12 (DISC-020);
+- DELETE utiliza `concepto` y aplica los requisitos según `tipo_operacion` (DISC-019);
+- DELETE no documenta `importe_pagado`; el SDK lo conserva como propiedad opcional obsoleta;
 - existen descripciones de `fecha_pago` que hablan erróneamente de cobro.
 
 El SDK mantiene los nombres y estructuras coherentes con el conjunto de endpoints:

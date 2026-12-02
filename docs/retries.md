@@ -114,7 +114,7 @@ En navegadores, si la API no expone la cabecera `Retry-After` mediante CORS, `fe
 
 Solo se reintentan instancias de `TicketBaiWsHttpError` con estado 429, siempre que el método esté habilitado y la respuesta pueda procesarse. No se reintentan otros errores HTTP (incluido 503 aunque lleve `Retry-After`), errores de red, errores de negocio de TicketBaiWS, respuestas inválidas ni errores de configuración.
 
-Una respuesta `PENDING` válida no es un error de transporte y no genera un reintento. Consulta el estado mediante los mecanismos de TicketBaiWS, preferiblemente con webhooks cuando resulte apropiado.
+Una respuesta `PENDING` o `PARTIAL` válida no es un error de transporte y no genera un reintento. En SII, examina el resultado individual de cada factura; no reenvíes automáticamente un lote completo que ya contiene operaciones correctas. Consulta el estado mediante los mecanismos de TicketBaiWS, preferiblemente con webhooks cuando resulte apropiado.
 
 ## Operaciones de escritura
 

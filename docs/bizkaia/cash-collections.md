@@ -469,30 +469,48 @@ El SDK conserva esa diferencia.
 
 ```ts
 await client.bizkaia.lroe.cashCollections.cancel({
-    ejercicio: 2026,
-    cobros: [
-        {
-            fecha_factura: '15/08/2026',
-            fecha_cobro: '17/08/2026',
-            serie: 'A',
-            num_factura: 'F-2026-100',
-            importe_cobrado: 121
-        }
-    ]
+  ejercicio: 2026,
+  cobros: [
+    {
+      tipo_operacion: 'con_factura',
+      fecha_factura: '15/08/2026',
+      fecha_cobro: '17/08/2026',
+      serie: 'A',
+      num_factura: 'F-2026-100',
+    },
+    {
+      tipo_operacion: 'sin_factura',
+      fecha_cobro: '17/08/2026',
+      fecha_operacion: '15/08/2026',
+      tipo_ingreso: '2',
+      linea: 1,
+    },
+  ],
 });
 ```
 
-Las variantes de cancelación vuelven a separar operaciones con/sin factura.
+OpenAPI 1.0.12 confirma las condiciones de DELETE (DISC-019). `tipo_operacion` es obligatorio en ambas variantes; `fecha_operacion` es obligatoria cuando no existe factura. Debe identificar la fecha de la operación original, no necesariamente la del cobro.
+
+## Base de cancelación
+
+```ts
+interface TicketBaiWsCancelLroeCashCollectionBase {
+  readonly epigrafe?: string;
+  readonly fecha_cobro: string;
+  /** @deprecated */
+  readonly importe_cobrado?: number;
+}
+```
 
 ## Con factura
 
 ```ts
 interface TicketBaiWsCancelLroeCashCollectionWithInvoice
-    extends TicketBaiWsCancelLroeCashCollectionBase {
-    readonly tipo_operacion?: 'con_factura';
-    readonly serie?: string;
-    readonly num_factura: string;
-    readonly fecha_factura: string;
+  extends TicketBaiWsCancelLroeCashCollectionBase {
+  readonly tipo_operacion: 'con_factura';
+  readonly serie?: string;
+  readonly num_factura: string;
+  readonly fecha_factura: string;
 }
 ```
 
@@ -500,35 +518,30 @@ interface TicketBaiWsCancelLroeCashCollectionWithInvoice
 
 ```ts
 interface TicketBaiWsCancelLroeCashCollectionWithoutInvoice
-    extends TicketBaiWsCancelLroeCashCollectionBase {
-    readonly tipo_operacion: 'sin_factura';
-    readonly tipo_ingreso:
-        TicketBaiWsLroeCashCollectionIncomeType;
-    readonly linea: number;
+  extends TicketBaiWsCancelLroeCashCollectionBase {
+  readonly tipo_operacion: 'sin_factura';
+  readonly tipo_ingreso: TicketBaiWsLroeCashCollectionIncomeType;
+  readonly fecha_operacion: string;
+  readonly linea: number;
 }
 ```
 
-Base:
-
 ```ts
-interface TicketBaiWsCancelLroeCashCollectionBase {
-    readonly epigrafe?: string;
-    readonly fecha_cobro: string;
-    readonly importe_cobrado?: number;
+type TicketBaiWsCancelLroeCashCollection =
+  | TicketBaiWsCancelLroeCashCollectionWithInvoice
+  | TicketBaiWsCancelLroeCashCollectionWithoutInvoice;
+
+interface TicketBaiWsCancelLroeCashCollectionsRequest {
+  readonly ejercicio: number;
+  readonly cobros: readonly TicketBaiWsCancelLroeCashCollection[];
 }
 ```
 
 ### `importe_cobrado` opcional en cancelación
 
-La tabla oficial de DELETE no lista `importe_cobrado` entre los campos, pero todos los ejemplos JSON de anulación con factura lo incluyen.
+El esquema DELETE no documenta `importe_cobrado`. Se conserva como propiedad opcional obsoleta por compatibilidad con consumidores anteriores. No se recomienda incluirla en nuevas peticiones; el SDK no elimina ni transforma los campos recibidos.
 
-Por ello el SDK lo permite:
-
-```ts
-importe_cobrado?: number;
-```
-
-sin hacerlo obligatorio.
+Estas condiciones corresponden a DELETE. Los modelos POST/PUT mantienen su contrato independiente.
 
 # Tipos públicos
 
@@ -565,11 +578,11 @@ Entre los puntos observados:
 - `tipo_operacion` figura como obligatorio, pero los ejemplos con factura lo omiten;
 - GET contiene texto copiado del endpoint de facturas recibidas;
 - todos los ejemplos GET envían filtros en un body JSON;
-- `epigrafe` aparece como integer en GET, pero como string en el resto del contrato;
+- el filtro `epigrafe` ya está unificado como string en OpenAPI 1.0.12 (DISC-022);
 - GET muestra `tipo_ingreso` con ejemplo `02`, mientras el catálogo usa `1`, `2`, `3`, `4`;
 - se repite la ambigüedad de filtros opcionales “aunque se debe especificar al menos uno”;
-- DELETE no lista `importe_cobrado`, pero los ejemplos sí lo envían;
-- la descripción de DELETE habla de anular facturas recibidas aunque el endpoint anula cobros.
+- DELETE no documenta `importe_cobrado`; el SDK lo conserva como propiedad opcional obsoleta;
+- OpenAPI 1.0.12 corrigió la descripción y los requisitos de DELETE (DISC-019).
 
 # Documentación oficial
 

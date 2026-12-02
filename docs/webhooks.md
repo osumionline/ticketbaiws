@@ -98,7 +98,7 @@ La clave `secret` es necesaria para verificar la firma en el receptor. El SDK pr
 solo_errores?: boolean;
 ```
 
-Permite pedir que el webhook se envíe únicamente cuando se produzcan errores o resultados aceptados con errores/avisos.
+Permite pedir que el webhook se envíe únicamente cuando se produzcan errores o resultados aceptados con errores/avisos. Para `sii_envio`, se notifican `ERROR` y `ACEPTADO_CON_ERRORES`; `spfe_recibida` se notifica aunque `solo_errores` esté activo.
 
 Ejemplo:
 
@@ -139,7 +139,7 @@ type TicketBaiWsWebhookEvent =
 | `spfe_envio`    | Resultado del envío de una factura a SPFE                       |
 | `spfe_estado`   | Resultado de comunicar pagos, cobros, rechazos o impagos a SPFE |
 | `spfe_recibida` | Recepción de una factura electrónica a través de SPFE           |
-| `sii_envio`     | Resultado del envío de una factura emitida al SII               |
+| `sii_envio`     | Resultado definitivo de un registro SII (emitidas o recibidas)               |
 
 Ejemplo:
 
@@ -402,9 +402,7 @@ type TicketBaiWsWebhookEvent =
 Los cuatro eventos anteriores a SII incluyen la propiedad
 `evento` desde OpenAPI 1.0.9.
 
-El esquema del nuevo evento `sii_envio`, incorporado en
-OpenAPI 1.0.10 y mantenido en 1.0.11, también declara
-esta propiedad como obligatoria.
+El esquema de `sii_envio`, incorporado en OpenAPI 1.0.10 y corregido en 1.0.12, declara `evento` y el resto de sus campos como obligatorios.
 
 También son obligatorios en todos los eventos:
 
@@ -478,17 +476,12 @@ Algunos campos son obligatorios, pero admiten `null`;
 por ejemplo, `avisos` en `cambio_estado` y determinadas
 fechas de los eventos SPFE.
 
-Los campos internos de los elementos de `errores`
-siguen siendo opcionales cuando su esquema no
-declara una lista `required`.
+Los campos internos de los elementos de `errores` de SPFE siguen siendo opcionales cuando su esquema no declara una lista `required`. En SII, `codigo` y `descripcion` son obligatorios y utilizan el esquema compartido `SiiError`.
 
 Estos tipos representan el contrato publicado,
 pero no validan automáticamente el JSON recibido.
 
 ### Notificaciones SII
-
-Desde la versión 1.2.0, el SDK permite suscribirse
-al evento `sii_envio`.
 
 ```ts
 await client.webhooks.create({
@@ -498,12 +491,7 @@ await client.webhooks.create({
 });
 ```
 
-Según OpenAPI 1.0.11, este evento comunica el resultado
-del envío de una factura al libro de facturas emitidas
-del SII de la AEAT.
-
-No está confirmado que también notifique el resultado
-de las operaciones sobre facturas recibidas.
+OpenAPI 1.0.12 define el resultado definitivo de un registro de ambos libros, para AEAT, Araba o Gipuzkoa. Solo se envía al aceptar, aceptar con errores o rechazar definitivamente un registro; no se notifican estados intermedios ni reintentos. Con `solo_errores: true`, se reciben `ERROR` y `ACEPTADO_CON_ERRORES`.
 
 #### Estados
 
@@ -511,12 +499,13 @@ de las operaciones sobre facturas recibidas.
 type TicketBaiWsSiiWebhookStatus = 'OK' | 'ACEPTADO_CON_ERRORES' | 'ERROR';
 ```
 
-Estos estados son independientes de los estados
-consultados mediante los recursos REST de SII.
+Estos tres estados son independientes de los nueve estados de registros REST. La operación `descartada` es un resultado de anulación local, no una operación de envío del webhook.
 
 #### Modelo de notificación
 
 ```ts
+type TicketBaiWsWebhookSiiError = TicketBaiWsSiiError;
+
 interface TicketBaiWsSiiSentWebhookNotification {
   readonly codigo_webhook: string;
   readonly nif: string;
@@ -524,20 +513,19 @@ interface TicketBaiWsSiiSentWebhookNotification {
   readonly serie: string;
   readonly numero: string;
   readonly fecha_emision: string;
+  readonly libro: TicketBaiWsSiiBook;
+  readonly territorio: TicketBaiWsSiiTerritory;
+  readonly nif_emisor: string;
+  readonly operacion: TicketBaiWsSiiOperation;
   readonly estado: TicketBaiWsSiiWebhookStatus;
-  readonly errores?: readonly TicketBaiWsWebhookSiiError[];
-  readonly libro?: 'emitidas';
-  readonly operacion?: TicketBaiWsSiiOperation;
-  readonly csv?: string | null;
-}
-
-interface TicketBaiWsWebhookSiiError {
-  readonly codigo?: string;
-  readonly descripcion?: string;
+  readonly csv: string;
+  readonly errores: readonly TicketBaiWsWebhookSiiError[];
 }
 ```
 
-Ejemplo ilustrativo:
+Los trece campos son obligatorios. `nif_emisor` es la cadena vacía en emitidas y el NIF del proveedor en recibidas. `csv` es la cadena vacía si no existe, nunca `null`. `errores` contiene objetos con `codigo` y `descripcion`, ambos strings obligatorios; se devuelve vacío con `OK` y puede incluir errores o avisos de Hacienda.
+
+Ejemplo de emitida aceptada (datos ilustrativos):
 
 ```json
 {
@@ -547,60 +535,64 @@ Ejemplo ilustrativo:
   "serie": "A",
   "numero": "2026000245",
   "fecha_emision": "24/11/2026",
-  "estado": "OK",
   "libro": "emitidas",
+  "territorio": "AEAT",
+  "nif_emisor": "",
   "operacion": "alta",
+  "estado": "OK",
   "csv": "EXAMPLE-CSV",
   "errores": []
 }
 ```
 
-La especificación contiene inconsistencias en las
-propiedades obligatorias y en el ejemplo del evento.
+Ejemplo de recibida rechazada:
 
-Por ello, los campos `errores`, `libro`, `operacion`
-y `csv` se mantienen provisionalmente como opcionales.
-El CSV también admite null.
-
-Consulta DISC-016 en el
-[documento de discrepancias](discrepancias.md).
+```json
+{
+  "codigo_webhook": "hook-01",
+  "nif": "B01000012",
+  "evento": "sii_envio",
+  "serie": "A",
+  "numero": "2026-0717",
+  "fecha_emision": "20/11/2026",
+  "libro": "recibidas",
+  "territorio": "GIPUZKOA",
+  "nif_emisor": "B01000017",
+  "operacion": "alta",
+  "estado": "ERROR",
+  "csv": "",
+  "errores": [{ "codigo": "1104", "descripcion": "Valor del campo NumSerieFacturaEmisor no es válido" }]
+}
+```
 
 #### Procesamiento tipado
 
-Una vez verificada la firma y validado el contenido
-de la notificación, puede utilizarse la unión
-discriminada del SDK:
+Una vez verificada la firma y validado el cuerpo, utiliza la unión discriminada:
 
 ```ts
 import type { TicketBaiWsWebhookNotification } from '@osumi/ticketbaiws';
 
-function processNotification(
-  notification: TicketBaiWsWebhookNotification,
-): void {
+function processNotification(notification: TicketBaiWsWebhookNotification): void {
   if (notification.evento !== 'sii_envio') {
     return;
   }
 
-  console.log(
-    notification.serie,
-    notification.numero,
-    notification.estado,
-    notification.csv,
-  );
-
-  for (const error of notification.errores ?? []) {
-    console.error(error.codigo, error.descripcion);
+  // Process the result in your application without logging fiscal data.
+  const { libro, territorio, estado, csv, errores } = notification;
+  // Use nif_emisor to identify received invoices.
+  if (libro === 'recibidas') {
+    const supplierNif = notification.nif_emisor;
+    // Associate the notification with the supplier invoice.
+    void supplierNif;
   }
+  void territorio;
+  void estado;
+  void csv;
+  void errores;
 }
 ```
 
-No debe confundirse el tipado de una notificación
-con la validación de su contenido en tiempo de ejecución.
-
-La función `verifyWebhookSignature()` se utiliza
-exactamente igual que para el resto de eventos.
-
-Consulta también la [documentación SII](sii/README.md).
+No se requiere ninguna adaptación en `verifyWebhookSignature()`. Los tipos no validan por sí mismos los datos en tiempo de ejecución. Consulta [SII](sii/README.md) y el historial de DISC-016 en [Discrepancias](discrepancias.md).
 
 ### Seguridad y validación
 

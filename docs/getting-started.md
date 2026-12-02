@@ -292,6 +292,7 @@ client
 │   ├── customers
 │   └── products
 ├── sii
+│   ├── list()
 │   ├── issuedInvoices
 │   └── receivedInvoices
 ├── spfe
@@ -316,13 +317,14 @@ TicketBaiWS utiliza normalmente un sobre de respuesta con esta forma:
 
 ```ts
 interface TicketBaiWsResponse<T> {
-  readonly result: 'OK' | 'PENDING' | 'ERROR';
+  readonly result: 'OK' | 'PENDING' | 'PARTIAL' | 'ERROR';
   readonly return: T;
-  readonly msg: string | null;
+  readonly msg: string | readonly unknown[] | null;
+  readonly [key: string]: unknown;
 }
 ```
 
-El SDK reconoce los tres resultados, pero `PENDING` solo se acepta en los endpoints en los que se ha habilitado expresamente según el comportamiento documentado de TicketBaiWS.
+El SDK reconoce los cuatro resultados. `PENDING` y `PARTIAL` solo se aceptan en los endpoints que los admiten expresamente. `TicketBaiWsNonErrorResponse<T>` conserva la unión `OK | PENDING`; `TicketBaiWsBatchResponse<T>` representa `OK | PARTIAL` y se utiliza para las mutaciones SII. `TicketBaiWsPartialResponse<T>` representa exclusivamente `PARTIAL`.
 
 La mayoría de métodos devuelven únicamente respuestas correctas con:
 
@@ -363,20 +365,13 @@ result: 'ERROR';
 
 se convierten en `TicketBaiWsApiError`.
 
-Un valor de `result` desconocido, o un `PENDING` recibido en un endpoint que no lo admite, produce `TicketBaiWsResponseError`.
+Un valor de `result` desconocido, o un `PENDING` o `PARTIAL` recibido en un endpoint que no lo admite, produce `TicketBaiWsResponseError`.
 
 El contenido de `return` depende de cada endpoint.
 
-En las operaciones por lotes, una respuesta general
-con `result: 'OK'` no garantiza que todas las operaciones
-individuales hayan sido correctas.
+En POST y DELETE de recibidas SII, `OK` significa que todas las operaciones individuales han resultado correctas; `PARTIAL` significa que el lote contiene resultados individuales correctos y erróneos. El SDK devuelve ambos resultados sin lanzar una excepción. `ERROR` indica que todas las operaciones fallaron o que falló la petición: el detalle original (array de resultados o `null`) queda disponible en `TicketBaiWsApiError.apiResponse.return`.
 
-Por ejemplo, las mutaciones SII pueden devolver elementos
-con `return[n].result` igual a `ERROR`.
-
-El SDK conserva estos resultados individuales sin
-convertirlos en excepciones cuando el resultado general
-de la respuesta es correcto.
+No se admite `PENDING` como resultado general de las operaciones SII. `PARTIAL` no provoca un reintento automático del lote. No confundas esta semántica con la de otros lotes, como LROE, donde el resultado interno puede indicar errores aunque el sobre general sea `OK`.
 
 Los estados de los registros SII tampoco deben confundirse
 con el resultado general del API: un registro con estado
@@ -465,6 +460,8 @@ La respuesta original queda disponible en:
 ```ts
 error.apiResponse;
 ```
+
+En las mutaciones SII con resultado general `ERROR`, `error.apiResponse.return` puede contener los resultados individuales del lote o `null` si falló la petición completa. Su tipo es `unknown`: valida su estructura antes de procesarlo.
 
 Ejemplo:
 

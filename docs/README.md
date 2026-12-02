@@ -66,7 +66,7 @@ Esta documentación describe el uso de `@osumi/ticketbaiws` y el contrato que ex
 
 No pretende sustituir la documentación fiscal ni funcional de TicketBAI, Verifactu, BATUZ, LROE o FacturaE. Cuando una regla depende de normativa fiscal o del comportamiento del servicio TicketBaiWS, la librería evita reproducirla salvo que sea necesaria para describir correctamente un tipo o una operación.
 
-La versión 1.2.0 del SDK toma como referencia OpenAPI 3.1.0, versión 1.0.11.
+La versión 1.2.0 del SDK toma como referencia OpenAPI 3.1.0, versión 1.0.12.
 
 La especificación oficial está disponible en:
 
@@ -114,7 +114,7 @@ La mayoría de métodos devuelven el sobre estándar de TicketBaiWS:
 }
 ```
 
-El SDK conserva ese sobre y tipa específicamente el contenido de `return` para cada operación.
+El SDK conserva ese sobre y tipa específicamente el contenido de `return` para cada operación. Las operaciones que admiten `PENDING` utilizan `TicketBaiWsNonErrorResponse<T>` (`OK` o `PENDING`); las mutaciones SII utilizan `TicketBaiWsBatchResponse<T>` (`OK` o `PARTIAL`). `ERROR` genera `TicketBaiWsApiError` y conserva la respuesta original.
 
 No se desempaqueta automáticamente `return`. Por ejemplo:
 
@@ -178,6 +178,7 @@ client
 │   ├── customers
 │   └── products
 ├── sii
+│   ├── list()
 │   ├── issuedInvoices
 │   └── receivedInvoices
 ├── spfe

@@ -11,7 +11,7 @@ confirmó sus resoluciones y publicó OpenAPI 1.0.9.
 
 Las descripciones de cada incidencia conservan el problema
 original. Su resolución definitiva queda recogida en
-el apartado 6 de este documento.
+el apartado 6 para las doce incidencias originales y en los apartados 7 a 9 para las revisiones posteriores.
 
 ## Seguimiento
 
@@ -20,7 +20,7 @@ el apartado 6 de este documento.
 - Inicio del registro: 27/11/2026
 - Referencia original: OpenAPI 3.1.0, versión 1.0.8
 - Referencia corregida: OpenAPI 3.1.0, versión 1.0.9
-- Referencia actual: OpenAPI 3.1.0, versión 1.0.11
+- Referencia actual: OpenAPI 3.1.0, versión 1.0.12
 - Estado de las 12 discrepancias originales: respondidas y resueltas
 - Respuesta de Berein: correcciones confirmadas y publicadas
 - Adaptación del SDK 1.1.0: completada
@@ -28,7 +28,8 @@ el apartado 6 de este documento.
 - Segunda revisión de discrepancias: comunicada a Berein el 01/12/2026 (DISC-016 a DISC-028).
 - Segunda respuesta de Berein: recibida el 01/12/2026.
 - OpenAPI 1.0.12: publicado con las correcciones y aclaraciones de DISC-016 a DISC-028.
-- Adaptación del SDK 1.2.0 a OpenAPI 1.0.12: en curso.
+- Adaptación del SDK a OpenAPI 1.0.12: completada (bloques 9.2A a 9.2F); pendiente de validación final y publicación.
+- Estado del registro: DISC-001 a DISC-028 resueltas o aclaradas por Berein; ninguna pendiente de respuesta.
 
 ### Fuentes principales
 
@@ -801,11 +802,11 @@ del dominio SII.
 
 Por tanto, las conclusiones de esta auditoría
 y las incidencias DISC-016 a DISC-027 continúan
-siendo aplicables a OpenAPI 1.0.11.
+siendo aplicables a OpenAPI 1.0.11 en el momento de la auditoría. La respuesta posterior de Berein y OpenAPI 1.0.12 resuelven o aclaran estas incidencias; se conserva a continuación el problema original y la resolución de cada punto.
 
 ### DISC-016 — Definición del webhook sii_envio
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta en OpenAPI 1.0.12.
 
 Ubicación:
 
@@ -834,7 +835,7 @@ en POST y PUT de webhooks tampoco incluyen el nuevo
 evento sii_envio, aunque sí aparece en la enumeración
 de valores admitidos.
 
-#### Adaptación provisional del SDK 1.2.0
+#### Adaptación provisional del SDK 1.2.0 (histórica, sustituida por el bloque 9.2D)
 
 El SDK incorpora el evento `sii_envio` en las
 suscripciones y en la unión discriminada de
@@ -871,9 +872,13 @@ incorrecto de SPFE incluido en OpenAPI.
 Estas decisiones se revisarán cuando Berein
 confirme el contrato definitivo de la notificación.
 
+#### Resolución de Berein — OpenAPI 1.0.12
+
+Berein confirma el contrato definitivo de `sii_envio` para ambos libros y los territorios AEAT, ARABA y GIPUZKOA. Los trece campos son obligatorios: `codigo_webhook`, `nif`, `evento`, `serie`, `numero`, `fecha_emision`, `libro`, `territorio`, `nif_emisor`, `operacion`, `estado`, `csv` y `errores`. El NIF del proveedor es vacío en emitidas, el CSV nunca es null y los errores utilizan `SiiError` con `codigo` y `descripcion` obligatorios. Solo se notifican resultados definitivos; `solo_errores` incluye ERROR y ACEPTADO_CON_ERRORES. OpenAPI también corrige las descripciones y ejemplos de suscripción POST y PUT. El bloque 9.2D sustituye el modelo provisional, reutiliza el tipo común de error y adapta las pruebas. No cambia la verificación HMAC.
+
 ### DISC-017 — Ejemplo de consulta de recibidas SII
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta; enlace a la página común aclarado por Berein.
 
 Operación: GET `/sii-recibidas/`.
 
@@ -887,9 +892,13 @@ Además, externalDocs.url apunta a la documentación
 de POST /sii-recibidas/ en lugar de la correspondiente
 a GET.
 
+#### Resolución de Berein — OpenAPI 1.0.12
+
+OpenAPI 1.0.12 incorpora ejemplos de recibidas y el esquema compartido `SiiRegistro`, incluidos `nif_emisor` y `nombre_emisor` opcionales para recibidas. El enlace a POST es deliberado: existe una única página de documentación para POST, GET y DELETE. Los bloques 9.2B y 9.2C adaptan el registro, el tipo especializado de recibidas y sus tests.
+
 ### DISC-018 — Ejemplo de baja de recibidas SII
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta en OpenAPI 1.0.12.
 
 Operación: DELETE `/sii-recibidas/`.
 
@@ -903,9 +912,13 @@ de una factura pendiente de envío.
 También interesa conocer las posibles respuestas
 en modo síncrono y asíncrono.
 
+#### Resolución de Berein — OpenAPI 1.0.12
+
+El ejemplo DELETE queda corregido. Una factura ya enviada origina `operacion: "baja"`; una aún no enviada se descarta (`operacion: "descartada"`), sin envío a Hacienda. En el descarte el id puede ser null si no había registro en cola. Con `sincrono`, el resultado incluye `estado` y `csv`. El estado de registro `DESCARTADO` es distinto de la operación de mutación `descartada`. Los bloques 9.2A y 9.2B incorporan `PARTIAL`, el tipo de operación de mutación y los tests de baja y descarte.
+
 ### DISC-019 — Campos obligatorios en anulaciones de cobros y pagos LROE
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta en OpenAPI 1.0.12.
 
 Operaciones:
 
@@ -929,9 +942,13 @@ La descripción de DELETE /lroe-critcaja-cobros/
 también hace referencia a la anulación de facturas
 recibidas (compras), en lugar de cobros.
 
+#### Resolución de Berein — OpenAPI 1.0.12
+
+OpenAPI 1.0.12 aplica condiciones según `tipo_operacion` en ambos DELETE. Cobros: `fecha_cobro` y `tipo_operacion`, más `num_factura` y `fecha_factura` con factura, o `tipo_ingreso`, `fecha_operacion` y `linea` sin factura. Pagos: `fecha_pago` y `tipo_operacion`, más `nif`, `num_factura` y `fecha_factura` con factura, o `fecha_operacion`, `concepto` y `linea` sin factura. `nombre_social` es opcional; se elimina `tipo_ingreso` de pagos y se corrige la descripción de cobros. El bloque 9.2E adapta los modelos y los tests. Los campos históricos `importe_cobrado` e `importe_pagado`, no documentados para DELETE, se conservan como opcionales obsoletos. Los contratos POST/PUT no cambian.
+
 ### DISC-020 — Ejemplo de respuesta GET de pagos LROE
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta en OpenAPI 1.0.12.
 
 Operación: GET `/lroe-critcaja-pagos/`.
 
@@ -948,9 +965,13 @@ de un cliente HTTP incluido accidentalmente.
 El SDK mantiene el formato común de TicketBaiWS
 hasta recibir confirmación.
 
+#### Resolución de Berein — OpenAPI 1.0.12
+
+El ejemplo GET de pagos utiliza el sobre normal `result`, `return`, `msg`. El SDK ya esperaba ese formato; no requiere adaptación funcional.
+
 ### DISC-021 — Tipo de autorenovacion
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta en OpenAPI 1.0.12.
 
 Operación: PUT `/empresas/{nif}/`.
 
@@ -964,9 +985,13 @@ en la documentación del SDK.
 Se solicita confirmar el tipo admitido en escritura
 y corregir la definición si corresponde.
 
+#### Resolución de Berein — OpenAPI 1.0.12
+
+El esquema PUT define `autorenovacion` como booleano. El API también admite las cadenas `"true"`/`"false"` y 1/0. El SDK conserva su modelo booleano, sin cambios funcionales.
+
 ### DISC-022 — Tipo del filtro epigrafe en LROE
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta en OpenAPI 1.0.12.
 
 OpenAPI declara `epigrafe` como integer en:
 
@@ -983,9 +1008,13 @@ conservar los códigos como identificadores.
 Se solicita confirmar el tipo recomendado y
 unificar la documentación.
 
+#### Resolución de Berein — OpenAPI 1.0.12
+
+Los cuatro filtros de consulta LROE `epigrafe` pasan a estar declarados como string. El SDK ya empleaba string; no requiere adaptación funcional.
+
 ### DISC-023 — Obligatoriedad y tipos de campos en SII
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta en OpenAPI 1.0.12.
 
 Operación: POST `/sii-recibidas/`.
 
@@ -1019,9 +1048,13 @@ El SDK utilizará modelos independientes para SII
 y LROE hasta que se confirme la equivalencia de
 sus respectivos campos.
 
+#### Resolución de Berein — OpenAPI 1.0.12
+
+El esquema confirma de 1 a 12 bases, cada una con `tipo_iva` y al menos `base_imponible` o `importe`; `tipo_req` es opcional. Con `rectificativa: true` se requieren `num_factura_rectificada` y `fecha_rectificada`; se admite `serie_factura_rectificada` opcional. El tipo de documento `07` significa no censado. El bloque 9.2B adapta los modelos y las pruebas de tipos. Los límites de tamaño de arrays quedan a cargo del API; no se reutilizan los modelos LROE.
+
 ### DISC-024 — Nulabilidad de la respuesta de descarga XML
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta en OpenAPI 1.0.12.
 
 Operación: GET `/tbai-xml/`.
 
@@ -1047,9 +1080,13 @@ la respuesta original del API.
 No se modificará el tipo de respuesta correcta
 hasta disponer de una aclaración.
 
+#### Resolución de Berein — OpenAPI 1.0.12
+
+Con `OK`, `return` nunca es null: contiene un objeto o una lista de objetos para correcciones Zuzendu. Solo puede ser null con `ERROR`. `xml_response` sí puede ser null si no existe respuesta de Hacienda guardada. El modelo del SDK ya representa este contrato; se actualiza el ejemplo de documentación.
+
 ### DISC-025 — Ejemplo de código postal incorrecto
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta en OpenAPI 1.0.12.
 
 Operación: POST `/tbai-completar/`.
 
@@ -1065,9 +1102,13 @@ Debería contener un código postal, por ejemplo
 
 No requiere modificaciones funcionales en el SDK.
 
+#### Resolución de Berein — OpenAPI 1.0.12
+
+El ejemplo de `cp` se corrige en OpenAPI 1.0.12. No requiere cambios funcionales.
+
 ### DISC-026 — Propiedad sii ausente de ejemplos de empresas
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta en OpenAPI 1.0.12.
 
 Operaciones:
 
@@ -1087,9 +1128,13 @@ cuando la empresa tiene disponible esta funcionalidad.
 El SDK incorpora provisionalmente la propiedad
 sii como boolean opcional en los modelos de empresa.
 
+#### Resolución de Berein — OpenAPI 1.0.12
+
+Berein confirma `sii` y `spfe` como booleanos presentes siempre en POST, PUT y GET de empresas; los ejemplos están actualizados. En el bloque 9.2E ambas propiedades pasan a ser obligatorias en `TicketBaiWsCompany` y siguen siendo opcionales en las peticiones de creación y modificación.
+
 ### DISC-027 — Esquemas de respuesta del dominio SII
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta en OpenAPI 1.0.12.
 
 Operaciones:
 
@@ -1134,9 +1179,13 @@ su disponibilidad no está confirmada.
 Los elementos de errores y avisos se representan
 mediante unknown hasta conocer su estructura.
 
+#### Resolución de Berein — OpenAPI 1.0.12
+
+OpenAPI 1.0.12 define `SiiEstado`, `SiiError`, `SiiAviso`, `SiiRegistro` y `SiiResultado`. El registro declara dieciséis propiedades obligatorias; las fechas de límite y envío admiten null, el CSV es string. Los errores tienen código y descripción obligatorios; los avisos admiten campos adicionales. Los resultados individuales tienen `id` y `operacion` obligatorios y nullable, y `avisos`, `estado` y `csv` opcionales. En POST/DELETE el resultado general es OK, PARTIAL o ERROR, nunca PENDING. El SDK incorpora `allowPartial` solo en las dos mutaciones SII y `TicketBaiWsBatchResponse`, conserva el detalle del lote en `TicketBaiWsApiError.apiResponse` cuando falla y utiliza modelos definitivos (bloques 9.2A y 9.2B). El SDK sigue validando el sobre, no cada DTO en tiempo de ejecución.
+
 ### DISC-028 — Ámbito territorial de los recursos SII
 
-**Estado:** Comunicada a Berein. Pendiente de respuesta.
+**Estado:** Resuelta mediante aclaración y adaptación del SDK.
 
 Operaciones:
 
@@ -1171,10 +1220,13 @@ territoriales adicionales.
 La documentación de SII advierte de esta
 particularidad hasta recibir una aclaración.
 
-### Adaptaciones del SDK previstas para 1.2.0
+#### Resolución de Berein — OpenAPI 1.0.12
 
-Estas adaptaciones corresponden al SDK y no
-constituyen necesariamente discrepancias de Berein.
+El libro de emitidas corresponde solo al SII de AEAT: territorio común y País Vasco sujeto a normativa estatal (tras aceptación TicketBAI). Araba y Gipuzkoa con normativa foral solo utilizan recibidas; Bizkaia utiliza LROE. GET `/sii-envios/` devuelve ambos libros si no se filtra por `libro`. Las dos consultas añaden `offset`. El bloque 9.2C incorpora `client.sii.list()`, mantiene `issuedInvoices.list()` con `libro=emitidas` y `receivedInvoices.list()` con `nif_emisor`, y añade paginación a los tres métodos. El SDK no activa SII ni determina el régimen fiscal.
+
+### Adaptaciones del SDK previstas inicialmente para 1.2.0
+
+Estas adaptaciones corresponden al plan inicial del SDK y no constituyen necesariamente discrepancias de Berein. Las decisiones provisionales quedaron sustituidas por las resoluciones anteriores. Las adaptaciones funcionales están incorporadas en main; queda pendiente la validación y la decisión final de numeración de la release.
 
 - Incorporar las cuatro operaciones REST de SII.
 - Incorporar la propiedad opcional `sii` en los

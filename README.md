@@ -17,7 +17,7 @@ Permite integrar TicketBAI, Verifactu, FacturaE, la facturación electrónica B2
 - Soporte para inyección de `fetch`.
 - Compatible con Node.js moderno y aplicaciones web.
 - Conserva la nomenclatura original de TicketBaiWS en los DTO para facilitar la comparación con su documentación.
-- Cobertura de las 56 operaciones REST y los cinco eventos webhook de OpenAPI 1.0.11.
+- Cobertura de las 56 operaciones REST y los cinco eventos webhook de OpenAPI 1.0.12.
 
 ## Instalación
 
@@ -78,6 +78,7 @@ client.billing
 └── products
 
 client.sii
+├── list()
 ├── issuedInvoices
 └── receivedInvoices
 
@@ -149,7 +150,8 @@ asíncrona y devolver `result: 'PENDING'`.
 
 ### Suministro Inmediato de Información — SII
 
-- Consulta de registros de facturas emitidas.
+- Consulta general de registros de ambos libros, con filtros y paginación.
+- Consulta específica de registros de facturas emitidas.
 - Envío y modificación de facturas recibidas.
 - Consulta de facturas recibidas.
 - Anulación de facturas recibidas.
@@ -157,16 +159,18 @@ asíncrona y devolver `result: 'PENDING'`.
 - Suscripción al evento webhook `sii_envio`.
 
 ```ts
-const response = await client.sii.issuedInvoices.list({
+const response = await client.sii.list({
+  libro: 'emitidas',
   estado: 'INCORRECTO',
   limite: 100,
+  offset: 0,
 });
 
 console.log(response.return);
 ```
 
 Las operaciones requieren que la empresa tenga SII activado.
-El SDK no activa automáticamente esta funcionalidad.
+El SDK no activa automáticamente esta funcionalidad. Las mutaciones de recibidas pueden devolver `PARTIAL`: examina los resultados individuales antes de decidir cómo tratar los errores. El webhook `sii_envio` notifica resultados definitivos de ambos libros.
 
 ### Verifactu
 
